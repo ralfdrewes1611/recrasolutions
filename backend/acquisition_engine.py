@@ -126,8 +126,7 @@ def _multiplier_for(obj: AcquisitionObject) -> tuple:
 
 
 def calculate_valuation(obj: AcquisitionObject) -> ValuationRange:
-    low_m, mid_m, high_m = _multiplier_for(obj)[:3]
-    rationale = _multiplier_for(obj)[3]
+    low_m, mid_m, high_m, rationale = _multiplier_for(obj)
     rev = max(0, obj.yearly_revenue)
     return ValuationRange(
         low=round(rev * low_m, -3),
