@@ -1,0 +1,48 @@
+{
+  "summary": "Iteration 30 — Acquisition & Potentie flow + ACSI Broker partner verified end-to-end. Backend: 7/7 pytest pass (~3min total, AI calls take ~30s each). Frontend: full wizard flow (login → flow tile → 4 steps → AI analysis → report → partner modal → PDF btn) works.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration30_acquisition.py",
+    "/app/test_reports/pytest/pytest_results_iter30.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "acquisition_engine.py _multiplier_for() is called twice in calculate_valuation() — extract rationale into the returned tuple already and re-use the single call (minor perf/clarity).",
+    "POST /api/acquisition/pdf accepts a raw dict and reaches deep into nested fields without Pydantic validation — an empty/invalid analysis will produce a malformed HTML rather than 400.",
+    "_ai_region_analysis json.loads can still raise on partially-valid JSON; consider a try/except inside the markdown-strip block. Currently the broad try/except catches it and triggers fallback — fine but logs at WARN.",
+    "FlowSelector currently has 10 tiles (review_request stated 9). Extra tile likely flow-admin-partners. Not a bug, just note count expectation.",
+    "Some valuation runs return below the manually-verified €1.98M (e.g. €1.798M during this test) because AI's upgrade-scenarios differ between runs — valuation itself is deterministic and uses multipliers; mid-range €1.80M-€2.0M depending on rev rounding. All in acceptable band 1.5-2.5M."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration30_acquisition.py (NEW)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "AdminRECRA / Welkom123$",
+  "seed_data_creation": "None — read-only tests; analyze endpoint is stateless.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iteration 30 verified: 8 partners (incl. acsi-broker), POST /api/acquisition/analyze returns full AcquisitionAnalysis with valuation/region/opps/risks/upgrade_scenarios(3)/subsidies(≥4 incl BMKB+LEADER+MIA)/recommended_partners(1-5)/investment_thesis/roi_indicatief. Verduurzaming subsidies only when year_last_renovation>10y or state slecht/matig. Recommended partners include kunert-group+arcabo when state=matig, ticra-outdoor when !has_wellness, madino ALWAYS. POST /api/acquisition/pdf returns {html starting with <!DOCTYPE html>, project_name}. Frontend: flow-acquisition tile opens AcquisitionWizard 4 steps; acq-name/acq-asking/acq-revenue/acq-perspective/acq-next-1/acq-next-2/acq-analyze-btn/acq-step-1..4/acq-valuation/acq-partner-{id}/acq-pdf-btn all working. AI call ~30s.",
+  "verified_flows": [
+    "GET /api/partners/profiles returns 8+ items incl acsi-broker",
+    "GET /api/partners/profiles/acsi-broker → ACSI Broker Services name, tagline 'aan- en verkoop', podcast Leisure Talk #24, gast Mochtar Velders & Stefan Thurau, 6+ USPs, 3 top_producten (Due Diligence, Verkoop-bemiddeling, RECRA Potentie-rapport)",
+    "POST /api/acquisition/analyze structure (all keys present, valuation low<mid<high, mid in 1.5-2.5M for test obj, ≥4 subsidies incl BMKB+LEADER+MIA, partners 1-5)",
+    "Partner recommendations: state=matig + !wellness → kunert-group + arcabo + ticra-outdoor + madino",
+    "Subsidies: state=uitstekend + year=2023 → no MIA/Vamil/SDE++",
+    "Endpoint never returns 500 even with minimal payload {name:'X'}",
+    "POST /api/acquisition/pdf returns html starting with <!DOCTYPE html> and includes 'ACSI Broker'",
+    "Login AdminRECRA/Welkom123$",
+    "FlowSelector contains flow-acquisition tile (10 total tiles)",
+    "AcquisitionWizard step 1 → step 2 → step 3 → step 4 with AI analysis (~30s)",
+    "acq-valuation shows 3-col valuation card with low/mid/high € values",
+    "acq-partner-madino click opens supplier-profile modal showing Madino info",
+    "acq-pdf-btn visible after analysis"
+  ]
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings, Beer, UserSquare2 } from 'lucide-react';
+import { Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings, Beer, UserSquare2, Building2 } from 'lucide-react';
 
 const flows = [
   {
@@ -33,6 +33,14 @@ const flows = [
     icon: Beer,
     color: '#b45309',
     image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1200&h=800&fit=crop',
+  },
+  {
+    id: 'acquisition',
+    label: 'Acquisitie & Potentie',
+    description: 'AI-rapport bij aan- of verkoop van campings en parken — × ACSI Broker',
+    icon: Building2,
+    color: '#0f766e',
+    image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=800&fit=crop',
   },
   {
     id: 'dashboard',

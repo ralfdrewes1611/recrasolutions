@@ -5,6 +5,7 @@ import { FlowSelector } from './FlowSelector';
 import { FecWizard } from './FecWizard';
 import HorecaWizard from './HorecaWizard';
 import EijsinkPartnerPage from './EijsinkPartnerPage';
+import AcquisitionWizard from './AcquisitionWizard';
 import { PartnerProfileAdmin } from './PartnerProfileAdmin';
 import { ChaletWizard } from './ChaletWizard';
 import { PlatformDashboard } from './PlatformDashboard';
@@ -506,6 +507,20 @@ function App() {
     return (
       <>
         <EijsinkPartnerPage onBack={() => setActiveFlow('horeca')} />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
+  // Acquisitie & Potentie flow (M&A for ACSI Broker)
+  if (activeFlow === 'acquisition') {
+    return (
+      <>
+        <AcquisitionWizard
+          onBack={() => setActiveFlow(null)}
+          onOpenPartner={(partnerId) => setSupplierProfileId(partnerId)}
+        />
+        <SupplierProfile partnerId={supplierProfileId} onClose={() => setSupplierProfileId(null)} />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
       </>
     );
