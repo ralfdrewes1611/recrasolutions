@@ -849,17 +849,23 @@ FLOW_CATEGORIES = {
     "fec": ["camera", "wifi", "verlichting", "betaalsysteem", "toegangscontrole", "slagboom", "informatiezuil"],
 }
 
+from lease_utils import calc_lease_monthly
+
 @api_router.get("/products", response_model=List[Product])
 async def get_products(flow: Optional[str] = None):
     query = {}
     if flow and flow in FLOW_CATEGORIES:
         query["category"] = {"$in": FLOW_CATEGORIES[flow]}
     products = await db.products.find(query, {"_id": 0}).to_list(1000)
+    for p in products:
+        p["price_lease_monthly"] = calc_lease_monthly(p.get("price_purchase", 0) + p.get("installation_cost", 0))
     return products
 
 @api_router.get("/products/category/{category}", response_model=List[Product])
 async def get_products_by_category(category: str):
     products = await db.products.find({"category": category}, {"_id": 0}).to_list(1000)
+    for p in products:
+        p["price_lease_monthly"] = calc_lease_monthly(p.get("price_purchase", 0) + p.get("installation_cost", 0))
     return products
 
 @api_router.get("/products/{product_id}", response_model=Product)
@@ -867,6 +873,7 @@ async def get_product(product_id: str):
     product = await db.products.find_one({"id": product_id}, {"_id": 0})
     if not product:
         raise HTTPException(status_code=404, detail="Product niet gevonden")
+    product["price_lease_monthly"] = calc_lease_monthly(product.get("price_purchase", 0) + product.get("installation_cost", 0))
     return product
 
 @api_router.post("/products", response_model=Product)

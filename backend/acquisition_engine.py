@@ -8,6 +8,7 @@ Functionaliteit:
 - AI-gedreven regio-analyse (kansen, risico's, concurrentie)
 - Subsidie-scan specifiek voor aankoop / verduurzaming / uitbreiding
 - Compleet analyse-rapport (PDF / HTML)
+- History per object opgeslagen in MongoDB
 """
 import os
 import json
@@ -16,12 +17,22 @@ import logging
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 logger = logging.getLogger("acquisition")
 acquisition_router = APIRouter(prefix="/acquisition", tags=["Acquisition & Potentie"])
+
+_db = None
+
+
+def _get_db():
+    global _db
+    if _db is None:
+        _db = AsyncIOMotorClient(os.environ['MONGO_URL'])[os.environ['DB_NAME']]
+    return _db
 
 
 # ==================== MODELS ====================
@@ -93,6 +104,7 @@ class AcquisitionAnalysis(BaseModel):
     investment_thesis: str
     roi_indicatief: Dict[str, Any]
     generated_at: str
+    report_id: Optional[str] = None
 
 
 # ==================== VALUATION HELPERS ====================
@@ -359,7 +371,7 @@ async def analyze_object(req: AcquisitionAnalysisRequest):
             "terugverdientijd_jaren": terugverdien,
         }
 
-    return AcquisitionAnalysis(
+    analysis = AcquisitionAnalysis(
         object_summary={
             "name": obj.name, "address": obj.address, "type": obj.type,
             "asking_price": obj.asking_price, "yearly_revenue": obj.yearly_revenue,
@@ -378,11 +390,40 @@ async def analyze_object(req: AcquisitionAnalysisRequest):
         generated_at=datetime.now().isoformat(),
     )
 
+    # Save to MongoDB history (best-effort)
+    try:
+        db = _get_db()
+        report_id = str(uuid.uuid4())
+        doc = {
+            "id": report_id,
+            "name": obj.name,
+            "address": obj.address,
+            "type": obj.type,
+            "perspective": req.perspective,
+            "asking_price": obj.asking_price,
+            "yearly_revenue": obj.yearly_revenue,
+            "valuation_mid": valuation.mid,
+            "generated_at": analysis.generated_at,
+            "analysis": analysis.model_dump(),
+        }
+        await db.acquisition_reports.insert_one(doc)
+        analysis.report_id = report_id
+        return analysis
+    except Exception as e:
+        logger.warning(f"Could not persist acquisition report: {e}")
+        return analysis
+
+
+class AcquisitionPdfRequest(BaseModel):
+    analysis: Dict[str, Any]
+
 
 @acquisition_router.post("/pdf")
-async def generate_pdf(data: dict):
+async def generate_pdf(req: AcquisitionPdfRequest):
     """Genereer een PDF-rapport (HTML output, frontend kan printen naar PDF)."""
-    analysis = data.get("analysis", {})
+    analysis = req.analysis or {}
+    if not analysis.get("object_summary"):
+        raise HTTPException(status_code=400, detail="Analysis ontbreekt of incompleet")
     obj = analysis.get("object_summary", {})
     val = analysis.get("valuation", {})
     region = analysis.get("region", {})
@@ -495,3 +536,41 @@ ul {{ font-size: 12px; }}
         "html": html,
         "project_name": f"Acquisitie {obj.get('name','rapport')}",
     }
+
+
+# ==================== HISTORY ENDPOINTS ====================
+
+@acquisition_router.get("/reports")
+async def list_reports(limit: int = 50, q: str = ""):
+    """Lijst van eerdere acquisitie-rapporten (summary)."""
+    db = _get_db()
+    query = {}
+    if q:
+        query["name"] = {"$regex": q, "$options": "i"}
+    cursor = db.acquisition_reports.find(
+        query,
+        {"_id": 0, "id": 1, "name": 1, "address": 1, "type": 1, "perspective": 1, "asking_price": 1, "yearly_revenue": 1, "valuation_mid": 1, "generated_at": 1},
+    ).sort("generated_at", -1).limit(limit)
+    out = []
+    async for d in cursor:
+        out.append(d)
+    return out
+
+
+@acquisition_router.get("/reports/{report_id}")
+async def get_report(report_id: str):
+    """Volledig rapport ophalen uit history."""
+    db = _get_db()
+    doc = await db.acquisition_reports.find_one({"id": report_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Rapport niet gevonden")
+    return doc
+
+
+@acquisition_router.delete("/reports/{report_id}")
+async def delete_report(report_id: str):
+    db = _get_db()
+    res = await db.acquisition_reports.delete_one({"id": report_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Rapport niet gevonden")
+    return {"success": True, "id": report_id}

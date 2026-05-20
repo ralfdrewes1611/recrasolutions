@@ -12,19 +12,11 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter
 
+from lease_utils import calc_lease_monthly
+
 logger = logging.getLogger(__name__)
 
 horeca_router = APIRouter(prefix="/horeca", tags=["Horeca Engine"])
-
-
-# ==================== LEASE FORMULA ====================
-
-def calc_lease_monthly(investment: float) -> float:
-    """Deterministische lease-prijs per maand. Marge wordt nooit blootgesteld."""
-    if investment <= 0:
-        return 0.0
-    base = investment + max(investment * 0.10, 500)
-    return round(base * 0.0219, 2)
 
 
 # ==================== HORECA MODELS ====================

@@ -888,11 +888,14 @@ BTW_PERCENTAGE = 21
 LEASE_MONTHS = 60
 LEASE_FACTOR = 0.018  # ~1.8% of price per month for 60 months
 
+from lease_utils import calc_lease_monthly as _calc_lease
+
 def calculate_pricing(basisprijs: float, upgrades_total: float = 0) -> dict:
     total_excl = basisprijs + upgrades_total
     btw = round(total_excl * BTW_PERCENTAGE / 100)
     totaal_incl = total_excl + btw
-    lease_monthly = round(total_excl * LEASE_FACTOR)
+    # Deterministische lease-formule (identiek aan andere flows)
+    lease_monthly = round(_calc_lease(total_excl))
     return {
         "basisprijs": basisprijs,
         "upgrades_total": upgrades_total,

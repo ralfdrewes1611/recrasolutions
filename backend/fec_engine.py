@@ -1,7 +1,9 @@
 """
 FEC Revenue Engine — Business Simulator for Fun & Entertainment Centers
+Lease-formule (deterministisch): monthly = (investment + max(investment*0.10, 500)) * 0.0219
 Handles FEC-specific products, zones, revenue calculations, and AI rules.
 """
+from lease_utils import calc_lease_monthly
 import uuid
 import math
 import logging
@@ -418,7 +420,7 @@ def calculate_fec_revenue(
         quantity = sel.get("quantity", 1)
 
         investment = (product["price_purchase"] + product["installation_cost"]) * quantity
-        lease = product.get("price_lease_monthly", 0) * quantity
+        lease = calc_lease_monthly(investment)
         daily_rev = product["revenue_per_hour"] * operating_hours * quantity
         monthly_rev = daily_rev * operating_days
         roi_months = round(investment / monthly_rev, 1) if monthly_rev > 0 else 999

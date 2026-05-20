@@ -1,14 +1,17 @@
-import React from 'react';
-import { Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings, Beer, UserSquare2, Building2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon,
+} from 'lucide-react';
 
-const flows = [
+const FLOWS = [
   {
     id: 'recreatie',
     label: 'Recreatie Infra',
     description: 'Campings, camperplaatsen, vakantieparken — sanitair, slagbomen, camera\'s, WiFi',
     icon: Tent,
     color: '#70C26C',
-    image: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1496080174650-637e3f22fa03?w=1600&h=900&fit=crop',
   },
   {
     id: 'chalet',
@@ -16,7 +19,7 @@ const flows = [
     description: 'Chalets, glamping, tiny houses — units configureren en plaatsen',
     icon: Home,
     color: '#2563eb',
-    image: 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=1600&h=900&fit=crop',
   },
   {
     id: 'fec',
@@ -24,7 +27,7 @@ const flows = [
     description: 'Fun & Entertainment Centers — attracties, horeca, beleving',
     icon: Gamepad2,
     color: '#f59e0b',
-    image: 'https://images.unsplash.com/photo-1511882150382-421056c89033?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=1600&h=900&fit=crop',
   },
   {
     id: 'horeca',
@@ -32,7 +35,7 @@ const flows = [
     description: 'Bar, POS-kassa\'s, bestelzuilen, vending, pub games & terras',
     icon: Beer,
     color: '#b45309',
-    image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=1600&h=900&fit=crop',
   },
   {
     id: 'acquisition',
@@ -40,7 +43,7 @@ const flows = [
     description: 'AI-rapport bij aan- of verkoop van campings en parken — × ACSI Broker',
     icon: Building2,
     color: '#0f766e',
-    image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1554469384-e58fac16e23a?w=1600&h=900&fit=crop',
   },
   {
     id: 'dashboard',
@@ -48,7 +51,7 @@ const flows = [
     description: 'Trends, benchmarks, lead scoring — marktdata uit de configurator',
     icon: BarChart3,
     color: '#8B6914',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1600&h=900&fit=crop',
   },
   {
     id: 'roadmap',
@@ -56,7 +59,7 @@ const flows = [
     description: 'Stapsgewijs van ontwerp naar vergunning, bouw en exploitatie',
     icon: Map,
     color: '#8b5cf6',
-    image: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1503387837-b154d5074bd2?w=1600&h=900&fit=crop',
   },
   {
     id: 'admin-suppliers',
@@ -64,7 +67,7 @@ const flows = [
     description: 'Leveranciers toevoegen, bewerken en configurator-toewijzing beheren',
     icon: Settings,
     color: '#64748b',
-    image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&h=900&fit=crop',
   },
   {
     id: 'admin-partners',
@@ -72,105 +75,203 @@ const flows = [
     description: 'Rijke partner-pagina\'s beheren — Ticra, Eijsink, Madino, Arcabo en meer',
     icon: UserSquare2,
     color: '#c026d3',
-    image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200&h=800&fit=crop',
+    image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1600&h=900&fit=crop',
   },
 ];
 
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === 'undefined') return 'light';
+    return localStorage.getItem('recra-theme') || 'light';
+  });
+  useEffect(() => {
+    localStorage.setItem('recra-theme', theme);
+  }, [theme]);
+  return [theme, setTheme];
+}
+
 export function FlowSelector({ onSelect }) {
+  const [theme, setTheme] = useTheme();
+  const isDark = theme === 'dark';
+
   return (
-    <div className="min-h-screen bg-[#FDF9ED] flex flex-col" data-testid="flow-selector">
+    <div
+      className={`min-h-screen relative overflow-hidden transition-colors duration-500 ${
+        isDark
+          ? 'bg-gradient-to-br from-[#050a08] via-[#0a1a13] to-[#0e2418]'
+          : 'bg-gradient-to-br from-[#fafaf8] via-[#f3f1e9] to-[#e9e2d3]'
+      }`}
+      data-testid="flow-selector"
+      data-theme={theme}
+    >
+      {/* Decorative blurred orbs */}
+      <div className={`absolute top-20 -left-40 w-[500px] h-[500px] rounded-full blur-3xl ${isDark ? 'bg-[#70C26C]/10' : 'bg-[#70C26C]/20'}`} />
+      <div className={`absolute bottom-20 -right-40 w-[600px] h-[600px] rounded-full blur-3xl ${isDark ? 'bg-[#244628]/40' : 'bg-[#244628]/20'}`} />
+      <div className={`absolute top-1/2 left-1/3 w-[400px] h-[400px] rounded-full blur-3xl ${isDark ? 'bg-[#fbbf24]/8' : 'bg-[#fbbf24]/15'}`} />
+
       {/* Header */}
-      <header className="bg-[#244628] text-white px-6 py-4 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <img src="/recra-logo-white.png" alt="RECRA Solutions" className="h-8" />
-          <div className="text-xs text-white/60 hidden md:block tracking-widest">RECREATION PROJECT CONFIGURATOR</div>
+      <header
+        className={`relative z-30 px-6 py-4 sticky top-0 backdrop-blur-xl border-b transition-colors ${
+          isDark ? 'bg-[#050a08]/70 border-white/10' : 'bg-white/40 border-white/30'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isDark ? 'bg-gradient-to-br from-[#70C26C] to-[#244628]' : 'bg-gradient-to-br from-[#244628] to-[#70C26C]'}`}>
+              <Sparkles size={16} className="text-white" />
+            </div>
+            <div className={`font-semibold tracking-tight ${isDark ? 'text-white' : 'text-[#244628]'}`}>RECRA</div>
+            <div className={`text-xs tracking-wider hidden md:block ${isDark ? 'text-white/40' : 'text-[#244628]/50'}`}>SOLUTIONS</div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className={`hidden md:flex items-center gap-2 text-xs ${isDark ? 'text-white/60' : 'text-[#244628]/60'}`}>
+              <div className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
+              Configurator v2.0 · Live
+            </div>
+            <button
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition-all ${
+                isDark
+                  ? 'bg-white/10 border-white/15 text-[#fbbf24] hover:bg-white/15'
+                  : 'bg-white/70 border-white/80 text-[#244628] hover:bg-white shadow-sm'
+              }`}
+              data-testid="theme-toggle"
+              aria-label="Toggle theme"
+            >
+              {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main */}
-      <div className="flex-1 px-6 py-12 lg:py-16">
+      <div className="relative z-10 px-6 py-16 lg:py-20">
         <div className="max-w-7xl mx-auto">
-          {/* Section header */}
-          <div className="mb-12 lg:mb-16">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="h-px w-10 bg-[#70C26C]" />
-              <span className="text-xs font-semibold tracking-[0.25em] text-[#70C26C] uppercase">01 · Start</span>
+          {/* Hero */}
+          <div className="text-center mb-16 max-w-3xl mx-auto">
+            <div
+              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full backdrop-blur-md border mb-6 shadow-sm ${
+                isDark ? 'bg-white/5 border-white/10' : 'bg-white/60 border-white/80'
+              }`}
+            >
+              <Sparkles size={12} className="text-[#fbbf24]" />
+              <span className={`text-xs font-medium ${isDark ? 'text-white/80' : 'text-[#244628]'}`}>
+                AI-powered Recreatie Platform
+              </span>
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#244628] tracking-tight mb-4">
-              Kies je sector
+
+            <h1
+              className="text-5xl lg:text-7xl font-bold tracking-tighter mb-5 leading-[1.05]"
+              style={isDark ? {
+                color: '#ffffff',
+              } : {
+                background: 'linear-gradient(135deg, #0a1f15 0%, #244628 50%, #70C26C 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+            >
+              Bouw je park.<br />
+              <span className={isDark ? 'text-transparent bg-clip-text bg-gradient-to-r from-[#70C26C] to-[#c8e8c4]' : ''}>
+                In stappen.
+              </span>
             </h1>
-            <p className="text-base text-[#777777] max-w-xl">
-              Direct de best passende producten en leveranciers voor jouw recreatie-, hospitality- of entertainment-project.
+
+            <p className={`text-base leading-relaxed max-w-xl mx-auto ${isDark ? 'text-white/60' : 'text-[#244628]/65'}`}>
+              Kies een module en RECRA brengt je van eerste idee tot een compleet rapport — met partners, subsidies en investerings-analyse.
             </p>
           </div>
 
-          {/* Flow grid */}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {flows.map((flow, idx) => {
+          {/* Tiles */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FLOWS.map((flow, idx) => {
               const Icon = flow.icon;
-              const num = String(idx + 1).padStart(2, '0');
               return (
                 <button
                   key={flow.id}
                   onClick={() => onSelect(flow.id)}
-                  className="group relative text-left rounded-3xl overflow-hidden bg-white border border-[#e5e2d9] hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
+                  className={`group relative text-left rounded-3xl overflow-hidden backdrop-blur-xl border shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 ${
+                    isDark
+                      ? 'bg-white/[0.04] border-white/10 hover:border-white/20'
+                      : 'bg-white/55 border-white/80 hover:border-white'
+                  }`}
                   data-testid={`flow-${flow.id}`}
                 >
-                  {/* Hero image */}
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#244628]">
+                  {/* Top image */}
+                  <div className="relative aspect-[16/9] overflow-hidden">
                     <img
                       src={flow.image}
                       alt={flow.label}
                       loading="lazy"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-t ${
+                        isDark ? 'from-black/60 via-black/10 to-transparent' : 'from-black/30 to-transparent'
+                      }`}
+                    />
 
-                    {/* Number badge */}
-                    <div className="absolute top-4 left-4 text-xs font-mono tracking-widest text-white/80">
-                      {num}
+                    {/* Number chip */}
+                    <div
+                      className={`absolute top-3 left-3 px-2.5 py-1 rounded-lg backdrop-blur-md text-[10px] font-mono tracking-widest ${
+                        isDark ? 'bg-black/40 text-white/90 border border-white/10' : 'bg-white/85 text-[#244628]'
+                      }`}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
                     </div>
 
                     {/* Icon chip */}
                     <div
-                      className="absolute top-4 right-4 w-11 h-11 rounded-2xl flex items-center justify-center backdrop-blur-md bg-white/15 border border-white/25"
+                      className="absolute top-3 right-3 w-9 h-9 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/80 shadow-sm"
+                      style={{ background: `linear-gradient(135deg, ${flow.color}EE, ${flow.color}88)` }}
                     >
-                      <Icon size={20} className="text-white" />
-                    </div>
-
-                    {/* Title on image */}
-                    <div className="absolute bottom-0 left-0 right-0 p-5">
-                      <h2 className="text-2xl font-bold text-white drop-shadow-lg">{flow.label}</h2>
+                      <Icon size={16} className="text-white" />
                     </div>
                   </div>
 
-                  {/* Description block */}
-                  <div className="p-5 flex items-start justify-between gap-3">
-                    <p className="text-sm text-[#555] leading-relaxed flex-1">
+                  {/* Content */}
+                  <div className="p-5">
+                    <h2 className={`text-lg font-bold tracking-tight mb-1.5 ${isDark ? 'text-white' : 'text-[#244628]'}`}>
+                      {flow.label}
+                    </h2>
+                    <p className={`text-xs leading-relaxed mb-4 line-clamp-2 ${isDark ? 'text-white/55' : 'text-[#244628]/65'}`}>
                       {flow.description}
                     </p>
-                    <div
-                      className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all group-hover:translate-x-1"
-                      style={{ backgroundColor: `${flow.color}15`, color: flow.color }}
-                    >
-                      <ArrowRight size={18} />
+                    <div className="flex items-center justify-between">
+                      <div className="text-[10px] uppercase tracking-widest font-semibold" style={{ color: flow.color }}>
+                        Open module
+                      </div>
+                      <div
+                        className="w-7 h-7 rounded-full flex items-center justify-center transition-all group-hover:translate-x-1"
+                        style={{ backgroundColor: `${flow.color}${isDark ? '30' : '18'}`, color: flow.color }}
+                      >
+                        <ArrowRight size={14} />
+                      </div>
                     </div>
                   </div>
 
-                  {/* Bottom accent line */}
+                  {/* Bottom gradient bar */}
                   <div
                     className="absolute bottom-0 left-0 right-0 h-1 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"
-                    style={{ backgroundColor: flow.color }}
+                    style={{ background: `linear-gradient(90deg, ${flow.color}, ${flow.color}55)` }}
                   />
                 </button>
               );
             })}
           </div>
 
-          <p className="text-center text-xs text-[#999999] mt-12 tracking-wide">
-            RECRA Solutions — Powered by Pleisureworld
-          </p>
+          {/* Footer status pill */}
+          <div className="mt-16 text-center">
+            <div
+              className={`inline-flex items-center gap-3 px-4 py-2 rounded-full backdrop-blur-md border text-xs ${
+                isDark ? 'bg-white/5 border-white/10 text-white/60' : 'bg-white/40 border-white/60 text-[#244628]/70'
+              }`}
+            >
+              <div className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
+              All systems operational · RECRA × Pleisureworld
+            </div>
+          </div>
         </div>
       </div>
     </div>

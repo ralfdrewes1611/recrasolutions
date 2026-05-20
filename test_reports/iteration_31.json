@@ -1,0 +1,47 @@
+{
+  "summary": "Iteration 31 — Shared lease formula, Pydantic validation on /api/acquisition/pdf, and Acquisition history endpoints all verified. Backend pytest 15/15 passing (~40s incl 1 AI call). Frontend V3 Tech-Luxury design + dark mode toggle + localStorage persistence + 9 tiles + acquisition wizard all working.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration31_lease_acquisition.py",
+    "/app/test_reports/pytest/pytest_results_iter31.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "chalet_engine.calculate_with_upgrades returns {error:'Model niet gevonden'} with HTTP 200 instead of raising HTTPException 404 — minor API consistency issue (other engines use HTTPException). Same for get_inspiratie_detail. Recommend uniform HTTPException 404 usage.",
+    "acquisition_engine.analyze_object: persistence of the report runs INSIDE the try/except; if Mongo insert fails the report is returned without report_id (silent failure). Frontend would have no way to fetch it later — acceptable for MVP but worth logging at ERROR level (currently WARN).",
+    "acquisition_engine.list_reports — no auth check; any anonymous caller can list/delete reports. Fine for current internal-tool stage but flag before public release.",
+    "server.py still contains a very large SEED_PRODUCTS literal (~700 lines) — extract into seed/products.json to bring server.py under the 700-line guideline (currently 1543 lines).",
+    "PDF endpoint validates only object_summary presence — payload with object_summary={'x':1} would still generate a malformed HTML; consider stricter Pydantic nested model when time permits."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration31_lease_acquisition.py (NEW)"
+  ],
+  "success_rate": { "backend": "100%", "frontend": "100%" },
+  "test_credentials": "AdminRECRA / Welkom123$",
+  "seed_data_creation": "Test created 1 acquisition report (name='TEST_iter31_obj') and cleaned it up via DELETE in the same test class. No persistent test data left.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iteration 31 verified: (1) Shared lease formula in lease_utils.calc_lease_monthly = (inv + max(inv*0.10, 500)) * 0.0219. /api/products, /api/products/category/{c}, /api/products/{id} ALL recompute price_lease_monthly via formula. Compact Sanitair (21000 inv) → €505.89 ✓. Chalet POST /api/chalet/calculate-with-upgrades uses {model_id, upgrades:{}} (NOT chalet_id, NOT []) and returns pricing.lease_monthly (rounded). Kunert Plat-12 basisprijs 74950 → 1806/mo. (2) /api/acquisition/pdf now uses AcquisitionPdfRequest Pydantic model — empty {} → 422, {analysis:{}} → 400, valid → html+project_name. (3) Acquisition reports: analyze persists to MongoDB collection acquisition_reports, returns report_id (UUID). GET /api/acquisition/reports lists with summary fields sorted desc by generated_at. ?q=Test filters by name regex i. GET /api/acquisition/reports/{id} returns full doc incl nested analysis. DELETE works. Unknown ids → 404. Frontend: localStorage key is 'recra-theme' (values 'light'/'dark'). Theme toggle changes flow-selector wrapper className from 'from-[#fafaf8]...' to 'from-[#050a08]...'. Default state on first visit was 'light'. Persists across reload. 9 expected flow tiles present (recreatie, chalet, fec, horeca, acquisition, dashboard, roadmap, admin-suppliers, admin-partners). Acquisition wizard opens correctly when flow-acquisition clicked.",
+  "verified_flows": [
+    "GET /api/products → all products have price_lease_monthly = calc_lease_monthly(price_purchase+installation_cost)",
+    "GET /api/products/category/sanitair → formula applied per product",
+    "GET /api/products/{id} → formula applied",
+    "POST /api/chalet/calculate-with-upgrades → pricing.lease_monthly uses calc_lease_monthly (not legacy LEASE_FACTOR)",
+    "POST /api/acquisition/pdf with {} → 422; with {analysis:{}} → 400 'Analysis ontbreekt of incompleet'; valid → HTML + project_name",
+    "POST /api/acquisition/analyze → returns report_id (UUID) and persists doc to acquisition_reports",
+    "GET /api/acquisition/reports → list with summary fields, sorted desc",
+    "GET /api/acquisition/reports?q=TEST_iter31 → case-insensitive regex match",
+    "GET /api/acquisition/reports/{id} → full doc; unknown id → 404",
+    "DELETE /api/acquisition/reports/{id} → removes; second delete → 404",
+    "Login AdminRECRA/Welkom123$ → FlowSelector renders",
+    "FlowSelector: 9 expected tiles present, 0 broken images",
+    "Theme toggle (data-testid=theme-toggle) → changes wrapper class & bg gradient, localStorage 'recra-theme' updated",
+    "Theme persistence: reload preserves 'dark' selection (className identical post-reload)",
+    "flow-acquisition click → AcquisitionWizard opens with acq-* testids"
+  ]
+}
