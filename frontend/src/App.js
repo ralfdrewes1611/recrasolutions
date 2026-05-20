@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { Toaster, toast } from 'sonner';
 import { FlowSelector } from './FlowSelector';
+import { FlowSelectorVariantPicker } from './FlowSelectorVariants';
 import { FecWizard } from './FecWizard';
 import HorecaWizard from './HorecaWizard';
 import EijsinkPartnerPage from './EijsinkPartnerPage';
@@ -472,7 +473,7 @@ function App() {
 
   if (!activeFlow) {
     return (
-      <FlowSelector onSelect={(flow) => {
+      <FlowSelectorVariantPicker onSelect={(flow) => {
         setActiveFlow(flow);
         setProject(prev => ({ ...prev, project_flow: flow }));
       }} />
