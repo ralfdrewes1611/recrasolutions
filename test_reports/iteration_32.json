@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 32 — Lerende RECRA learning loop (L1 events, L2 AI context, L3 subsidy catalog). 17/18 backend tests pass; one AI-generation test fails over public URL due to ingress timeout (works locally in 60s). Frontend Lerende AI tab fully verified: all 4 tabs render, InsightsTab shows real KPI cards, per-flow bars, top products, top partners, AI acceptance — seeded by backend tracking events.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/subsidy-catalog/generate-application/{id}", "issue": "Returns 502 over public preview URL because GPT-5.2 call takes ~60s and exceeds ingress timeout. Works correctly via http://localhost:8001 (200 in 59.9s, 13.9KB Dutch draft). Consider streaming or background-job pattern, or shorter prompt. Not a backend bug."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "InsightsTab — Activiteit per dag", "issues": ["Section renders but bars not visible (likely empty bucket); cosmetic, low priority"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration32_learning_loop.py",
+    "/app/test_reports/pytest/pytest_results_iter32.xml"
+  ],
+  "action_items": [
+    "Consider streaming the generate-application AI response (or fire-and-forget with polling) to avoid ingress 60s cutoff in preview env. No backend code change strictly required; flagged for UX."
+  ],
+  "critical_code_review_comments": [
+    "subsidy_catalog.py: GET /subsidy-catalog/{subsidy_id} sits before /tracking/list and /tracking/stats in route declarations but FastAPI matches on full path so two-segment paths are not shadowed — verified working. Keep order documented to avoid future regressions.",
+    "usage_engine.py: /usage/track wraps DB write in try/except and returns success:false on failure rather than raising — good resilience (won't block user flow).",
+    "PlatformDashboard.jsx is 489 lines and growing — split InsightsTab into its own file when it grows more.",
+    "match_score: provincial penalty is -20 (out of 100) which is meaningful but does not always exclude other-province subsidies; spec says 'penalty' (not exclude) so current behaviour matches spec."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration32_learning_loop.py"
+  ],
+  "success_rate": {"backend": "94% (17/18; 1 infra timeout)", "frontend": "100% on tested flows"},
+  "test_credentials": "AdminRECRA / Welkom123$ (verified login works)",
+  "seed_data_creation": "Backend test inserted 8+ usage_events (product_selected, partner_click, wizard_step_view, ai_tip_accepted/dismissed) and 1 subsidy_application — visible on Lerende AI tab.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "L1 event tracking endpoints all working; L2 (regional_context import in acquisition_engine) compiles and acquisition/analyze-region returns 200/422. L3 catalog returns 22 subsidies; match scoring + tracking + stats all work. AI generation works locally via Emergent LLM key with model openai/gpt-5.2 in ~60s — public URL is timing out. PlatformDashboard new tab data-testid=dash-tab-insights renders InsightsTab (data-testid=insights-tab) with all subsections.",
+  "rca of the issue": "Public URL 502 on generate-application: Kubernetes/ingress proxy enforces ~60s read timeout. The OpenAI call via Emergent integrations completes around the boundary (59.9s observed) and ingress sometimes returns 502 before backend finishes streaming. Mitigation: either return a job_id immediately and poll, or shorten the prompt/output, or document the limitation."
+}

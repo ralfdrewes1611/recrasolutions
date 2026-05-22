@@ -243,6 +243,19 @@ async def _ai_region_analysis(obj: AcquisitionObject) -> Dict[str, Any]:
     if not llm_key:
         return _fallback_region(obj)
 
+    # Verrijk met data uit usage_engine (LAAG 2)
+    learning_context = ""
+    try:
+        from usage_engine import get_regional_context
+        if obj.province:
+            ctx = await get_regional_context(obj.province)
+            if ctx.get("top_products"):
+                learning_context = f"\n\nLEERDATA — Wat parken in {obj.province} vaak kiezen:\n"
+                for p in ctx["top_products"][:5]:
+                    learning_context += f"- {p['name']} ({p['count']} keer gekozen)\n"
+    except Exception:
+        pass
+
     prompt = f"""Analyseer onderstaande Nederlandse recreatie-locatie als investeringsobject.
 Object:
 - Naam: {obj.name}
@@ -260,7 +273,7 @@ Object:
 - Nabije attracties: {obj.nearby_attractions or 'onbekend'}
 - USPs: {', '.join(obj.usps) if obj.usps else 'geen opgegeven'}
 - Issues: {', '.join(obj.issues) if obj.issues else 'geen opgegeven'}
-
+{learning_context}
 Geef terug als VALIDE JSON (geen markdown, geen ```):
 {{
   "region": {{

@@ -11,6 +11,7 @@ import { Input } from './components/ui/input';
 import { Label } from './components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
 import SupplierProfile from './SupplierProfile';
+import { trackEvent, trackProductSelected, trackPartnerClick } from './usage';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -82,6 +83,8 @@ export default function HorecaWizard({ onBack, onOpenEijsinkPage }) {
   }, [products, selectedCategory]);
 
   function addProduct(product_id) {
+    const product = productById[product_id];
+    if (product) trackProductSelected('horeca', product);
     setSelected(prev => {
       const existing = prev.find(s => s.product_id === product_id);
       if (existing) {
@@ -314,8 +317,13 @@ export default function HorecaWizard({ onBack, onOpenEijsinkPage }) {
                     <p className="text-xs text-[#777] mb-3 line-clamp-3">{p.description}</p>
                     <div className="flex items-center gap-2 mb-3">
                       <button onClick={() => {
-                        if (p.supplier === 'Eijsink' && onOpenEijsinkPage) onOpenEijsinkPage();
-                        else if (hasProfile) setProfilePartnerId(hasProfile);
+                        if (p.supplier === 'Eijsink' && onOpenEijsinkPage) {
+                          trackPartnerClick('eijsink', 'Eijsink', 'horeca');
+                          onOpenEijsinkPage();
+                        } else if (hasProfile) {
+                          trackPartnerClick(hasProfile, p.supplier, 'horeca');
+                          setProfilePartnerId(hasProfile);
+                        }
                       }} data-testid={`horeca-supplier-${p.supplier}`}
                         className={`text-xs ${(p.supplier === 'Eijsink' || hasProfile) ? 'text-[#244628] font-semibold underline cursor-pointer hover:text-[#70C26C]' : 'text-[#777]'}`}>
                         {p.supplier}

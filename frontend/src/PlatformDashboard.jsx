@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import {
   ArrowLeft, BarChart3, Users, TrendingUp, Building2, Tent,
-  DollarSign, Target, Activity, ChevronRight, Eye,
+  DollarSign, Target, Activity, ChevronRight, Eye, Sparkles, Award, Trophy, Calendar,
 } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -31,6 +31,7 @@ export function PlatformDashboard({ onBack }) {
     { id: 'trends', label: 'Trends & Benchmark', icon: BarChart3 },
     { id: 'leads', label: 'Lead Scoring', icon: Users },
     { id: 'scenarios', label: 'Scenario\'s', icon: Target },
+    { id: 'insights', label: 'Lerende AI', icon: Sparkles },
   ];
 
   return (
@@ -64,6 +65,155 @@ export function PlatformDashboard({ onBack }) {
         {activeTab === 'trends' && <TrendsTab trends={trends} />}
         {activeTab === 'leads' && <LeadsTab leads={leads} />}
         {activeTab === 'scenarios' && <ScenariosTab />}
+        {activeTab === 'insights' && <InsightsTab />}
+      </div>
+    </div>
+  );
+}
+
+// ==================== INSIGHTS TAB (Lerende AI) ====================
+
+function InsightsTab() {
+  const [overview, setOverview] = useState(null);
+  const [popularProducts, setPopularProducts] = useState([]);
+  const [popularPartners, setPopularPartners] = useState([]);
+  const [aiAcceptance, setAiAcceptance] = useState([]);
+  const [subsidyStats, setSubsidyStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      axios.get(`${API}/usage/insights/overview`),
+      axios.get(`${API}/usage/insights/popular-products`),
+      axios.get(`${API}/usage/insights/popular-partners`),
+      axios.get(`${API}/usage/insights/ai-acceptance`),
+      axios.get(`${API}/subsidy-catalog/tracking/stats`),
+    ]).then(([o, p, pa, ai, sub]) => {
+      setOverview(o.data); setPopularProducts(p.data); setPopularPartners(pa.data);
+      setAiAcceptance(ai.data); setSubsidyStats(sub.data);
+    }).catch(() => {}).finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="text-center py-12 text-[#777]" data-testid="insights-loading">Insights laden...</div>;
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6" data-testid="insights-tab">
+      <div>
+        <h1 className="text-2xl font-bold text-[#244628]">Lerende AI · Realtime gebruik</h1>
+        <p className="text-sm text-[#777] mt-1">Wat de tool leert van élke configuratie — gebruikt om AI-advies te verbeteren en subsidie-aanvragen scherper te maken.</p>
+      </div>
+
+      {/* KPI Row */}
+      <div className="grid grid-cols-4 gap-4">
+        <KpiCard icon={Activity} label="Totaal events" value={overview?.total_events || 0} color="#244628" />
+        <KpiCard icon={Trophy} label="Subsidies toegekend" value={subsidyStats?.toegekend || 0} color="#10b981" />
+        <KpiCard icon={Award} label="Goedkeuringsratio" value={subsidyStats ? `${subsidyStats.approval_rate_pct}%` : '—'} color="#fbbf24" />
+        <KpiCard icon={DollarSign} label="€ Toegekend" value={subsidyStats ? `€ ${(subsidyStats.total_toegekend_eur || 0).toLocaleString('nl-NL')}` : '€ 0'} color="#b45309" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        {/* Per flow */}
+        <div className="bg-white border border-[#e5e2d9] rounded-xl p-5">
+          <h3 className="text-sm font-bold text-[#333] uppercase tracking-wider mb-4 flex items-center gap-2">
+            <BarChart3 size={16} className="text-[#70C26C]" /> Events per flow
+          </h3>
+          {overview?.per_flow?.length > 0 ? (
+            <div className="space-y-2">
+              {overview.per_flow.map((f, i) => {
+                const max = Math.max(...overview.per_flow.map(x => x.count));
+                const pct = max > 0 ? (f.count / max) * 100 : 0;
+                return (
+                  <div key={i}>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="font-medium capitalize text-[#244628]">{f.flow || '(geen)'}</span>
+                      <span className="text-[#777]">{f.count}</span>
+                    </div>
+                    <div className="h-2 bg-[#fafaf7] rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-[#244628] to-[#70C26C] rounded-full" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : <p className="text-xs text-[#999] italic">Nog geen events.</p>}
+        </div>
+
+        {/* Popular products */}
+        <div className="bg-white border border-[#e5e2d9] rounded-xl p-5">
+          <h3 className="text-sm font-bold text-[#333] uppercase tracking-wider mb-4 flex items-center gap-2">
+            <Trophy size={16} className="text-[#70C26C]" /> Top producten
+          </h3>
+          {popularProducts.length > 0 ? (
+            <div className="space-y-2">
+              {popularProducts.slice(0, 8).map((p, i) => (
+                <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-[#fafaf7]">
+                  <div>
+                    <div className="text-sm font-medium text-[#244628]">{p.name || '(onbekend)'}</div>
+                    {p.supplier && <div className="text-[10px] text-[#777]">{p.supplier}</div>}
+                  </div>
+                  <div className="text-sm font-bold text-[#70C26C]">{p.count}×</div>
+                </div>
+              ))}
+            </div>
+          ) : <p className="text-xs text-[#999] italic">Nog geen selecties gelogd — configureer iets in een flow.</p>}
+        </div>
+
+        {/* Popular partners */}
+        <div className="bg-white border border-[#e5e2d9] rounded-xl p-5">
+          <h3 className="text-sm font-bold text-[#333] uppercase tracking-wider mb-4 flex items-center gap-2">
+            <Users size={16} className="text-[#70C26C]" /> Top partners (clicks)
+          </h3>
+          {popularPartners.length > 0 ? (
+            <div className="space-y-2">
+              {popularPartners.map((p, i) => (
+                <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-[#fafaf7]">
+                  <div className="text-sm font-medium text-[#244628]">{p.partner_id}</div>
+                  <div className="text-sm font-bold text-[#70C26C]">{p.count}×</div>
+                </div>
+              ))}
+            </div>
+          ) : <p className="text-xs text-[#999] italic">Nog geen partner-clicks.</p>}
+        </div>
+
+        {/* AI acceptance */}
+        <div className="bg-white border border-[#e5e2d9] rounded-xl p-5">
+          <h3 className="text-sm font-bold text-[#333] uppercase tracking-wider mb-4 flex items-center gap-2">
+            <Sparkles size={16} className="text-[#fbbf24]" /> AI-tip acceptatie
+          </h3>
+          {aiAcceptance.length > 0 ? (
+            <div className="space-y-2">
+              {aiAcceptance.map((a, i) => (
+                <div key={i} className="p-2 rounded-lg bg-[#fafaf7]">
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="font-medium text-[#244628]">{a.tip_type}</span>
+                    <span className="font-bold text-[#70C26C]">{a.acceptance_pct}%</span>
+                  </div>
+                  <div className="text-[10px] text-[#777]">✓ {a.accepted} · ✗ {a.dismissed}</div>
+                </div>
+              ))}
+            </div>
+          ) : <p className="text-xs text-[#999] italic">Geen AI-tip telemetrie.</p>}
+        </div>
+      </div>
+
+      {/* Activity timeline */}
+      <div className="bg-white border border-[#e5e2d9] rounded-xl p-5">
+        <h3 className="text-sm font-bold text-[#333] uppercase tracking-wider mb-4 flex items-center gap-2">
+          <Calendar size={16} className="text-[#70C26C]" /> Activiteit per dag (laatste 30)
+        </h3>
+        {overview?.per_day?.length > 0 ? (
+          <div className="flex items-end gap-1 h-32">
+            {overview.per_day.map((d, i) => {
+              const max = Math.max(...overview.per_day.map(x => x.count));
+              const h = max > 0 ? (d.count / max) * 100 : 0;
+              return (
+                <div key={i} className="flex-1 group relative" title={`${d.date}: ${d.count}`}>
+                  <div className="bg-gradient-to-t from-[#244628] to-[#70C26C] rounded-t" style={{ height: `${h}%` }} />
+                </div>
+              );
+            })}
+          </div>
+        ) : <p className="text-xs text-[#999] italic">Nog geen historische data.</p>}
       </div>
     </div>
   );

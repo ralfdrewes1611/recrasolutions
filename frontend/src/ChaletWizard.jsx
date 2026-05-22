@@ -11,6 +11,8 @@ import { Slider } from './components/ui/slider';
 import SupplierProfile from './SupplierProfile';
 import { SubsidyModule } from './SubsidyModule';
 
+import { trackPartnerClick } from './usage';
+
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const VORM_ICONS = {
@@ -50,7 +52,11 @@ export function ChaletWizard({ onBack, onRoadmap }) {
   const [supplierProfileId, setSupplierProfileId] = useState(null);
 
   const SUPPLIER_MAP = { 'Kunert Group': 'kunert-group', 'Arcabo': 'arcabo', 'BBS Systeembouw': 'bbs-systeembouw', 'Campsolutions': 'campsolutions', 'Ticra Outdoor': 'ticra-outdoor', 'Madino': 'madino' };
-  const openSupplierProfile = (name) => setSupplierProfileId(SUPPLIER_MAP[name] || null);
+  const openSupplierProfile = (name) => {
+    const partnerId = SUPPLIER_MAP[name] || null;
+    if (partnerId) trackPartnerClick(partnerId, name, 'chalet');
+    setSupplierProfileId(partnerId);
+  };
 
   // Fetch suppliers once
   useEffect(() => {

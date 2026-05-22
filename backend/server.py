@@ -22,6 +22,8 @@ from supplier_module import supplier_router, seed_suppliers, calculate_travel_co
 from fec_engine import fec_router
 from horeca_engine import horeca_router
 from acquisition_engine import acquisition_router
+from usage_engine import usage_router
+from subsidy_catalog import catalog_router
 from chalet_engine import chalet_router
 from supabase_module import supabase_router
 from location_engine import location_router
@@ -1455,6 +1457,8 @@ app.include_router(supplier_router)
 app.include_router(fec_router, prefix="/api")
 app.include_router(horeca_router, prefix="/api")
 app.include_router(acquisition_router, prefix="/api")
+app.include_router(usage_router, prefix="/api")
+app.include_router(catalog_router, prefix="/api")
 app.include_router(chalet_router, prefix="/api")
 app.include_router(supabase_router, prefix="/api")
 app.include_router(location_router, prefix="/api")
