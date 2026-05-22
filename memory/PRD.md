@@ -1,83 +1,77 @@
 # RECRA Solutions — PRD
 
 ## Original Problem Statement
-SaaS platform: Recreation Project Configurator & Partner Matching Platform.
-- 5 flows: Recreatie Infra, Chalet & Stay, FEC & Experience, Horeca & Bar, Acquisitie & Potentie
+SaaS platform: Recreation Project Configurator & Partner Matching Platform met **Lerende AI** loop.
+- 5 flows + Acquisition + Platform Dashboard met Lerende AI tab
 - FEC + Horeca Revenue Engines
-- AI-driven Acquisitie / M&A analyser (× ACSI Broker, history per object)
-- 2D site planner canvas
-- Real product database with tiered suppliers
-- Partner/Supplier matching + admin (Mongo-backed CRUD)
+- AI-driven Acquisitie / M&A analyser (history)
+- Subsidie Engine met 22 NL/EU subsidies + AI aanvraag-generator + tracking
+- Real product database + partner CRUD admin
+- Usage tracking → AI feedback loop
 - Paywall: Free / Pro / Enterprise
 
 ## User Language
 Dutch — always reply in Dutch.
 
 ## Login Credentials
-`AdminRECRA` / `Welkom123$` — see `/app/memory/test_credentials.md`.
+`AdminRECRA` / `Welkom123$`
 
-## Lease Formula (deterministic, SHARED via lease_utils.py)
-`monthly = (investment + max(investment * 0.10, 500)) * 0.0219`
-Used by: Recreatie products, FEC engine, Chalet engine, Horeca engine. UI shows only "Vanaf €XXX per maand".
+## Lease Formula
+`monthly = (investment + max(investment * 0.10, 500)) * 0.0219` (shared lease_utils.py)
 
 ## Architecture
-- `/app/backend/server.py` — main FastAPI, recomputes lease on product endpoints
-- `/app/backend/lease_utils.py` — shared calc_lease_monthly() ✅ NEW
+### Backend
+- `/app/backend/server.py` — main FastAPI
+- `/app/backend/lease_utils.py` — shared formula
 - `/app/backend/auth_engine.py` — JWT auth
-- `/app/backend/fec_engine.py` — FEC products + revenue
-- `/app/backend/horeca_engine.py` — Horeca products + revenue
-- `/app/backend/chalet_engine.py` — chalet config (Madino terras, deterministic lease)
-- `/app/backend/acquisition_engine.py` — M&A analyser, AcquisitionPdfRequest validation, history endpoints (GET/DELETE /reports) ✅ EXTENDED
-- `/app/backend/subsidy_engine.py`, `crm_engine.py`, `supplier_module.py`
-- `/app/backend/partner_profiles.py` — rich profiles MongoDB + admin CRUD
-- `/app/frontend/src/App.js` — router (>1000 lines)
-- `/app/frontend/src/FlowSelector.jsx` — V3 Tech-Luxury + light/dark mode toggle ✅ NEW
-- `/app/frontend/src/HorecaWizard.jsx`, `ChaletWizard.jsx`, `FecWizard.jsx`
-- `/app/frontend/src/AcquisitionWizard.jsx` — 4-step + AI rapport + history-aware
-- `/app/frontend/src/EijsinkPartnerPage.jsx` — full page
-- `/app/frontend/src/SupplierProfile.jsx` — modal
-- `/app/frontend/src/PartnerProfileAdmin.jsx` — admin CRUD
-- `/app/frontend/src/SupplierAdmin.jsx`, `SubsidyModule.jsx`, `LoginScreen.jsx`
+- `/app/backend/fec_engine.py`, `horeca_engine.py`, `chalet_engine.py`, `subsidy_engine.py`, `crm_engine.py`, `supplier_module.py`, `partner_profiles.py`
+- `/app/backend/acquisition_engine.py` — M&A analyser (+history, +regional learning context)
+- `/app/backend/usage_engine.py` — event tracking + insights endpoints ✅ NEW
+- `/app/backend/subsidy_catalog.py` — 22 subsidies + matching + AI app generator + tracking ✅ NEW
+
+### Frontend
+- `/app/frontend/src/App.js`
+- `/app/frontend/src/FlowSelector.jsx` — V3 Tech-Luxury + light/dark
+- `/app/frontend/src/HorecaWizard.jsx`, `ChaletWizard.jsx`, `FecWizard.jsx`, `AcquisitionWizard.jsx`
+- `/app/frontend/src/EijsinkPartnerPage.jsx`, `SupplierProfile.jsx`, `PartnerProfileAdmin.jsx`, `SupplierAdmin.jsx`, `SubsidyModule.jsx`, `LoginScreen.jsx`
+- `/app/frontend/src/PlatformDashboard.jsx` — 4 tabs incl. **Lerende AI** ✅ NEW TAB
+- `/app/frontend/src/usage.js` — trackEvent helpers ✅ NEW
 
 ## Stack
 React + FastAPI + MongoDB + Supabase. JWT auth. OpenAI GPT-5.2 via Emergent LLM Key.
 
-## Partners (8, MongoDB-backed CRUD)
-Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · Eijsink (POS, full page) · Madino (terras-meubilair) · ACSI Broker Services (M&A)
+## Partners (8, MongoDB-backed)
+Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · Eijsink · Madino · ACSI Broker Services
 
-## Implemented Modules
-- Recreatie Infra wizard + 2D canvas + PDF
-- Chalet & Stay (Ticra wellness + Madino terras)
-- FEC & Experience (revenue engine)
-- Horeca & Bar (revenue engine, 32 products, Eijsink page)
-- Acquisitie & Potentie (AI rapport, valuation, subsidies, partners, PDF, history)
-- Subsidie Check
-- CRM lead + AI 3-scenario
-- Supplier Admin + Partner Profile Admin
-- JWT Login Gate
-- **V3 Tech-Luxury FlowSelector + dark mode toggle** ✅ NEW
+## Implemented
+- All 5 wizards + AI advisor + revenue engines
+- Acquisitie history + Subsidie Check
+- Supplier Admin + Partner Admin
+- V3 Tech-Luxury FlowSelector with light/dark mode
+- **Lerende RECRA**: usage tracking → insights dashboard → AI prompt enrichment → 22 subsidies + AI aanvraag-generator + applications tracking ✅
 
 ## Roadmap
 ### P1
-- UX wireframe / pricing strategy — user provides
-- Apply theme system to other wizards (currently only FlowSelector has dark mode)
-- Add Acquisition History UI (list/preview/delete via PartnerProfileAdmin-style screen)
+- UX/pricing strategy (Basic/Pro/Premium) — user provides
+- Acquisitie history UI
 
 ### P2
-- Auth check on `/api/acquisition/reports` endpoints (currently open)
-- Stricter Pydantic on PDF endpoint nested model
-- Partner portal (supplier self-service)
-- Resend/SendGrid for emails
-- Refactor App.js + extract SEED_PRODUCTS from server.py to JSON
-- Hero image upload in partner admin
-- Public shareable acquisition report link (gated/public)
-- Multi-camera AI scan for state assessment in Acquisition
-- HTTPException 404 consistency in chalet endpoints
+- Dark mode in wizards
+- Auth op /reports + /usage/* endpoints
+- Public shareable rapport-link
+- Partner portal (supplier login)
+- Resend / SendGrid for emails (needs API key from user)
+- App.js refactor
+- Multi-camera AI scan
+- Hero image upload in admin
+- Streaming response for AI generate-application (avoid 60s ingress)
 
 ### P3
 - 3D Canvas / AR
-- Benchmark Mode public view
 - Multi-tenant white-label
 
+## Known Issues
+- /api/subsidy-catalog/generate-application can hit 502 via public URL on slow days (works on localhost). Prompt now shortened to mitigate.
+
 ## Test Reports
-`iteration_22.json` … `iteration_31.json` — all PASS.
+`iteration_22.json` … `iteration_32.json` — 94-100% PASS.

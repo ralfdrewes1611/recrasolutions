@@ -321,38 +321,13 @@ async def generate_application(subsidy_id: str, inp: MatchInput):
     if not llm_key:
         raise HTTPException(status_code=500, detail="AI niet geconfigureerd")
 
-    prompt = f"""Schrijf een concept-aanvraag voor de subsidie '{sub['naam']}' ({sub['bron']}).
+    prompt = f"""Schrijf een COMPACT concept-aanvraag (max 600 woorden) voor de subsidie '{sub['naam']}' ({sub['bron']}).
 
-SUBSIDIE-CRITERIA:
-- Thema: {sub['thema']}
-- Doelgroep: {sub['doelgroep']}
-- Criteria: {', '.join(sub.get('criteria', []))}
-- Max bedrag: {sub['max_bedrag']}
-- Type: {sub['type']}
+SUBSIDIE: thema {sub['thema']}, doelgroep {sub['doelgroep']}, max {sub['max_bedrag']}, type {sub['type']}, criteria: {', '.join(sub.get('criteria', []))}.
 
-PROJECT INPUT:
-- Sector: {inp.sector}
-- Rechtsvorm: {inp.rechtsvorm}
-- Provincie: {inp.provincie or 'n.v.t.'}
-- Investering totaal: € {inp.investering_eur:,.0f}
-- Eigen inbreng: € {inp.eigen_investering_eur:,.0f}
-- Projectomschrijving: {inp.projectomschrijving}
-- Doel: {inp.doel}
-- Duurzaamheid: {inp.duurzaamheid}
-- Innovatie: {inp.innovatie}
-- Samenwerking: {inp.samenwerking}
+PROJECT: {inp.sector}, {inp.rechtsvorm}, provincie {inp.provincie or 'n.v.t.'}, investering € {inp.investering_eur:,.0f} (eigen € {inp.eigen_investering_eur:,.0f}). Doel: {inp.doel or '—'}. Omschrijving: {inp.projectomschrijving or '—'}. Duurzaam={inp.duurzaamheid}, Innovatie={inp.innovatie}, Samenwerking={inp.samenwerking}.
 
-Schrijf een formeel concept (1000-1500 woorden) met deze secties:
-1. Projectomschrijving
-2. Probleemstelling en context
-3. Oplossing en aanpak
-4. Doelgroep en verwachte impact
-5. Financieel overzicht (investering en eigen inbreng)
-6. Waarom past dit project bij '{sub['naam']}' — match op criteria
-7. Tijdlijn (indicatief)
-8. Vervolgstappen
-
-Schrijf in het Nederlands, beleidsgericht, formeel, en overtuigend. Geen markdown."""
+Schrijf in Nederlands, formeel, beknopt. 6 secties (elk ~80 woorden): 1) Projectomschrijving, 2) Probleem & context, 3) Aanpak, 4) Impact & doelgroep, 5) Financiën, 6) Match met '{sub['naam']}'. Geen markdown, geen lijsten met streepjes lange uitleg — schrijf compacte lopende tekst per sectie."""
 
     chat = LlmChat(
         api_key=llm_key,
