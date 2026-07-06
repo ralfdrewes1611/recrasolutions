@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 33 — Full e2e testing of P0 'Campings te koop' catalog and P1 'Concept-aanvraag met AI' subsidy feature. All 8 backend pytest tests passed. All frontend UI flows verified: FlowSelector tile → CampingsForSale page → 10 cards render with variable margins (30-50%, NOT 100%) → filters (province/type/max_price) + clear-filters work → detail modal opens with kerncijfers/USPs/issues/upgrade-potentieel → 'Configureer' CTA prefills Recreatie wizard (name, address, num_units, type) → 'M&A analyse' CTA prefills AcquisitionWizard step 1. Subsidy P1 flow completed 5 steps → matched-subsidies section rendered with 5 matches → generate-draft button opens a new tab with real LLM concept-aanvraag (~4000 chars) in ~15-30s.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_campings_and_subsidy.py",
+    "/app/test_reports/pytest/pytest_results_iter33.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: In CampingsForSale.jsx CampingCard the `Marge` cell shows only percentage without explicit tooltip explaining it's gross margin (revenue-costs)/revenue — acceptable.",
+    "Minor: RadioGroup data-testid derivation `opt.toLowerCase().replace(/[^a-z0-9]/g, '-')` yields ugly ids like '----100k' for '> €100K'. Consider hand-crafted testids for numeric ranges for stable selectors.",
+    "OK: /api/subsidy-catalog/generate-application uses EMERGENT_LLM_KEY with gpt-5.2 model — response ~15-30s well within 60s target.",
+    "OK: campings_catalog.py returns yearly_costs from /list — confirmed variable margins (30-50%) on cards. Previous 100% bug is fixed."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_campings_and_subsidy.py (new)"
+  ],
+  "success_rate": {"backend": "100% (8/8)", "frontend": "100% (all critical flows)"},
+  "test_credentials": "AdminRECRA / Welkom123$ (from /app/memory/test_credentials.md) — auth works via Bearer token.",
+  "seed_data_creation": "None. Campings and subsidies are hardcoded catalogs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Two new features shipped in iteration 33 — both fully verified end-to-end. Backend endpoints: GET /api/campings-for-sale/list (with province/type/max_price filters), GET /api/campings-for-sale/{id}, POST /api/subsidy-catalog/generate-application/{subsidy_id} (LLM). Frontend: FlowSelector tile [data-testid=flow-campings-for-sale] → CampingsForSale [data-testid=campings-for-sale-page] → detail modal [data-testid=camping-detail-modal] with cta-configure and cta-analyse. SubsidyModule adds matched-subsidies [data-testid=matched-subsidies] with per-match [data-testid=generate-draft-{subsidy_id}] buttons that open a new window with the LLM draft.",
+  "rca of the issue": "No issues found."
+}

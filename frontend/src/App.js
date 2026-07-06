@@ -15,6 +15,7 @@ import { SubsidyModule } from './SubsidyModule';
 import { SupplierAdmin } from './SupplierAdmin';
 import { LoginScreen } from './LoginScreen';
 import { SupplierPanel } from './SupplierPanel';
+import CampingsForSale from './CampingsForSale';
 import { Step1ProjectDetails } from './components/Step1ProjectDetails';
 import { Step2Terrain } from './components/Step2Terrain';
 import { Step3Products, categoryIcons, categoryColors } from './components/Step3Products';
@@ -94,6 +95,7 @@ function App() {
   const [viewMode, setViewMode] = useState('2d');
   const [matchedSuppliers, setMatchedSuppliers] = useState([]);
   const [showSubsidy, setShowSubsidy] = useState(false);
+  const [acquisitionPrefill, setAcquisitionPrefill] = useState(null);
 
   const canvasRef = useRef(null);
 
@@ -526,10 +528,66 @@ function App() {
     return (
       <>
         <AcquisitionWizard
-          onBack={() => setActiveFlow(null)}
+          onBack={() => { setAcquisitionPrefill(null); setActiveFlow(null); }}
           onOpenPartner={(partnerId) => setSupplierProfileId(partnerId)}
+          prefillObj={acquisitionPrefill}
         />
         <SupplierProfile partnerId={supplierProfileId} onClose={() => setSupplierProfileId(null)} />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
+  // Campings te koop — × ACSI Broker
+  if (activeFlow === 'campings-for-sale') {
+    return (
+      <>
+        <CampingsForSale
+          onBack={() => setActiveFlow(null)}
+          onConfigure={(camping) => {
+            setProject(prev => ({
+              ...prev,
+              id: null,
+              name: `Configuratie ${camping.name}`,
+              project_type: camping.type === 'glamping' ? 'chalet' : 'camping',
+              project_flow: 'recreatie',
+              address: camping.address || '',
+              num_spots: camping.num_units || 30,
+              num_large_spots: Math.round((camping.num_units || 30) * 0.2),
+              placed_products: [],
+              zones: [],
+            }));
+            setCurrentStep(1);
+            setActiveFlow('recreatie');
+            toast.success(`Configuratie gestart voor ${camping.name}`);
+          }}
+          onAnalyse={(camping) => {
+            setAcquisitionPrefill({
+              name: camping.name,
+              address: camping.address || '',
+              province: camping.province || '',
+              type: camping.type === 'mixed' ? 'camping' : camping.type,
+              total_area_ha: camping.total_area_ha || 5,
+              num_units: camping.num_units || 80,
+              pct_unit_rental: camping.pct_unit_rental || 60,
+              year_last_renovation: camping.year_last_renovation || 2010,
+              current_state: camping.current_state || 'matig',
+              asking_price: camping.asking_price || 1500000,
+              yearly_revenue: camping.yearly_revenue || 450000,
+              yearly_costs: camping.yearly_costs || 280000,
+              occupancy_pct: camping.occupancy_pct || 55,
+              seasonality: camping.seasonality || 'voorjaar-najaar',
+              has_horeca: !!camping.has_horeca,
+              has_pool: !!camping.has_pool,
+              has_wellness: !!camping.has_wellness,
+              usps: camping.usps || [],
+              issues: camping.issues || [],
+              nearby_attractions: camping.nearby_attractions || '',
+            });
+            setActiveFlow('acquisition');
+            toast.success(`M&A-analyse gestart voor ${camping.name}`);
+          }}
+        />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
       </>
     );

@@ -288,6 +288,7 @@ async def list_campings(province: str = None, type: str = None, max_price: float
                 "num_units": c["num_units"],
                 "asking_price": c["asking_price"],
                 "yearly_revenue": c["yearly_revenue"],
+                "yearly_costs": c.get("yearly_costs", 0),
                 "occupancy_pct": c["occupancy_pct"],
                 "current_state": c["current_state"],
                 "hero_image": c["hero_image"],

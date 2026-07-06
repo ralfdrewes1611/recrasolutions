@@ -46,6 +46,14 @@ const FLOWS = [
     image: 'https://images.unsplash.com/photo-1554469384-e58fac16e23a?w=1600&h=900&fit=crop',
   },
   {
+    id: 'campings-for-sale',
+    label: 'Campings te koop',
+    description: '10 handgeselecteerde parken × ACSI Broker — direct configureren of AI-analyse',
+    icon: Home,
+    color: '#0891b2',
+    image: 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?w=1600&h=900&fit=crop',
+  },
+  {
     id: 'dashboard',
     label: 'Platform Dashboard',
     description: 'Trends, benchmarks, lead scoring — marktdata uit de configurator',

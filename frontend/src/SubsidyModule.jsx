@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import {
@@ -89,6 +89,9 @@ export function SubsidyModule({ onClose, projectContext }) {
   const [leadSaved, setLeadSaved] = useState(false);
   const [followUpHtml, setFollowUpHtml] = useState(null);
   const [savingLead, setSavingLead] = useState(false);
+  const [catalogMatches, setCatalogMatches] = useState([]);
+  const [matchesLoading, setMatchesLoading] = useState(false);
+  const [generatingDraftId, setGeneratingDraftId] = useState(null);
 
   const set = (key, val) => setForm(prev => ({ ...prev, [key]: val }));
 
@@ -183,6 +186,86 @@ export function SubsidyModule({ onClose, projectContext }) {
   const nextStep = () => {
     if (step < 4) setStep(step + 1);
     else submitCheck();
+  };
+
+  // Build MatchInput payload from form
+  const buildMatchInput = () => {
+    const inv = parseFloat(form.investering) || 0;
+    const eigen = parseFloat(form.eigen_investering) || 0;
+    return {
+      sector: form.sector?.toLowerCase() || 'recreatie',
+      rechtsvorm: form.rechtsvorm || 'BV',
+      investering_eur: inv,
+      eigen_investering_eur: eigen,
+      thema: [],
+      provincie: projectContext?.provincie || null,
+      samenwerking: !!form.samenwerking,
+      duurzaamheid: !!(form.duurzaamheid && form.duurzaamheid !== 'Nee'),
+      innovatie: (form.projectomschrijving || '').toLowerCase().includes('innov'),
+      projectomschrijving: form.projectomschrijving || '',
+      doel: form.doel || '',
+    };
+  };
+
+  // Fetch matched catalog subsidies when result becomes available
+  useEffect(() => {
+    if (!result) return;
+    let cancelled = false;
+    (async () => {
+      setMatchesLoading(true);
+      try {
+        const res = await axios.post(`${API}/subsidy-catalog/match`, buildMatchInput(), { params: { limit: 5 } });
+        if (!cancelled) setCatalogMatches(res.data.matches || []);
+      } catch {
+        if (!cancelled) setCatalogMatches([]);
+      } finally {
+        if (!cancelled) setMatchesLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [result]);
+
+  const generateConceptDraft = async (match) => {
+    setGeneratingDraftId(match.subsidy_id);
+    // Open blank window BEFORE await to avoid popup-blockers
+    const w = window.open('', '_blank');
+    try {
+      const res = await axios.post(
+        `${API}/subsidy-catalog/generate-application/${match.subsidy_id}`,
+        buildMatchInput(),
+      );
+      const draft = res.data.draft || '';
+      const sub = res.data.subsidy || {};
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Concept-aanvraag ${sub.naam || match.naam}</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 780px; margin: 40px auto; padding: 30px; color: #333; line-height: 1.7; }
+  header { border-bottom: 3px solid #70C26C; padding-bottom: 16px; margin-bottom: 24px; }
+  header h1 { color: #244628; margin: 0 0 4px; font-size: 22px; }
+  header .meta { color: #777; font-size: 12px; }
+  header .badge { display:inline-block; background:#70C26C; color:#fff; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; letter-spacing: 1px; margin-top: 6px; }
+  .content { white-space: pre-wrap; font-size: 14px; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e5e2d9; color: #999; font-size: 11px; text-align: center; }
+  @media print { body { margin: 0; padding: 20px; } }
+</style></head><body>
+<header>
+  <div class="badge">CONCEPT-AANVRAAG · ${sub.bron || ''}</div>
+  <h1>${sub.naam || match.naam}</h1>
+  <div class="meta">Max bedrag: ${sub.max_bedrag || match.max_bedrag} · Niveau: ${sub.niveau || match.niveau} · Thema: ${sub.thema || match.thema}</div>
+</header>
+<div class="content">${draft.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+<footer>Gegenereerd door RECRA Solutions · ${new Date().toLocaleDateString('nl-NL')} · Ga verder op ${sub.link || match.link || ''}</footer>
+</body></html>`;
+      if (w) {
+        w.document.write(html);
+        w.document.close();
+      }
+      toast.success('Concept-aanvraag gegenereerd');
+    } catch (e) {
+      if (w) w.close();
+      toast.error('Concept-aanvraag mislukt: ' + (e.response?.data?.detail || e.message));
+    } finally {
+      setGeneratingDraftId(null);
+    }
   };
 
   // RESULTS VIEW
@@ -286,6 +369,67 @@ export function SubsidyModule({ onClose, projectContext }) {
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Matched subsidies from catalog with per-subsidy AI concept-aanvraag */}
+          {(matchesLoading || catalogMatches.length > 0) && (
+            <div className="bg-white border border-[#e5e2d9] rounded-xl p-4" data-testid="matched-subsidies">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#244628] mb-3">
+                <Sparkles size={13} className="text-[#70C26C]" />
+                Best passende subsidies
+                {matchesLoading && <Loader2 size={11} className="animate-spin text-[#999]" />}
+              </div>
+              <div className="space-y-2.5">
+                {catalogMatches.map((m) => (
+                  <div
+                    key={m.subsidy_id}
+                    className="border border-[#e5e2d9] rounded-lg p-3 hover:border-[#70C26C]/60 transition-colors"
+                    data-testid={`match-${m.subsidy_id}`}
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-xs text-[#244628] truncate">{m.naam}</div>
+                        <div className="text-[10px] text-[#777] mt-0.5">
+                          {m.bron} · {m.niveau} · {m.thema}
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0 text-right">
+                        <div className="text-[10px] font-bold text-[#70C26C]">{m.match_score}%</div>
+                        <div className="text-[9px] text-[#999] uppercase tracking-wider">match</div>
+                      </div>
+                    </div>
+                    <div className="text-[10px] text-[#555] mb-2">
+                      <strong>Max:</strong> {m.max_bedrag} · <strong>Deadline:</strong> {m.deadline_indicatie}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        onClick={() => generateConceptDraft(m)}
+                        disabled={!!generatingDraftId}
+                        className="text-[10px] font-medium bg-[#244628] text-white rounded-full px-3 py-1.5 flex items-center gap-1 hover:bg-[#1a341d] disabled:opacity-40 transition-all"
+                        data-testid={`generate-draft-${m.subsidy_id}`}
+                      >
+                        {generatingDraftId === m.subsidy_id ? (
+                          <><Loader2 size={10} className="animate-spin" /> Genereren…</>
+                        ) : (
+                          <><Sparkles size={10} /> Concept-aanvraag met AI</>
+                        )}
+                      </button>
+                      {m.link && (
+                        <a
+                          href={m.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[10px] font-medium border border-[#e5e2d9] text-[#555] rounded-full px-3 py-1.5 flex items-center gap-1 hover:border-[#244628] hover:text-[#244628] transition-all"
+                          data-testid={`link-${m.subsidy_id}`}
+                        >
+                          <FileText size={10} /> Officiële pagina
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

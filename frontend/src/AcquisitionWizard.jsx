@@ -44,9 +44,9 @@ const EMPTY_OBJ = {
   nearby_attractions: '',
 };
 
-export default function AcquisitionWizard({ onBack, onOpenPartner }) {
+export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj }) {
   const [step, setStep] = useState(1);
-  const [obj, setObj] = useState(EMPTY_OBJ);
+  const [obj, setObj] = useState(prefillObj ? { ...EMPTY_OBJ, ...prefillObj } : EMPTY_OBJ);
   const [perspective, setPerspective] = useState('buyer');
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
