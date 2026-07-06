@@ -383,19 +383,28 @@ function App() {
   };
 
   const exportPDF = async () => {
+    // Open popup SYNCHRONOUSLY on user gesture (voor popup-blockers)
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      toast.error('Popup-blocker actief — sta popups toe voor deze site en probeer opnieuw');
+      return;
+    }
+    printWindow.document.write('<html><body style="font-family:sans-serif;padding:40px;color:#555;">PDF wordt gegenereerd…</body></html>');
+
     let projectToExport = project;
-    if (!project.id) { const saved = await saveProject(); if (!saved) return; projectToExport = saved; }
+    if (!project.id) { const saved = await saveProject(); if (!saved) { printWindow.close(); return; } projectToExport = saved; }
     try {
       setLoading(true);
       const response = await axios.post(`${API}/quote/pdf?project_id=${projectToExport.id}`);
-      const printWindow = window.open('', '_blank');
+      printWindow.document.open();
       printWindow.document.write(response.data.html);
       printWindow.document.close();
       printWindow.focus();
-      setTimeout(() => printWindow.print(), 500);
+      setTimeout(() => { try { printWindow.print(); } catch { /* ignore */ } }, 700);
       toast.success('PDF gegenereerd');
-    } catch {
-      toast.error('Kon PDF niet genereren');
+    } catch (e) {
+      printWindow.close();
+      toast.error('Kon PDF niet genereren: ' + (e.response?.data?.detail || e.message));
     } finally {
       setLoading(false);
     }

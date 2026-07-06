@@ -73,14 +73,21 @@ export default function AcquisitionWizard({ onBack, onOpenPartner }) {
   }
 
   async function downloadPdf() {
+    const w = window.open('', '_blank');
+    if (!w) {
+      toast.error('Popup-blocker actief — sta popups toe voor deze site');
+      return;
+    }
+    w.document.write('<html><body style="font-family:sans-serif;padding:40px;color:#555;">Rapport wordt gegenereerd…</body></html>');
     try {
       const r = await axios.post(`${API}/acquisition/pdf`, { analysis });
-      const w = window.open('', '_blank');
+      w.document.open();
       w.document.write(r.data.html);
       w.document.close();
-      setTimeout(() => w.print(), 500);
+      setTimeout(() => { try { w.print(); } catch { /* ignore */ } }, 700);
     } catch (e) {
-      toast.error('PDF mislukt');
+      w.close();
+      toast.error('PDF mislukt: ' + (e.response?.data?.detail || e.message));
     }
   }
 
