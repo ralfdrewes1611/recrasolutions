@@ -48,7 +48,9 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Acquisitie history + Subsidie Check
 - Supplier Admin + Partner Admin
 - V3 Tech-Luxury FlowSelector with light/dark mode
-- **Lerende RECRA**: usage tracking → insights dashboard → AI prompt enrichment → 22 subsidies + AI aanvraag-generator + applications tracking ✅
+- **Lerende RECRA**: usage tracking → insights dashboard → AI prompt enrichment → 22 subsidies + AI aanvraag-generator + applications tracking
+- **Campings te koop (Feb 2026)**: 10 ACSI-stijl campings backend + FlowSelector tile + filter-grid + detail modal + 2 CTAs (prefill Recreatie / prefill Acquisitie) ✅ NEW
+- **Concept-aanvraag per subsidie (Feb 2026)**: SubsidyModule fetcht `/subsidy-catalog/match` na check en toont per gematchte subsidie een 'Concept-aanvraag met AI' knop die een nieuw tabblad opent met LLM-gegenereerde aanvraagtekst ✅ NEW
 
 ## Roadmap
 ### P1
