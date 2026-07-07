@@ -11,6 +11,7 @@ import { Input } from './components/ui/input';
 import { Label } from './components/ui/label';
 import { Textarea } from './components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
+import { LocationMap } from './LocationMap';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -131,8 +132,9 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj })
             <div className="bg-white rounded-2xl p-6 border border-[#e5e2d9] space-y-4">
               <Row>
                 <Field label="Naam *"><Input value={obj.name} onChange={e => update({ name: e.target.value })} placeholder="Camping De Veluwe" data-testid="acq-name" /></Field>
-                <Field label="Adres"><Input value={obj.address} onChange={e => update({ address: e.target.value })} placeholder="Apeldoornseweg 12, Beekbergen" /></Field>
+                <Field label="Adres"><Input value={obj.address} onChange={e => update({ address: e.target.value })} placeholder="Apeldoornseweg 12, Beekbergen" data-testid="acq-address" /></Field>
               </Row>
+              <LocationMap address={obj.address} height={200} testId="acq-location-map" />
               <Row>
                 <Field label="Provincie"><Input value={obj.province} onChange={e => update({ province: e.target.value })} placeholder="Gelderland" /></Field>
                 <Field label="Type">
@@ -358,6 +360,13 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj })
                 </div>
               )}
             </div>
+
+            {/* Locatie kaart in rapport */}
+            {obj.address && (
+              <div className="mb-5">
+                <LocationMap address={obj.address} satellite height={260} title={`Locatie & omgeving — ${obj.name}`} testId="acq-report-map" />
+              </div>
+            )}
 
             {/* Opp & Risks */}
             <div className="grid md:grid-cols-2 gap-5 mb-5">

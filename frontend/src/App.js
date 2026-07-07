@@ -16,6 +16,7 @@ import { SupplierAdmin } from './SupplierAdmin';
 import { LoginScreen } from './LoginScreen';
 import { SupplierPanel } from './SupplierPanel';
 import CampingsForSale from './CampingsForSale';
+import MultiPhotoScan from './MultiPhotoScan';
 import { Step1ProjectDetails } from './components/Step1ProjectDetails';
 import { Step2Terrain } from './components/Step2Terrain';
 import { Step3Products, categoryIcons, categoryColors } from './components/Step3Products';
@@ -107,6 +108,7 @@ function App() {
         headers: { Authorization: `Bearer ${token}` },
       }).then(res => {
         setUser(res.data);
+        if (res.data.role === 'admin') setUserTier('enterprise');
       }).catch(() => {
         localStorage.removeItem('recra_token');
         localStorage.removeItem('recra_user');
@@ -478,7 +480,7 @@ function App() {
   }
 
   if (!user) {
-    return <LoginScreen onLogin={(userData) => setUser(userData)} />;
+    return <LoginScreen onLogin={(userData) => { setUser(userData); if (userData?.role === 'admin') setUserTier('enterprise'); }} />;
   }
 
   if (!activeFlow) {
@@ -619,6 +621,16 @@ function App() {
     return (
       <>
         <ChaletWizard onBack={() => setActiveFlow(null)} onRoadmap={() => setActiveFlow('roadmap-chalet')} />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
+  // AI Terrein Scan — multi-camera foto analyse
+  if (activeFlow === 'ai-scan') {
+    return (
+      <>
+        <MultiPhotoScan onBack={() => setActiveFlow(null)} />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
       </>
     );

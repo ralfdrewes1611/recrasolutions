@@ -383,6 +383,90 @@ Operational Lease: €{request.lease_monthly:,.0f}/maand (60 maanden incl. SLA)"
         )
 
 
+# ─── 3b. MULTI-PHOTO AI SCAN ──────────────────────────────────
+
+class MultiPhotoScanRequest(BaseModel):
+    images_base64: List[str]
+    context: str = ""
+    flow_type: str = "camping"
+
+
+class ScanObservation(BaseModel):
+    area: str
+    staat: str = "matig"
+    bevinding: str = ""
+
+
+class ScanRecommendation(BaseModel):
+    titel: str
+    prioriteit: str = "middel"
+    beschrijving: str = ""
+    indicatieve_kosten: str = ""
+
+
+class MultiPhotoScanResult(BaseModel):
+    overall_condition: str = "matig"
+    summary: str = ""
+    observations: List[ScanObservation] = []
+    recommendations: List[ScanRecommendation] = []
+    investment_range: str = ""
+    recra_modules: List[str] = []
+    photos_analyzed: int = 0
+
+
+@ai_router.post("/multi-photo-scan", response_model=MultiPhotoScanResult)
+async def multi_photo_scan(request: MultiPhotoScanRequest):
+    """Analyseer meerdere foto's van een terrein/gebouw samen en geef gecombineerd AI-advies."""
+    if len(request.images_base64) < 2:
+        raise HTTPException(status_code=400, detail="Upload minimaal 2 foto's voor een multi-camera scan")
+    if len(request.images_base64) > 8:
+        raise HTTPException(status_code=400, detail="Maximaal 8 foto's per scan")
+
+    chat = get_chat(f"""Je bent een expert-inspecteur voor recreatiebedrijven (campings, vakantieparken, FEC's, horeca) namens RECRA Solutions.
+
+Je krijgt MEERDERE foto's van hetzelfde object ({request.flow_type}). Analyseer ALLE foto's SAMEN als één inspectie:
+1. Beoordeel per zichtbaar gebied/onderdeel de staat (uitstekend/goed/matig/slecht)
+2. Combineer bevindingen over de foto's heen tot één totaalbeeld
+3. Geef concrete verbeter-aanbevelingen met prioriteit (hoog/middel/laag) en indicatieve kosten in euro's
+4. Verwijs waar logisch naar RECRA-modules: "Recreatie Infra" (sanitair, slagbomen, camera's, WiFi), "Chalet & Stay" (units), "FEC & Experience" (attracties), "Horeca & Bar" (kassa's, bar), "Subsidie Check", "Acquisitie & Potentie"
+
+Geef je antwoord als JSON:
+{{
+  "overall_condition": "uitstekend|goed|matig|slecht",
+  "summary": "3-4 zinnen totaalbeeld over alle foto's samen, in het Nederlands",
+  "observations": [{{"area": "bv. Sanitairgebouw", "staat": "matig", "bevinding": "wat je ziet op de foto's"}}],
+  "recommendations": [{{"titel": "...", "prioriteit": "hoog|middel|laag", "beschrijving": "...", "indicatieve_kosten": "€ 10.000 - € 25.000"}}],
+  "investment_range": "€ 50.000 - € 150.000",
+  "recra_modules": ["Recreatie Infra", "Subsidie Check"]
+}}""")
+
+    contents = []
+    for img in request.images_base64:
+        b64 = img.split(',')[1] if ',' in img else img
+        contents.append(ImageContent(image_base64=b64))
+
+    prompt = f"Analyseer deze {len(contents)} foto's van een {request.flow_type} als één gecombineerde inspectie."
+    if request.context.strip():
+        prompt += f"\n\nExtra context van de eigenaar: {request.context.strip()}"
+
+    response = await chat.send_message(UserMessage(text=prompt, file_contents=contents))
+
+    try:
+        result = parse_json_response(response)
+        return MultiPhotoScanResult(
+            overall_condition=result.get("overall_condition", "matig"),
+            summary=result.get("summary", ""),
+            observations=[ScanObservation(**o) for o in result.get("observations", [])],
+            recommendations=[ScanRecommendation(**r) for r in result.get("recommendations", [])],
+            investment_range=result.get("investment_range", ""),
+            recra_modules=result.get("recra_modules", []),
+            photos_analyzed=len(contents),
+        )
+    except Exception as e:
+        logger.error(f"Multi-photo scan parse error: {e}")
+        raise HTTPException(status_code=500, detail="AI-analyse kon niet worden verwerkt, probeer opnieuw")
+
+
 # ─── 4. ENHANCED FLOOR PLAN ANALYSIS ──────────────────────────
 
 class FloorPlanAnalysisRequest(BaseModel):

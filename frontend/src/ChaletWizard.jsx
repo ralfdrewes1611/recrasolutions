@@ -10,6 +10,7 @@ import {
 import { Slider } from './components/ui/slider';
 import SupplierProfile from './SupplierProfile';
 import { SubsidyModule } from './SubsidyModule';
+import { LocationMap } from './LocationMap';
 
 import { trackPartnerClick } from './usage';
 
@@ -40,8 +41,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
   const [upgradeSelections, setUpgradeSelections] = useState({});
   const [upgradePricing, setUpgradePricing] = useState(null);
   const [showSubsidy, setShowSubsidy] = useState(false);
-
-  // Filters
+  const [plaatsingsAdres, setPlaatsingsAdres] = useState('');
   const [bestemming, setBestemming] = useState('recreatie');
   const [oppRange, setOppRange] = useState([5, 120]);
   const [modelVorm, setModelVorm] = useState('alles');
@@ -429,6 +429,21 @@ export function ChaletWizard({ onBack, onRoadmap }) {
               <p className="text-[10px] text-[#aaa] leading-relaxed">
                 Prijzen zijn indicatief en onder voorbehoud. Transport en fundering niet inbegrepen.
               </p>
+
+              {/* PLAATSINGSLOCATIE */}
+              <div className="border-t border-[#e5e2d9] pt-4">
+                <h3 className="text-[11px] font-bold text-[#333] uppercase tracking-wider mb-2">Plaatsingslocatie</h3>
+                <input
+                  value={plaatsingsAdres}
+                  onChange={(e) => setPlaatsingsAdres(e.target.value)}
+                  placeholder="Adres of plaats (bv. Nunspeet)"
+                  className="w-full text-sm bg-white border border-[#e5e2d9] rounded-lg px-3 py-2 focus:outline-none focus:border-[#70C26C]"
+                  data-testid="chalet-location-input"
+                />
+                <div className="mt-2">
+                  <LocationMap address={plaatsingsAdres} height={150} testId="chalet-location-map" />
+                </div>
+              </div>
 
               {onRoadmap && (
                 <button onClick={onRoadmap} className="w-full flex items-center justify-center gap-2 text-xs font-medium text-[#244628] border border-[#244628] rounded-xl py-2.5 hover:bg-[#244628] hover:text-white transition-all" data-testid="chalet-roadmap-btn">

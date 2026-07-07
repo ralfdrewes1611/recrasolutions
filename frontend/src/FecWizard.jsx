@@ -13,6 +13,7 @@ import { Label } from './components/ui/label';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
 import { SubsidyModule } from './SubsidyModule';
+import { LocationMap } from './LocationMap';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -352,6 +353,7 @@ export function FecWizard({ onBack, userTier }) {
                   <Input value={project.address} onChange={(e) => setProject(prev => ({ ...prev, address: e.target.value }))}
                     className="mt-1 bg-white border-[#e5e2d9]" placeholder="Straat, Stad" data-testid="fec-address-input" />
                 </div>
+                <LocationMap address={project.address} height={170} testId="fec-location-map" />
               </div>
             )}
 
@@ -615,6 +617,11 @@ export function FecWizard({ onBack, userTier }) {
                           </div>
                         ))}
                       </div>
+                    )}
+
+                    {/* Locatie kaart */}
+                    {project.address && (
+                      <LocationMap address={project.address} satellite height={170} title="Locatie" testId="fec-report-map" />
                     )}
 
                     {/* Cross-sell */}

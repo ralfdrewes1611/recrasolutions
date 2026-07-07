@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -52,6 +52,14 @@ const FLOWS = [
     icon: Home,
     color: '#0891b2',
     image: 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'ai-scan',
+    label: 'AI Terrein Scan',
+    description: 'Upload meerdere foto\'s van je terrein — AI beoordeelt de staat en adviseert',
+    icon: ScanSearch,
+    color: '#e11d48',
+    image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=1600&h=900&fit=crop',
   },
   {
     id: 'dashboard',
@@ -124,12 +132,13 @@ export function FlowSelector({ onSelect }) {
         }`}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isDark ? 'bg-gradient-to-br from-[#70C26C] to-[#244628]' : 'bg-gradient-to-br from-[#244628] to-[#70C26C]'}`}>
-              <Sparkles size={16} className="text-white" />
-            </div>
-            <div className={`font-semibold tracking-tight ${isDark ? 'text-white' : 'text-[#244628]'}`}>RECRA</div>
-            <div className={`text-xs tracking-wider hidden md:block ${isDark ? 'text-white/40' : 'text-[#244628]/50'}`}>SOLUTIONS</div>
+          <div className="flex items-center gap-2" data-testid="home-logo">
+            <img
+              src={isDark ? '/recra-logo-white.png' : '/recra-logo.png'}
+              alt="RECRA Solutions"
+              className="h-9"
+              onError={(e) => { e.target.style.display = 'none'; }}
+            />
           </div>
 
           <div className="flex items-center gap-3">

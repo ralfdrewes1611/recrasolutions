@@ -1,0 +1,28 @@
+{
+  "summary": "Iteration 35 — End-to-end verification of new features from this session: (1) Multi-camera AI scan endpoint + UI flow, (2) Google Maps in Chalet/FEC/Acquisitie wizards (location + report satellite), (3) RECRA logo on FlowSelector home (regular + white dark-mode variant), (4) Park plattegrond illustrations + satellite map in Campings te koop detail modal, (5) Admin auto-tier → 'Enterprise' fix unlocking Recreatie PDF export. ALL features verified working. Backend: 6/6 pytest tests passed (multi-photo-scan happy path + 400 validation for <2/>8 photos; campings list returns 10 items, all 10 have valid floorplan_image URL on static.prod-images.emergentagent.com). Frontend Playwright: login AdminRECRA → user-tier-badge = 'Enterprise' ✅; home-logo img present with src=/recra-logo.png (light) → /recra-logo-white.png (dark) ✅; flow-ai-scan tile → multi-photo-scan-page → upload 2 jpegs → analyze → scan-result rendered with 'Algemene staat: matig' badge, observations, aanbevelingen, RECRA modules ✅; flow-acquisition → acq-address='Beekbergen, Gelderland' → acq-location-map iframe (google.com/maps) rendered after 800ms debounce → wizard steps 1→4 with acq-analyze-btn (30s AI) → acq-report-map iframe with satellite (t=k) ✅; flow-fec → fec-address-input='Utrecht' → fec-location-map ✅; flow-chalet → chalet-pricing sidebar → chalet-location-input='Nunspeet' → chalet-location-map ✅; flow-campings-for-sale → camping-card-acsi-groene-heuvels → detail modal shows camping-floorplan img (naturalWidth=1264, actually loaded) AND camping-map iframe with satellite ('t=k' confirmed) ✅; Recreatie flow (flow-recreatie) step 5 shows export-pdf-button (unlocked) — NOT export-pdf-locked → paywall fix confirmed ✅.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_iteration35_new_features.py",
+    "/app/test_reports/pytest/pytest_results_iter35.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "OK: LocationMap.jsx (42 lines) is a clean reusable component with 800ms debounce — used consistently across AcquisitionWizard, FecWizard, ChaletWizard. iframe uses lazy loading and referrerPolicy=no-referrer-when-downgrade.",
+    "OK: MultiPhotoScanRequest validates 2..8 images at endpoint level (returns 400). photos_analyzed count is set from actual parsed contents — accurate.",
+    "OK: App.js line 111 + 483 both apply enterprise tier when role==='admin' (on session-restore and fresh login). Correct both code paths.",
+    "OK: All 10 campings in campings_catalog.py have a floorplan_image field pointing to emergentagent CDN.",
+    "Minor: LocationMap re-renders iframe on every debounced address change; consider memoizing based on debounced value to avoid iframe refresh flicker on rapid edits. Not blocking.",
+    "Minor: Multi-photo scan endpoint has no per-image size limit; a single 20MB base64 image could balloon payload. Consider max total payload size validation. Not blocking (browser file input naturally caps this)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration35_new_features.py (new)"
+  ],
+  "success_rate": {"backend": "100% (6/6)", "frontend": "100% (all 8 features verified end-to-end)"},
+  "test_credentials": "AdminRECRA / Welkom123$ — works; admin now correctly gets 'enterprise' tier (was 'free' in iter34).",
+  "seed_data_creation": "None — used demo ACSI campings data; multi-photo scan test created 2 in-memory PIL JPEGs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Recreatie flow uses testid 'flow-recreatie' (Dutch), not 'flow-recreation'. LocationMap component has 800ms debounce, so tests must wait_for_timeout(2500) after filling address before checking iframe presence. Multi-photo scan AI call takes ~15-25s in practice — 120s timeout in tests is safe. Camping floorplan images are hosted on static.prod-images.emergentagent.com and confirmed loading (naturalWidth=1264 for acsi-groene-heuvels). user-tier-badge only exists inside App.js recreatie wizard header — NOT in AcquisitionWizard/FecWizard/ChaletWizard/CampingsForSale headers (they have their own header layouts).",
+  "rca of the issue": "N/A — all features working as designed. Iteration 34 paywall regression on Recreatie PDF is now fully fixed: admin gets 'enterprise' tier both on login (App.js line 483) and on session-restore (App.js line 111), and export-pdf-button (not export-pdf-locked) is rendered."
+}
