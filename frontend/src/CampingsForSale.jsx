@@ -224,6 +224,35 @@ function DetailModal({ camping, onClose, onConfigure, onAnalyse }) {
             </div>
           )}
 
+          {/* Kaart */}
+          {camping.address && (
+            <div className="bg-white border border-[#e5e2d9] rounded-2xl overflow-hidden" data-testid="camping-map">
+              <div className="px-4 py-3 border-b border-[#f0ede6] flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#244628]">
+                  <MapPin size={13} className="text-[#0f766e]" /> Locatie
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(camping.address)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[10px] text-[#0f766e] hover:underline flex items-center gap-1"
+                  data-testid="camping-map-open"
+                >
+                  Open in Google Maps <ArrowRight size={11} />
+                </a>
+              </div>
+              <iframe
+                title={`Kaart van ${camping.name}`}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(camping.address)}&output=embed`}
+                width="100%"
+                height="280"
+                loading="lazy"
+                style={{ border: 0 }}
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          )}
+
           {/* CTAs */}
           <div className="grid md:grid-cols-2 gap-3 pt-2">
             <button

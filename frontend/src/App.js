@@ -545,11 +545,18 @@ function App() {
         <CampingsForSale
           onBack={() => setActiveFlow(null)}
           onConfigure={(camping) => {
+            // Glamping-parken openen we in de Chalet-flow (unit-catalog),
+            // andere types in de Recreatie-flow met prefill.
+            if (camping.type === 'glamping') {
+              toast.success(`Chalet & Stay configurator gestart voor ${camping.name}`);
+              setActiveFlow('chalet');
+              return;
+            }
             setProject(prev => ({
               ...prev,
               id: null,
               name: `Configuratie ${camping.name}`,
-              project_type: camping.type === 'glamping' ? 'chalet' : 'camping',
+              project_type: 'camping',
               project_flow: 'recreatie',
               address: camping.address || '',
               num_spots: camping.num_units || 30,
