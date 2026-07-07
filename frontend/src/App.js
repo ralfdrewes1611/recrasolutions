@@ -398,14 +398,14 @@ function App() {
     try {
       setLoading(true);
       const response = await axios.post(`${API}/quote/pdf?project_id=${projectToExport.id}`);
-      printWindow.document.open();
-      printWindow.document.write(response.data.html);
-      printWindow.document.close();
-      printWindow.focus();
-      setTimeout(() => { try { printWindow.print(); } catch { /* ignore */ } }, 700);
+      const blob = new Blob([response.data.html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      printWindow.location.href = url;
+      setTimeout(() => { try { printWindow.focus(); printWindow.print(); } catch { /* ignore */ } }, 1200);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
       toast.success('PDF gegenereerd');
     } catch (e) {
-      printWindow.close();
+      try { printWindow.close(); } catch { /* ignore */ }
       toast.error('Kon PDF niet genereren: ' + (e.response?.data?.detail || e.message));
     } finally {
       setLoading(false);

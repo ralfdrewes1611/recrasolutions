@@ -78,15 +78,16 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj })
       toast.error('Popup-blocker actief — sta popups toe voor deze site');
       return;
     }
-    w.document.write('<html><body style="font-family:sans-serif;padding:40px;color:#555;">Rapport wordt gegenereerd…</body></html>');
+    w.document.write('<!DOCTYPE html><html><body style="font-family:sans-serif;padding:40px;color:#555;">Rapport wordt gegenereerd…</body></html>');
     try {
       const r = await axios.post(`${API}/acquisition/pdf`, { analysis });
-      w.document.open();
-      w.document.write(r.data.html);
-      w.document.close();
-      setTimeout(() => { try { w.print(); } catch { /* ignore */ } }, 700);
+      const blob = new Blob([r.data.html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      w.location.href = url;
+      setTimeout(() => { try { w.focus(); w.print(); } catch { /* ignore */ } }, 1200);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (e) {
-      w.close();
+      try { w.close(); } catch { /* ignore */ }
       toast.error('PDF mislukt: ' + (e.response?.data?.detail || e.message));
     }
   }

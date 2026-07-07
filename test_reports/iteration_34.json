@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 34 — Bug verification for PDF-download white-screen issue in AcquisitionWizard ('Campings te koop → M&A analyse → PDF'). Bug is FIXED. Full end-to-end UI flow tested: login AdminRECRA → FlowSelector → flow-campings-for-sale → click camping card → detail modal → cta-analyse → wizard step1→2→3 → AI-analyse (~30s) → step 4 renders → click acq-pdf-btn → NEW TAB OPENED with 12,340 chars of fully rendered HTML (RECRA header, valuation €5.25M mid, investment thesis, region analysis, upgrade scenarios, subsidies, partners). No white screen. Backend regression: 4/4 pytest tests passed for POST /api/acquisition/pdf and POST /api/quote/pdf — both return { html: '<!DOCTYPE html>...', project_name }. Recreatie PDF UI test skipped because AdminRECRA is on 'Free' tier and export-pdf-button is paywalled (only export-pdf-locked visible) — but backend endpoint verified and code pattern (App.js:387-413 exportPDF) uses identical Blob URL approach as the verified AcquisitionWizard.downloadPdf.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration34_pdf_endpoints.py",
+    "/app/test_reports/pytest/pytest_results_iter34.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "OK: AcquisitionWizard.downloadPdf (line 75-93) correctly opens a placeholder popup synchronously (popup-blocker safe), then swaps to a Blob URL after the async /pdf call — verified NO white screen in modern Chrome.",
+    "OK: App.js exportPDF (line 387-413) uses the same Blob URL pattern; both revoke the URL after 60s (small memory leak protection).",
+    "Minor: Both PDF paths call `w.print()` after 1200ms — on slower networks the Blob may not be fully rendered by then; consider window.onload hook inside the popup for reliability. Not blocking.",
+    "Minor: AdminRECRA is on 'Free' tier — the paywalled 'export-pdf-locked' upgrade button is shown instead of export-pdf-button, so end-to-end UI test of Recreatie PDF is not possible with admin credentials. Consider giving Admin role a Pro/Enterprise tier for full-coverage testing, or expose a bypass for admins."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration34_pdf_endpoints.py (new)"
+  ],
+  "success_rate": {"backend": "100% (4/4)", "frontend": "100% (acquisition PDF verified end-to-end; recreatie PDF backend-only due to paywall on Admin tier)"},
+  "test_credentials": "AdminRECRA / Welkom123$ (from /app/memory/test_credentials.md) — auth works. Note: admin is 'Free' tier which paywalls export-pdf-button in App.js.",
+  "seed_data_creation": "TEST_PDF Project created via POST /api/projects in test_quote_pdf_returns_html and deleted in finally block.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "PDF download bug ('white screen') is fully resolved via Blob URL pattern in both AcquisitionWizard.downloadPdf and App.js exportPDF. Both backend /pdf endpoints return valid HTML starting with '<!DOCTYPE html>'. If retesting Recreatie PDF UI flow, note AdminRECRA is Free tier so button data-testid='export-pdf-locked' appears instead of 'export-pdf-button'. Use a Pro/Enterprise-tier user or override tier in tests.",
+  "rca of the issue": "Original bug: `w.document.write(html); w.document.close()` after a 20-40s LLM await caused a race in modern Chrome where the popup remained on 'about:blank' and never rendered the written HTML (white screen). Fix: open popup synchronously with a small placeholder page, do the await, then set `w.location.href = URL.createObjectURL(new Blob([html], {type:'text/html'}))`. The Blob URL navigation forces Chrome to load a full document with proper MIME → HTML renders reliably. Verified in real browser via Playwright: new tab body was 12,340 chars with full RECRA content."
+}
