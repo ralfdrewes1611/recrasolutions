@@ -51,6 +51,13 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - **Lerende RECRA**: usage tracking → insights dashboard → AI prompt enrichment → 22 subsidies + AI aanvraag-generator + applications tracking
 - **Campings te koop (Feb 2026)**: 10 ACSI-stijl campings backend + FlowSelector tile + filter-grid + detail modal + 2 CTAs (prefill Recreatie / prefill Acquisitie) ✅ NEW
 - **Concept-aanvraag per subsidie (Feb 2026)**: SubsidyModule fetcht `/subsidy-catalog/match` na check en toont per gematchte subsidie een 'Concept-aanvraag met AI' knop die een nieuw tabblad opent met LLM-gegenereerde aanvraagtekst ✅ NEW
+- **PDF Blob-fix (Jun 2026)**: alle PDF/HTML downloads via Blob URL i.p.v. document.write (white-screen bug opgelost)
+- **Juni 2026 sessie** ✅:
+  - Google Maps kaarten in Chalet (Plaatsingslocatie in pricing sidebar), FEC (stap 1 + rapport) en Acquisitie (stap 1 + satellietkaart in rapport) via herbruikbare `LocationMap.jsx` (800ms debounce)
+  - **Multi-camera AI Scan** module: nieuwe home-tegel `flow-ai-scan` → upload 2-8 foto's → `POST /api/ai/multi-photo-scan` (GPT vision) → staat-beoordeling, observaties, aanbevelingen met prioriteit + kosten, RECRA-module suggesties
+  - RECRA Solutions logo op homepage header (licht/donker variant, `/recra-logo.png` + `/recra-logo-white.png`)
+  - 10 AI-gegenereerde park plattegrond-illustraties (`floorplan_image` in campings_catalog.py) + satellietweergave (t=k) in Campings te koop detail modal
+  - Admin tier fix: role=admin krijgt automatisch 'enterprise' tier (login + session-restore) → Recreatie PDF export niet meer achter paywall
 
 ## Roadmap
 ### P1
@@ -64,9 +71,9 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Partner portal (supplier login)
 - Resend / SendGrid for emails (needs API key from user)
 - App.js refactor
-- Multi-camera AI scan
 - Hero image upload in admin
 - Streaming response for AI generate-application (avoid 60s ingress)
+- Weasyprint backend voor echte .pdf bestanden
 
 ### P3
 - 3D Canvas / AR
@@ -76,4 +83,4 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - /api/subsidy-catalog/generate-application can hit 502 via public URL on slow days (works on localhost). Prompt now shortened to mitigate.
 
 ## Test Reports
-`iteration_22.json` … `iteration_32.json` — 94-100% PASS.
+`iteration_22.json` … `iteration_35.json` — 94-100% PASS. Iteration 35 (Jun 2026): 100% backend + frontend (maps, AI scan, logo, plattegronden, tier-fix).
