@@ -58,6 +58,7 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
   - RECRA Solutions logo op homepage header (licht/donker variant, `/recra-logo.png` + `/recra-logo-white.png`)
   - 10 AI-gegenereerde park plattegrond-illustraties (`floorplan_image` in campings_catalog.py) + satellietweergave (t=k) in Campings te koop detail modal
   - Admin tier fix: role=admin krijgt automatisch 'enterprise' tier (login + session-restore) → Recreatie PDF export niet meer achter paywall
+- **Marketing & Vindbaarheid module (Jun 2026)** ✅: eigen homepage-tegel `flow-marketing` → 3-staps wizard (parkprofiel → 16 marketingdiensten in 5 categorieën incl. ACSI Eurocampings/CampingCard/advertentiepakketten met eenmalige + jaarlijkse kosten en budgetcheck → AI-marketingplan met positionering, kanaalstrategie, quick wins, jaarplanning per kwartaal, budget-advies en ACSI insider tip). Backend: `marketing_catalog.py` — GET /api/marketing/catalog + POST /api/marketing/plan
 
 ## Roadmap
 ### P1
@@ -83,4 +84,4 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - /api/subsidy-catalog/generate-application can hit 502 via public URL on slow days (works on localhost). Prompt now shortened to mitigate.
 
 ## Test Reports
-`iteration_22.json` … `iteration_35.json` — 94-100% PASS. Iteration 35 (Jun 2026): 100% backend + frontend (maps, AI scan, logo, plattegronden, tier-fix).
+`iteration_22.json` … `iteration_36.json` — 94-100% PASS. Iteration 36 (Jun 2026): 100% Marketing & Vindbaarheid module.

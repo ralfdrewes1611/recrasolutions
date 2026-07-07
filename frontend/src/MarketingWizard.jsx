@@ -90,7 +90,7 @@ export default function MarketingWizard({ onBack }) {
     <div className="min-h-screen bg-[#fafaf7]" data-testid="marketing-wizard-page">
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-[#e5e2d9]">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <button onClick={onBack} className="flex items-center gap-2 text-sm text-[#244628] hover:opacity-70" data-testid="marketing-back-btn">
+          <button onClick={onBack} className="flex items-center gap-2 text-sm text-[#244628] hover:opacity-70" data-testid="mkt-back-btn">
             <ArrowLeft size={16} /> Terug
           </button>
           <div className="flex items-center gap-2">
