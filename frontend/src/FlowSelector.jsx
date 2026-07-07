@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -52,6 +52,14 @@ const FLOWS = [
     icon: Home,
     color: '#0891b2',
     image: 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'marketing',
+    label: 'Marketing & Vindbaarheid',
+    description: 'ACSI-vermeldingen, boekingsplatformen en online zichtbaarheid — met AI-marketingplan',
+    icon: Megaphone,
+    color: '#0ea5e9',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1600&h=900&fit=crop',
   },
   {
     id: 'ai-scan',

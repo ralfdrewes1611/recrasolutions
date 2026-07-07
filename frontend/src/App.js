@@ -17,6 +17,7 @@ import { LoginScreen } from './LoginScreen';
 import { SupplierPanel } from './SupplierPanel';
 import CampingsForSale from './CampingsForSale';
 import MultiPhotoScan from './MultiPhotoScan';
+import MarketingWizard from './MarketingWizard';
 import { Step1ProjectDetails } from './components/Step1ProjectDetails';
 import { Step2Terrain } from './components/Step2Terrain';
 import { Step3Products, categoryIcons, categoryColors } from './components/Step3Products';
@@ -621,6 +622,16 @@ function App() {
     return (
       <>
         <ChaletWizard onBack={() => setActiveFlow(null)} onRoadmap={() => setActiveFlow('roadmap-chalet')} />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
+  // Marketing & Vindbaarheid — ACSI marketingdiensten + AI plan
+  if (activeFlow === 'marketing') {
+    return (
+      <>
+        <MarketingWizard onBack={() => setActiveFlow(null)} />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
       </>
     );

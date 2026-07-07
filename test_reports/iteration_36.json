@@ -1,0 +1,34 @@
+{
+  "summary": "Iteration 36 — Marketing & Vindbaarheid module (nieuwe homepage-tegel). Backend: 5/5 pytest passed (catalog: 16 services × 5 categories, ACSI-diensten, pricing structure, POST /api/marketing/plan retourneert complete plan met AI). Frontend: end-to-end wizard flow succesvol getest — login → tegel flow-marketing → 3-staps wizard (profiel/diensten/AI plan) → alle data-testids aanwezig, sidebar totalen correct (3/€1.850/€1.020/€2.870), ACSI-badge visible, priority badges gerenderd, ACSI insider tip verschijnt, edit-services preserveert selectie, back button keert terug naar homepage. Regressie: alle 12 homepage-tegels laden inclusief flow-ai-scan.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration36_marketing.py",
+    "/app/test_reports/pytest/pytest_results_iter36.xml"
+  ],
+  "action_items": [
+    "MINOR (naming inconsistency, non-blocking): Review request en spec refereert naar data-testid='mkt-back-btn' voor de terug-knop, maar de code gebruikt 'marketing-back-btn'. De functionaliteit werkt correct; overweeg de testid te hernoemen naar 'mkt-back-btn' voor consistentie met de mkt- prefix van de rest van de wizard."
+  ],
+  "critical_code_review_comments": [
+    "marketing_catalog.py is compact en duidelijk gestructureerd — geen issues.",
+    "MarketingWizard.jsx (~380 regels) is nog binnen redelijke grenzen; overwegen kleine subcomponenten (Step1, Step2, Step3, TotalsSidebar) bij verdere uitbreiding.",
+    "Chip testId slice is fragile: `g.split(' ')[0].toLowerCase()` — 'Sportief/actief' wordt 'sportief/actief' met slash in testid (werkt maar niet ideaal). Momenteel geen conflict.",
+    "AI plan generatie duurt 20-60s zoals verwacht; geen timeout-issues waargenomen."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration36_marketing.py (nieuw)"
+  ],
+  "success_rate": {"backend": "100% (5/5)", "frontend": "100% (all flow steps passed)"},
+  "test_credentials": "AdminRECRA / Welkom123$",
+  "seed_data_creation": "TEST_-prefixed park data alleen in memory (geen DB writes vanuit /api/marketing/plan endpoint)",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Marketing module volledig groen. Wizard test-ids: mkt-park-name, mkt-region, mkt-park-type, mkt-target-{first-word-lower}, mkt-channel-{first-word-lower}, mkt-budget-slider, mkt-budget-value, mkt-ambition, mkt-next-btn, mkt-service-{id}, mkt-totals, mkt-total-count/setup/annual/year1, mkt-to-plan-btn (disabled=0), mkt-generate-plan-btn, mkt-plan-result, mkt-acsi-tip, mkt-edit-services-btn, mkt-reset-btn. Back-btn testid = 'marketing-back-btn' (niet mkt-back-btn). Regressie op flow-ai-scan en 12 homepage-tegels OK."
+}
