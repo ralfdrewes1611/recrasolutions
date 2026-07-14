@@ -61,6 +61,7 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - **Marketing & Vindbaarheid module (Jun 2026)** ✅: eigen homepage-tegel `flow-marketing` → 3-staps wizard (parkprofiel → 16 marketingdiensten in 5 categorieën incl. ACSI Eurocampings/CampingCard/advertentiepakketten met eenmalige + jaarlijkse kosten en budgetcheck → AI-marketingplan met positionering, kanaalstrategie, quick wins, jaarplanning per kwartaal, budget-advies en ACSI insider tip). Backend: `marketing_catalog.py` — GET /api/marketing/catalog + POST /api/marketing/plan
 
 - **Login tijdelijk uitgeschakeld (Jun 2026, op verzoek gebruiker)**: App.js zet automatisch user AdminRECRA (role admin, enterprise tier); LoginScreen wordt niet meer getoond. Backend auth-endpoints bestaan nog. Weer activeren: herstel de auth-check useEffect in App.js (zie git history).
+- **Rekreation partnership (Jun 2026)** ✅: (a) eigen tegel `flow-rekreation` "Totaalconcept & Revitalisering" — 3-staps wizard (parksituatie → 6 Rekreation-diensten in 4 categorieën → AI totaalconcept met 2-3 conceptrichtingen, 4-fasen fasering, urgentie-badge en impact), (b) `rekreation_engine.py` GET /api/rekreation/catalog + POST /api/rekreation/concept, (c) cross-sell CTA's in AI Terrein Scan (scan-rekreation-cta) en Acquisitie-rapport (acq-rekreation-cta) bij staat matig/slecht met prefill-navigatie naar Rekreation wizard, (d) Rekreation Nederland als 9e partner in partner_profiles.py (auto-seed), (e) lead-formulier → POST /api/crm/leads met bron='rekreation' (CRM-tagging).
 
 ## Roadmap
 ### P1
@@ -86,4 +87,4 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - /api/subsidy-catalog/generate-application can hit 502 via public URL on slow days (works on localhost). Prompt now shortened to mitigate.
 
 ## Test Reports
-`iteration_22.json` … `iteration_36.json` — 94-100% PASS. Iteration 36 (Jun 2026): 100% Marketing & Vindbaarheid module.
+`iteration_22.json` … `iteration_38.json` — 94-100% PASS. Iteration 37+38 (Jun 2026): 100% Rekreation module (backend pytest + frontend e2e incl. cross-sells en CRM-lead). Let op: EMERGENT_LLM_KEY budget kan opraken — alle AI-endpoints geven dan 500 (gebruiker: Profile → Universal Key → Add Balance).

@@ -10,7 +10,7 @@ import { Input } from './components/ui/input';
 import { Textarea } from './components/ui/textarea';
 import { Slider } from './components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from './components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './components/ui/dialog';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const eur = (n) => `€ ${Number(n || 0).toLocaleString('nl-NL')}`;
@@ -363,6 +363,7 @@ export default function RekreationWizard({ onBack, prefill }) {
         <DialogContent className="bg-white max-w-md" data-testid="rek-lead-modal">
           <DialogHeader>
             <DialogTitle className="text-[#244628]">Gesprek met Rekreation</DialogTitle>
+            <DialogDescription className="text-xs text-[#777]">Vrijblijvend kennismakingsgesprek over jouw totaalconcept.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <Input placeholder="Naam *" value={lead.naam} onChange={e => setLead(l => ({ ...l, naam: e.target.value }))} className="bg-[#fafaf7] border-[#e5e2d9]" data-testid="rek-lead-naam" />
