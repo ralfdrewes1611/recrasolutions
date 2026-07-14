@@ -60,6 +60,8 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
   - Admin tier fix: role=admin krijgt automatisch 'enterprise' tier (login + session-restore) → Recreatie PDF export niet meer achter paywall
 - **Marketing & Vindbaarheid module (Jun 2026)** ✅: eigen homepage-tegel `flow-marketing` → 3-staps wizard (parkprofiel → 16 marketingdiensten in 5 categorieën incl. ACSI Eurocampings/CampingCard/advertentiepakketten met eenmalige + jaarlijkse kosten en budgetcheck → AI-marketingplan met positionering, kanaalstrategie, quick wins, jaarplanning per kwartaal, budget-advies en ACSI insider tip). Backend: `marketing_catalog.py` — GET /api/marketing/catalog + POST /api/marketing/plan
 
+- **Login tijdelijk uitgeschakeld (Jun 2026, op verzoek gebruiker)**: App.js zet automatisch user AdminRECRA (role admin, enterprise tier); LoginScreen wordt niet meer getoond. Backend auth-endpoints bestaan nog. Weer activeren: herstel de auth-check useEffect in App.js (zie git history).
+
 ## Roadmap
 ### P1
 - UX/pricing strategy (Basic/Pro/Premium) — user provides

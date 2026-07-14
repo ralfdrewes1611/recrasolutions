@@ -101,29 +101,18 @@ function App() {
 
   const canvasRef = useRef(null);
 
-  // Auth check bij opstarten
+  // Auth check bij opstarten — LOGIN TIJDELIJK UITGESCHAKELD (op verzoek gebruiker)
   useEffect(() => {
-    const token = localStorage.getItem('recra_token');
-    if (token) {
-      axios.get(`${API}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      }).then(res => {
-        setUser(res.data);
-        if (res.data.role === 'admin') setUserTier('enterprise');
-      }).catch(() => {
-        localStorage.removeItem('recra_token');
-        localStorage.removeItem('recra_user');
-      }).finally(() => setAuthChecking(false));
-    } else {
-      setAuthChecking(false);
-    }
+    setUser({ username: 'AdminRECRA', role: 'admin' });
+    setUserTier('enterprise');
+    setAuthChecking(false);
   }, []);
 
   const handleLogout = () => {
     axios.post(`${API}/auth/logout`, {}).catch(() => {});
     localStorage.removeItem('recra_token');
     localStorage.removeItem('recra_user');
-    setUser(null);
+    setActiveFlow(null);
   };
 
   // Fetch products filtered by active flow
