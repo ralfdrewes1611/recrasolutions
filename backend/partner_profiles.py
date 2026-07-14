@@ -6,6 +6,77 @@ from fastapi import APIRouter
 partner_router = APIRouter(prefix="/partners", tags=["Partner Profielen"])
 
 PARTNER_PROFILES = {
+    "rekreation": {
+        "id": "rekreation",
+        "name": "Rekreation Nederland",
+        "tagline": "Totaalconcepten — van visie tot uitvoering",
+        "description": "Rekreation Nederland is ontwikkelaar en strategisch adviseur voor de recreatiemarkt. Zij creëren onderscheidende recreatieconcepten op blanco canvas, revitaliseren bestaande vakantieparken en begeleiden parkeigenaren van visie tot uitvoering. Met een combinatie van conceptontwikkeling, strategie, branding en projectregie zorgen zij dat een bestemming commercieel rendabel is én blijft kloppen voor de gast.",
+        "website": "https://www.rekreation.nl",
+        "logo": "",
+        "hero_image": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1600&h=900&fit=crop",
+        "categorieen": ["conceptontwikkeling", "revitalisering", "strategie", "projectregie"],
+        "pleisureworld_partner": True,
+        "pleisureworld_badge": "Concept Partner",
+        "pleisureworld_sinds": "2026",
+        "blog_url": "https://www.pleisureworld.nl/blog/rekreation-revitalisering-vakantieparken",
+        "blog_titel": "Revitalisering: hoe verouderde parken weer gaan renderen",
+        "podcast": {
+            "titel": "Leisure Talk #21 — Van visie tot vitaal park",
+            "beschrijving": "Rekreation over waarom een totaalconcept meer is dan een likje verf: systemen analyseren, maatschappelijke behoefte onderzoeken en een bestemming bouwen die blijft kloppen.",
+            "url": "https://www.pleisureworld.nl/podcast/leisure-talk-21",
+            "duur": "42 min",
+            "gast": "Rekreation Nederland — conceptontwikkelaars",
+        },
+        "trendwatcher_quote": {
+            "tekst": "De parken die winnen zijn geen optelsom van chalets en een zwembad, maar een kloppend concept met een verhaal. Rekreation is een van de weinige partijen die dat van visie tot realisatie kan regisseren.",
+            "auteur": "Richard Otten",
+            "functie": "Trendwatcher Recreatie & Hospitality",
+        },
+        "stats": {
+            "parken_actief": "35+",
+            "jaren_ervaring": "12+",
+            "producten_geinstalleerd": "60+ concepten",
+            "klanttevredenheid": "4.9/5",
+        },
+        "deelname": [
+            {"event": "Pleisureworld Summit 2026", "type": "Concept Partner"},
+            {"event": "Recreatie Vakbeurs Hardenberg 2025", "type": "Keynote Speaker"},
+        ],
+        "top_producten": [
+            {
+                "id": "rek-revitaliseringsscan",
+                "name": "Revitaliseringsscan",
+                "prijs": 4500,
+                "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=600&fit=crop",
+                "reden": "Startpunt — waar zit het verlies aan vitaliteit en wat levert ingrijpen op?",
+                "configuraties": 210,
+            },
+            {
+                "id": "rek-conceptontwikkeling",
+                "name": "Conceptontwikkeling & Masterplan",
+                "prijs": 35000,
+                "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&h=600&fit=crop",
+                "reden": "Meest gekozen — compleet nieuw commercieel kloppend concept met masterplan",
+                "configuraties": 64,
+            },
+            {
+                "id": "rek-projectregie",
+                "name": "Projectregie",
+                "prijs": 30000,
+                "image": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&h=600&fit=crop",
+                "reden": "Overzicht in complexiteit — één regisseur van visie tot oplevering",
+                "configuraties": 41,
+            },
+        ],
+        "usps": [
+            "Van visie tot uitvoering — één partij, één regie",
+            "Bewezen aanpak voor revitalisering van verouderde parken",
+            "Commercieel kloppende concepten, geen 'nog een park'",
+            "Onafhankelijk strategisch advies voor eigenaren en investeerders",
+            "Netwerk van architecten, bouwers en exploitatie-experts",
+        ],
+    },
+
     "ticra-outdoor": {
         "id": "ticra-outdoor",
         "name": "Ticra Outdoor",

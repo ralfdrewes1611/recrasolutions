@@ -49,7 +49,7 @@ function resizeImage(file) {
   });
 }
 
-export default function MultiPhotoScan({ onBack }) {
+export default function MultiPhotoScan({ onBack, onRekreation }) {
   const [photos, setPhotos] = useState([]);
   const [context, setContext] = useState('');
   const [flowType, setFlowType] = useState('camping');
@@ -304,6 +304,33 @@ export default function MultiPhotoScan({ onBack }) {
                     <span key={i} className="text-xs bg-white border border-[#86efac] text-[#166534] px-3 py-1 rounded-full">{m}</span>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {onRekreation && ['matig', 'slecht'].includes(result.overall_condition) && (
+              <div className="bg-[#fff7ed] border border-[#fdba74] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4" data-testid="scan-rekreation-cta">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle size={18} className="text-[#c2410c] mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="font-bold text-[#244628]">Revitalisering aanbevolen</div>
+                    <p className="text-xs text-[#7c2d12] mt-0.5 max-w-md">
+                      De scan wijst op een {result.overall_condition === 'slecht' ? 'verouderd park met achterstallig onderhoud' : 'gedateerd park'}.
+                      Partner <strong>Rekreation</strong> ontwikkelt totaalconcepten — van visie tot uitvoering.
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => onRekreation({
+                    park_type: flowType === 'fec' || flowType === 'horeca' ? 'mixed' : flowType,
+                    current_state: result.overall_condition,
+                    ambition: context,
+                    scan_summary: result.summary,
+                  })}
+                  className="bg-[#c2410c] hover:bg-[#9a3412] text-white font-bold"
+                  data-testid="scan-rekreation-btn"
+                >
+                  Genereer totaalconcept met Rekreation
+                </Button>
               </div>
             )}
 

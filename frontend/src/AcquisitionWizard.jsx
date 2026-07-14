@@ -45,7 +45,7 @@ const EMPTY_OBJ = {
   nearby_attractions: '',
 };
 
-export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj }) {
+export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj, onRekreation }) {
   const [step, setStep] = useState(1);
   const [obj, setObj] = useState(prefillObj ? { ...EMPTY_OBJ, ...prefillObj } : EMPTY_OBJ);
   const [perspective, setPerspective] = useState('buyer');
@@ -413,6 +413,33 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj })
                 </div>
               )}
             </div>
+
+            {/* Rekreation cross-sell bij matig/slecht */}
+            {onRekreation && ['slecht', 'matig'].includes(obj.current_state) && (
+              <div className="bg-[#fff7ed] border border-[#fdba74] rounded-2xl p-5 mb-5 flex flex-wrap items-center justify-between gap-4" data-testid="acq-rekreation-cta">
+                <div>
+                  <div className="font-bold text-[#244628]">Revitalisering via Rekreation</div>
+                  <p className="text-xs text-[#7c2d12] mt-0.5 max-w-lg">
+                    Dit object verkeert in {obj.current_state === 'slecht' ? 'slechte' : 'matige'} staat — juist daar zit de waardesprong.
+                    Partner <strong>Rekreation</strong> ontwikkelt een totaalconcept van visie tot uitvoering.
+                  </p>
+                </div>
+                <button
+                  onClick={() => onRekreation({
+                    park_name: obj.name,
+                    park_type: obj.type === 'mixed' ? 'mixed' : obj.type,
+                    region: obj.address,
+                    current_state: obj.current_state,
+                    ambition: `Overname-object revitaliseren: ${obj.name}`,
+                    scan_summary: analysis.investment_thesis || '',
+                  })}
+                  className="px-4 py-2 rounded-lg bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-bold"
+                  data-testid="acq-rekreation-btn"
+                >
+                  Genereer totaalconcept →
+                </button>
+              </div>
+            )}
 
             {/* Subsidies */}
             {analysis.subsidies?.length > 0 && (

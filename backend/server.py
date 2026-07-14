@@ -35,6 +35,7 @@ from crm_engine import crm_router
 from auth_engine import auth_router
 from campings_catalog import campings_router
 from marketing_catalog import marketing_router
+from rekreation_engine import rekreation_router
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -1472,6 +1473,7 @@ app.include_router(crm_router, prefix="/api")
 app.include_router(auth_router, prefix="/api")
 app.include_router(campings_router, prefix="/api")
 app.include_router(marketing_router, prefix="/api")
+app.include_router(rekreation_router, prefix="/api")
 
 app.add_middleware(
     CORSMiddleware,

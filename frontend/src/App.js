@@ -18,6 +18,7 @@ import { SupplierPanel } from './SupplierPanel';
 import CampingsForSale from './CampingsForSale';
 import MultiPhotoScan from './MultiPhotoScan';
 import MarketingWizard from './MarketingWizard';
+import RekreationWizard from './RekreationWizard';
 import { Step1ProjectDetails } from './components/Step1ProjectDetails';
 import { Step2Terrain } from './components/Step2Terrain';
 import { Step3Products, categoryIcons, categoryColors } from './components/Step3Products';
@@ -98,6 +99,7 @@ function App() {
   const [matchedSuppliers, setMatchedSuppliers] = useState([]);
   const [showSubsidy, setShowSubsidy] = useState(false);
   const [acquisitionPrefill, setAcquisitionPrefill] = useState(null);
+  const [rekreationPrefill, setRekreationPrefill] = useState(null);
 
   const canvasRef = useRef(null);
 
@@ -523,6 +525,7 @@ function App() {
           onBack={() => { setAcquisitionPrefill(null); setActiveFlow(null); }}
           onOpenPartner={(partnerId) => setSupplierProfileId(partnerId)}
           prefillObj={acquisitionPrefill}
+          onRekreation={(data) => { setRekreationPrefill(data); setActiveFlow('rekreation'); }}
         />
         <SupplierProfile partnerId={supplierProfileId} onClose={() => setSupplierProfileId(null)} />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
@@ -616,6 +619,16 @@ function App() {
     );
   }
 
+  // Totaalconcept & Revitalisering — Rekreation
+  if (activeFlow === 'rekreation') {
+    return (
+      <>
+        <RekreationWizard onBack={() => { setRekreationPrefill(null); setActiveFlow(null); }} prefill={rekreationPrefill} />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
   // Marketing & Vindbaarheid — ACSI marketingdiensten + AI plan
   if (activeFlow === 'marketing') {
     return (
@@ -630,7 +643,10 @@ function App() {
   if (activeFlow === 'ai-scan') {
     return (
       <>
-        <MultiPhotoScan onBack={() => setActiveFlow(null)} />
+        <MultiPhotoScan
+          onBack={() => setActiveFlow(null)}
+          onRekreation={(data) => { setRekreationPrefill(data); setActiveFlow('rekreation'); }}
+        />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
       </>
     );

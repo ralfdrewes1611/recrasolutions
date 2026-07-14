@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -52,6 +52,14 @@ const FLOWS = [
     icon: Home,
     color: '#0891b2',
     image: 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'rekreation',
+    label: 'Totaalconcept & Revitalisering',
+    description: 'Van visie tot uitvoering met Rekreation — conceptontwikkeling, revitalisering en projectregie',
+    icon: Compass,
+    color: '#c2410c',
+    image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1600&h=900&fit=crop',
   },
   {
     id: 'marketing',
