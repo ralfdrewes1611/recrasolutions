@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 38 — Retest van de 3 UI e2e checks die in iteratie 37 geblokkeerd waren door EMERGENT_LLM_KEY budget-cap. Budget is nu ververst en werkt: sanity-curl POST /api/rekreation/concept => 200. Alle 3 e2e flows via UI GESLAAGD op preview-URL. (1) flow-rekreation → Stap 1 (park='TEST Retest Park', staat=matig default) → Stap 2 select revitaliseringsscan (rek-total-count=1) → rek-to-concept-btn → rek-generate-btn: rek-concept-result gerenderd (~90s AI), 3× rek-concept-{i} cards zichtbaar (BuitenBuren Camping / Werk & Wandel Camp / MicroNatuur Camping), rek-urgentie-badge='Revitalisering-urgentie: hoog', fasering met 4 fases ('Van Visie tot Uitvoering') zichtbaar. Lead-flow: rek-lead-cta → rek-lead-modal → naam 'TEST Retest Lead' + email 'test-retest@recra.nl' → rek-lead-submit → success toast 'Aanvraag verzonden — Rekreation neemt contact met je op!'. GET /api/crm/leads bevestigt 1 lead met bron='rekreation', naam='TEST Retest Lead', bedrijf='TEST Retest Park', notities bevat 'REKREATION LEAD · diensten: Revitaliseringsscan · concept: BuitenBuren Camping'. (2) flow-ai-scan → 2 kleine effen test-jpegs geupload → scan-analyze-btn met context 'verouderd/achterstallig onderhoud' → scan-result (~30s), scan-condition-badge='Algemene staat: matig' → scan-rekreation-cta zichtbaar → scan-rekreation-btn → rekreation-wizard-page opent met rek-scan-prefill banner (samenvatting zichtbaar) én huidige staat prefilled='Matig'. (3) flow-acquisition → Stap 1 acq-name='TEST Retest Camping', staat=matig default → acq-next-1 → Stap 2 → acq-next-2 → Stap 3 → acq-analyze-btn (~50s) → acq-step-4 rapport → acq-rekreation-cta zichtbaar → acq-rekreation-btn → rekreation-wizard-page met rek-park-name='TEST Retest Camping' correct prefilled.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "rek-lead-modal + rek-scan-prefill DialogContent", "issues": ["Console warning: 'Missing Description or aria-describedby={undefined} for {DialogContent}' — accessibility warning, cosmetisch. Overweeg <DialogDescription> toe te voegen aan de Rekreation lead-modal voor A11y compliance."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_37.json",
+    "/app/backend/tests/test_iteration37_rekreation.py"
+  ],
+  "action_items": [
+    "Optioneel/cosmetisch: voeg <DialogDescription> toe in rek-lead-modal (RekreationWizard.jsx regel ~363) om Radix a11y-warning te elimineren.",
+    "Geen andere action items — alle 3 geblokkeerde flows uit iteratie 37 zijn nu volledig groen. Rekreation module is UI + backend end-to-end verified."
+  ],
+  "critical_code_review_comments": [
+    "RekreationWizard.jsx — rek-lead-modal DialogContent mist DialogDescription (Radix UI a11y warning in console). Kleine fix.",
+    "MultiPhotoScan.jsx cross-sell CTA werkt exact zoals gespecificeerd — CTA verschijnt bij overall_condition='matig' en propageert scan_summary + park_type + current_state naar Rekreation. ✓",
+    "AcquisitionWizard.jsx cross-sell CTA werkt correct — park_name en overige velden worden succesvol overgedragen aan rek-park-name in Rekreation Stap 1. ✓",
+    "Backend rekreation_engine.py genereert consistent 3 concepten + 4-fase fasering + urgentie in ~60-90s, prompt-engineering is stabiel. ✓",
+    "CRM lead persistence via bron='rekreation' werkt met alle metadata (concept-naam in notities, budget in investering, flow_type=camping). ✓"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (sanity-curl 200, GET /api/crm/leads 200 met verwachte lead)", "frontend": "100% (3/3 e2e flows groen — Rekreation concept+lead, Scan cross-sell prefill, Acquisitie cross-sell prefill)"},
+  "test_credentials": "Geen — login uitgeschakeld, app opent direct op FlowSelector. EMERGENT_LLM_KEY werkt weer (budget ververst).",
+  "seed_data_creation": "1 TEST-prefixed CRM lead aangemaakt via UI: naam='TEST Retest Lead', email='test-retest@recra.nl', bron='rekreation', bedrijf='TEST Retest Park', id=8ae23b08-081e-4654-a422-2454a8332af2. Kan opgeruimd worden via TEST_-prefix filter indien nodig.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iteratie 38 heeft de 3 UI-blockers uit iter37 groen gemaakt. Rekreation module is nu volledig verified (backend 100% pytest in iter37 + frontend 100% e2e in iter38). Alle relevante testids: flow-rekreation, rekreation-wizard-page, rek-back-btn, rek-park-name, rek-park-type, rek-region, rek-state, rek-size, rek-units, rek-budget-slider, rek-ambition, rek-next-btn, rek-service-{revitaliseringsscan|visie-strategie|conceptontwikkeling|herpositionering|projectregie|asset-strategie}, rek-totals, rek-total-count, rek-total-setup, rek-total-annual, rek-to-concept-btn, rek-edit-services-btn, rek-generate-btn, rek-concept-result, rek-concept-{i}, rek-urgentie-badge, rek-lead-cta/modal/naam/email/telefoon/bedrijf/submit, rek-reset-btn, rek-scan-prefill. Cross-sell chain: scan-rekreation-cta/btn (MultiPhotoScan), acq-rekreation-cta/btn (AcquisitionWizard). Enige gedetecteerde issue: Radix DialogDescription a11y-warning in console voor rek-lead-modal (cosmetisch).",
+  "rca of the issue": "N.v.t. — geen bug in deze iteratie. De iter37 blocker (LLM budget cap) is extern opgelost door EMERGENT_LLM_KEY budget-refresh; alle AI-endpoints (/api/rekreation/concept, /api/photo-scan/analyze, /api/acquisition/analyze) leveren nu 200 met valide payloads."
+}
