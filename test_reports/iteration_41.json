@@ -1,0 +1,28 @@
+{
+  "summary": "RETEST van iteratie 40 BUG 1b (rotate-item-btn deselect-regressie). De fix op /app/frontend/src/App.js regel ~1117 (popup-container div met onClick={(e)=>e.stopPropagation()} + onMouseDown={(e)=>e.stopPropagation()}) werkt volledig. 3 opeenvolgende klikken op [data-testid=rotate-item-btn] geven de verwachte reeks 0°→15°→30°→45° en de popup blijft na elke klik zichtbaar. De Trash2 verwijder-knop in dezelfde popup verwijdert het item correct zonder side-effect (geen nieuw item geplaatst door bubbling). BUG 1b is opgelost.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "App.js is nog steeds 1400+ regels. Overweeg de canvas/planner (Step3 rendering + coverage + rotation + drag) af te splitsen naar een SitePlannerCanvas.jsx voor onderhoudbaarheid. Niet blokkerend.",
+    "camera-rotation-value toont livePlaced.rotation zonder normalisatie (mod 360). Bij herhaald klikken >23 keer springt de weergave 345°→0°. Optioneel: format via ((rotation % 360) + 360) % 360 voor consistente niet-negatieve display."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "100% (rotate 3x + delete + popup-persistence groen)"},
+  "test_credentials": "Geen login vereist (login uitgeschakeld, auto-admin).",
+  "seed_data_creation": "Geen — productcatalogus reeds geseed. Test plaatste UniFi G5 Bullet op canvas op x=500,y=350.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteratie 40 BUG 1a/1b/1c en BUG 2 zijn allemaal groen. De rotate-item-btn popup houdt selectedItem correct in stand na elke klik door stopPropagation op de popup-container. Als er nieuwe UI-bugs op de planner-canvas komen (Step3): reproduceer via Recreatie flow → 2x wizard-next → product-card klik → canvas klik → placed-item click voor popup. Placed item krijgt data-testid `placed-item-<uuid>` en popup bevat [data-testid=camera-rotation-value] + [data-testid=rotate-item-btn].",
+  "rca_of_the_issue": {
+    "BUG_1b_resolved": {
+      "fix_verified": "In /app/frontend/src/App.js regel 1117 heeft de popup-container div nu onClick={(e)=>e.stopPropagation()} en onMouseDown={(e)=>e.stopPropagation()}. Hierdoor bubbelt de klik op rotate-item-btn/Trash niet meer naar handleCanvasClick, dus setSelectedItem(null) wordt niet ongewenst geactiveerd.",
+      "verificatie_metingen": "Initieel rotation=0°. Na klik 1: rotation=15°, popup zichtbaar. Na klik 2: rotation=30°, popup zichtbaar. Na klik 3: rotation=45°, popup zichtbaar. Trash-klik: placed-items DOM-count 1→0, camera-rotation-value en rotate-item-btn beide verdwenen, tellers `Nieuw Project - 1 producten` → `0 producten`, geen nieuw item geplaatst op trash-btn positie (bbox 1093,493). Alle assertions PASS."
+    }
+  }
+}

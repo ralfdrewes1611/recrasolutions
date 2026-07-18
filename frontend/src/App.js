@@ -1114,7 +1114,7 @@ function App() {
                         </div>
                       )}
                       {!rotatingItem && (
-                        <div className="absolute bg-white rounded-lg shadow-xl p-1.5 flex items-center gap-1 border border-[#e5e2d9] z-30" style={{ left: livePlaced.x + (viewMode === '2d' ? selSize.w + 8 : 56), top: livePlaced.y - 4 }}>
+                        <div className="absolute bg-white rounded-lg shadow-xl p-1.5 flex items-center gap-1 border border-[#e5e2d9] z-30" style={{ left: livePlaced.x + (viewMode === '2d' ? selSize.w + 8 : 56), top: livePlaced.y - 4 }} onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
                           <Button variant="ghost" size="icon" className="w-8 h-8" data-testid="rotate-item-btn" onClick={() => setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === livePlaced.id ? { ...p, rotation: (p.rotation + (selCam ? 15 : 45)) % 360 } : p) }))}>
                             <RotateCw size={14} />
                           </Button>
