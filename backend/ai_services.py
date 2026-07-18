@@ -467,6 +467,77 @@ Geef je antwoord als JSON:
         raise HTTPException(status_code=500, detail="AI-analyse kon niet worden verwerkt, probeer opnieuw")
 
 
+# ─── 3c. CAMERA COVERAGE ADVIES ───────────────────────────────
+
+class CameraCoverageRequest(BaseModel):
+    terrain_width_m: float
+    terrain_height_m: float
+    coverage_pct: float
+    covered_m2: float
+    night_mode: bool = False
+    cameras: List[dict]
+    zones: List[dict] = []
+
+
+class CameraCoverageAdvice(BaseModel):
+    score: str = "voldoende"
+    samenvatting: str = ""
+    gaten: List[str] = []
+    aanbevelingen: List[str] = []
+
+
+@ai_router.post("/camera-coverage-advice", response_model=CameraCoverageAdvice)
+async def camera_coverage_advice(request: CameraCoverageRequest):
+    """AI-analyse van camera-dekking op het 2D-terreinplan (CCTV design advies)."""
+    if not request.cameras:
+        raise HTTPException(status_code=400, detail="Plaats minimaal 1 camera op het plan")
+
+    chat = get_chat("""Je bent CCTV-ontwerpexpert voor recreatieparken en campings (specialist in UniFi Protect camera's).
+
+Beoordeel het cameraplan op een terrein. Coördinaten: (0,0) = linksboven, x naar rechts, y naar beneden. Richting in graden: 0° = naar boven (noord), 90° = rechts (oost), 180° = onder (zuid), 270° = links (west).
+
+Belangrijke principes voor recreatieparken: entree/slagboom altijd gedekt (bij voorkeur met LPR-kentekencamera), terreinranden en achteringangen, sanitairgebouwen en horeca-omgeving, overlap tussen camera's vermijden, privacy van standplaatsen respecteren (geen camera's gericht op verblijfsplekken).
+
+Beschikbare UniFi camera's om aan te bevelen: G5 Bullet (85°/30m, €139), G5 Dome Ultra (120°/20m vandaalbestendig, €139), G5 Pro (90°/40m 4K zoom, €399), G5 Turret Ultra (102°/25m, €159), AI LPR kenteken (25°/30m, €549).
+
+Antwoord als JSON in het Nederlands:
+{
+  "score": "goed|voldoende|onvoldoende",
+  "samenvatting": "2-3 zinnen totaalbeeld van de dekking",
+  "gaten": ["concrete dekkingsgaten met locatie-aanduiding, bv 'Noordwest-hoek (0-30m) ongedekt'"],
+  "aanbevelingen": ["concrete acties: welke camera bijplaatsen/draaien, waar en waarom, max 4"]
+}""")
+
+    cams_txt = "\n".join(
+        f"- {c.get('name')}: positie ({c.get('x_m')}m, {c.get('y_m')}m), richting {c.get('richting_graden')}°, beeldhoek {c.get('fov_graden')}°, bereik {c.get('bereik_m')}m"
+        for c in request.cameras
+    )
+    zones_txt = ", ".join(z.get("type", "zone") for z in request.zones) or "geen zones getekend"
+
+    prompt = f"""Terrein: {request.terrain_width_m:.0f}m breed x {request.terrain_height_m:.0f}m diep ({request.terrain_width_m * request.terrain_height_m:.0f} m²).
+Modus: {'NACHT (IR-bereik telt)' if request.night_mode else 'dag'}.
+Dekking: {request.coverage_pct:.0f}% ({request.covered_m2:.0f} m² gedekt).
+Zones op het plan: {zones_txt}.
+
+Geplaatste camera's:
+{cams_txt}
+
+Beoordeel dit cameraplan."""
+
+    response = await chat.send_message(UserMessage(text=prompt))
+    try:
+        result = parse_json_response(response)
+        return CameraCoverageAdvice(
+            score=result.get("score", "voldoende"),
+            samenvatting=result.get("samenvatting", ""),
+            gaten=result.get("gaten", []),
+            aanbevelingen=result.get("aanbevelingen", []),
+        )
+    except Exception as e:
+        logger.error(f"Camera coverage advice parse error: {e}")
+        raise HTTPException(status_code=500, detail="AI-advies kon niet worden verwerkt, probeer opnieuw")
+
+
 # ─── 4. ENHANCED FLOOR PLAN ANALYSIS ──────────────────────────
 
 class FloorPlanAnalysisRequest(BaseModel):

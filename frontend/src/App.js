@@ -29,7 +29,7 @@ import {
   Plus, Trash2, MapPin, FolderOpen, Save, Settings,
   HelpCircle, Phone, Mail, PenTool, MousePointer, Eye, EyeOff,
   BatteryCharging, Square, Check, X, Loader2, Zap, AlertTriangle, Download, RotateCw, Lock, Crown,
-  TrendingUp,
+  TrendingUp, Moon, Video,
 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { ScrollArea } from './components/ui/scroll-area';
@@ -47,6 +47,19 @@ import {
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 const CANVAS_SCALE = 10;
+
+// Camera FOV specs (beeldhoek°, dag-bereik m, IR-nachtbereik m)
+const CAMERA_FOV_SPECS = {
+  'UniFi G5 Bullet': { angle: 85, range: 30, ir: 9 },
+  'UniFi G5 Dome Ultra': { angle: 120, range: 20, ir: 20 },
+  'UniFi G5 Pro': { angle: 90, range: 40, ir: 30 },
+  'UniFi G5 Turret Ultra': { angle: 102, range: 25, ir: 18 },
+  'UniFi AI LPR Camera': { angle: 25, range: 30, ir: 15 },
+};
+const getCameraSpecs = (product) => {
+  if (!product || product.category !== 'camera') return null;
+  return CAMERA_FOV_SPECS[product.name] || { angle: 90, range: product.coverage_radius || 25, ir: Math.round((product.coverage_radius || 25) * 0.6) };
+};
 
 const WIZARD_STEPS = [
   { id: 1, title: 'Project', description: 'Basisgegevens', icon: Package },
@@ -88,6 +101,9 @@ function App() {
   const [isDrawingZone, setIsDrawingZone] = useState(false);
   const [currentZonePoints, setCurrentZonePoints] = useState([]);
   const [showCoverage, setShowCoverage] = useState(true);
+  const [nightVision, setNightVision] = useState(false);
+  const [coverageAdvice, setCoverageAdvice] = useState(null);
+  const [adviceLoading, setAdviceLoading] = useState(false);
   const [sidebarTab, setSidebarTab] = useState('products');
   const [showRealProducts, setShowRealProducts] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -376,6 +392,64 @@ function App() {
   const removeItem = (itemId) => {
     setProject(prev => ({ ...prev, placed_products: prev.placed_products.filter(p => p.id !== itemId) }));
     setSelectedItem(null); toast.success('Product verwijderd');
+  };
+
+  // Camera-dekking: grid-sampling van alle FOV-kegels
+  const cameraCoverage = React.useMemo(() => {
+    const cams = project.placed_products.map(pp => {
+      const prod = getProductById(pp.product_id);
+      const spec = getCameraSpecs(prod);
+      if (!spec) return null;
+      const { w, h } = getProductPxSize(prod);
+      return { name: prod.name, cx: pp.x + w / 2, cy: pp.y + h / 2, rot: pp.rotation, angle: spec.angle, rangePx: (nightVision ? spec.ir : spec.range) * CANVAS_SCALE };
+    }).filter(Boolean);
+    if (!cams.length) return null;
+    const step = 12;
+    let covered = 0, total = 0;
+    for (let sx = step / 2; sx < project.canvas_width; sx += step) {
+      for (let sy = step / 2; sy < project.canvas_height; sy += step) {
+        total++;
+        const hit = cams.some(c => {
+          const dx = sx - c.cx, dy = sy - c.cy;
+          if (Math.hypot(dx, dy) > c.rangePx) return false;
+          const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+          const diff = ((ang - (c.rot - 90) + 540) % 360) - 180;
+          return Math.abs(diff) <= c.angle / 2;
+        });
+        if (hit) covered++;
+      }
+    }
+    const terrainM2 = (project.canvas_width / CANVAS_SCALE) * (project.canvas_height / CANVAS_SCALE);
+    const pct = total ? (covered / total) * 100 : 0;
+    return { count: cams.length, pct: Math.round(pct), coveredM2: Math.round(terrainM2 * pct / 100), terrainM2: Math.round(terrainM2), cams };
+  }, [project.placed_products, project.canvas_width, project.canvas_height, products, nightVision]);
+
+  const fetchCoverageAdvice = async () => {
+    if (!cameraCoverage) return;
+    setAdviceLoading(true);
+    try {
+      const res = await axios.post(`${API}/ai/camera-coverage-advice`, {
+        terrain_width_m: project.canvas_width / CANVAS_SCALE,
+        terrain_height_m: project.canvas_height / CANVAS_SCALE,
+        coverage_pct: cameraCoverage.pct,
+        covered_m2: cameraCoverage.coveredM2,
+        night_mode: nightVision,
+        cameras: cameraCoverage.cams.map(c => ({
+          name: c.name,
+          x_m: Math.round(c.cx / CANVAS_SCALE),
+          y_m: Math.round(c.cy / CANVAS_SCALE),
+          richting_graden: c.rot,
+          fov_graden: c.angle,
+          bereik_m: Math.round(c.rangePx / CANVAS_SCALE),
+        })),
+        zones: project.zones.map(z => ({ type: z.type || 'zone' })),
+      });
+      setCoverageAdvice(res.data);
+    } catch (e) {
+      toast.error('AI dekking-advies mislukt: ' + (e.response?.data?.detail || e.message));
+    } finally {
+      setAdviceLoading(false);
+    }
   };
 
   const exportPDF = async () => {
@@ -852,7 +926,7 @@ function App() {
           </div>
 
           {/* Main Canvas Area */}
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1 flex flex-col overflow-hidden relative">
             {/* Canvas Toolbar */}
             <div className="h-12 bg-white border-b border-[#e5e2d9] flex items-center justify-between px-4">
               <div className="flex items-center gap-2">
@@ -885,6 +959,11 @@ function App() {
                     {showCoverage ? <Eye size={16} /> : <EyeOff size={16} />}
                   </Button>
                 </TooltipTrigger><TooltipContent>{showCoverage ? 'Verberg bereik' : 'Toon bereik'}</TooltipContent></Tooltip>
+                <Tooltip><TooltipTrigger asChild>
+                  <Button variant="ghost" size="sm" onClick={() => setNightVision(!nightVision)} className={nightVision ? 'text-[#6366f1] bg-[#6366f1]/10' : ''} data-testid="night-vision-toggle">
+                    <Moon size={16} />
+                  </Button>
+                </TooltipTrigger><TooltipContent>{nightVision ? 'Dagweergave' : 'Nachtzicht (IR-bereik)'}</TooltipContent></Tooltip>
               </div>
             </div>
 
@@ -893,7 +972,7 @@ function App() {
               <div
                 ref={canvasRef}
                 className={`relative bg-white rounded-xl shadow-lg mx-auto border-2 transition-colors ${canvasTool === 'zone' ? 'cursor-crosshair' : selectedProduct ? 'cursor-copy' : movingItem ? 'cursor-grabbing' : ''} ${isDragOver ? 'border-[#70C26C] bg-[#70C26C]/5' : 'border-[#e5e2d9]'}`}
-                style={{ width: project.canvas_width, height: project.canvas_height, minWidth: project.canvas_width, backgroundImage: 'linear-gradient(to right, rgba(0,0,0,0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px)', backgroundSize: '24px 24px' }}
+                style={{ width: project.canvas_width, height: project.canvas_height, minWidth: project.canvas_width, backgroundColor: nightVision ? '#101828' : undefined, backgroundImage: nightVision ? 'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)' : 'linear-gradient(to right, rgba(0,0,0,0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px)', backgroundSize: '24px 24px' }}
                 onClick={handleCanvasClick} onDrop={handleCanvasDrop} onDragOver={handleCanvasDragOver} onDragLeave={handleCanvasDragLeave}
                 data-testid="site-canvas"
               >
@@ -929,9 +1008,32 @@ function App() {
                       onClick={(e) => e.stopPropagation()}
                       data-testid={`placed-item-${placed.id}`}
                     >
-                      {showCoverage && product.coverage_radius && (
-                        <div className="absolute rounded-full opacity-15 pointer-events-none" style={{ width: product.coverage_radius * 4, height: product.coverage_radius * 4, left: -(product.coverage_radius * 2) + w / 2, top: -(product.coverage_radius * 2) + h / 2, backgroundColor: color, border: `2px dashed ${color}` }} />
-                      )}
+                      {showCoverage && (() => {
+                        const cam = getCameraSpecs(product);
+                        if (cam) {
+                          const rangePx = (nightVision ? cam.ir : cam.range) * CANVAS_SCALE;
+                          const S = rangePx * 2;
+                          const half = (cam.angle / 2) * Math.PI / 180;
+                          const x1 = S / 2 + rangePx * Math.sin(-half), y1 = S / 2 - rangePx * Math.cos(-half);
+                          const x2 = S / 2 + rangePx * Math.sin(half), y2 = S / 2 - rangePx * Math.cos(half);
+                          const coneColor = nightVision ? '#818cf8' : color;
+                          return (
+                            <svg className="absolute pointer-events-none" width={S} height={S} style={{ left: -S / 2 + w / 2, top: -S / 2 + h / 2 }} data-testid="camera-fov-cone">
+                              <path d={`M ${S / 2} ${S / 2} L ${x1} ${y1} A ${rangePx} ${rangePx} 0 ${cam.angle > 180 ? 1 : 0} 1 ${x2} ${y2} Z`} fill={coneColor} fillOpacity={nightVision ? 0.22 : 0.16} stroke={coneColor} strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="4,3" />
+                              <line x1={S / 2} y1={S / 2} x2={S / 2} y2={S / 2 - rangePx} stroke={coneColor} strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2,4" />
+                              {isSelected && (
+                                <text x={S / 2} y={S / 2 - rangePx + 12} textAnchor="middle" fontSize="9" fill={coneColor} fontWeight="bold">
+                                  {nightVision ? `IR ${cam.ir}m` : `${cam.range}m · ${cam.angle}°`}
+                                </text>
+                              )}
+                            </svg>
+                          );
+                        }
+                        if (product.coverage_radius) {
+                          return <div className="absolute rounded-full opacity-15 pointer-events-none" style={{ width: product.coverage_radius * 4, height: product.coverage_radius * 4, left: -(product.coverage_radius * 2) + w / 2, top: -(product.coverage_radius * 2) + h / 2, backgroundColor: color, border: `2px dashed ${color}` }} />;
+                        }
+                        return null;
+                      })()}
                       {viewMode === '2d' ? (
                         <div className="rounded border-2 flex flex-col items-center justify-center overflow-hidden" style={{ width: w, height: h, backgroundColor: `${color}20`, borderColor: color }}>
                           <Icon size={Math.min(w, h) * 0.4} style={{ color }} className="flex-shrink-0" />
@@ -957,7 +1059,7 @@ function App() {
                   const selSize = selProduct ? getProductPxSize(selProduct) : { w: 48, h: 48 };
                   return (
                     <div className="absolute bg-white rounded-lg shadow-xl p-1.5 flex gap-1 border border-[#e5e2d9] z-30" style={{ left: selectedItem.x + (viewMode === '2d' ? selSize.w + 8 : 56), top: selectedItem.y - 4 }}>
-                      <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === selectedItem.id ? { ...p, rotation: (p.rotation + 45) % 360 } : p) }))}>
+                      <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === selectedItem.id ? { ...p, rotation: (p.rotation + (getCameraSpecs(selProduct) ? 15 : 45)) % 360 } : p) }))}>
                         <RotateCw size={14} />
                       </Button>
                       <Button variant="ghost" size="icon" className="w-8 h-8 text-red-500" onClick={() => removeItem(selectedItem.id)}>
@@ -988,6 +1090,63 @@ function App() {
                 )}
               </div>
             </div>
+
+            {/* Camera-dekking paneel */}
+            {cameraCoverage && (
+              <div className="absolute bottom-4 left-4 z-30 w-72 bg-white/95 backdrop-blur rounded-xl shadow-xl border border-[#e5e2d9] p-4" data-testid="camera-coverage-panel">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#333333] uppercase tracking-wide">
+                    <Video size={13} className="text-[#ef4444]" /> Camera-dekking
+                  </div>
+                  <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${nightVision ? 'bg-[#6366f1]/10 text-[#6366f1]' : 'bg-[#fef3c7] text-[#92400e]'}`}>
+                    {nightVision ? 'Nacht (IR)' : 'Dag'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="text-center p-1.5 rounded-lg bg-[#FDF9ED]">
+                    <div className="font-bold text-[#333333] text-sm" data-testid="coverage-camera-count">{cameraCoverage.count}</div>
+                    <div className="text-[9px] text-[#777777]">camera's</div>
+                  </div>
+                  <div className="text-center p-1.5 rounded-lg bg-[#FDF9ED]">
+                    <div className="font-bold text-[#333333] text-sm" data-testid="coverage-m2">{cameraCoverage.coveredM2.toLocaleString()}</div>
+                    <div className="text-[9px] text-[#777777]">m² gedekt</div>
+                  </div>
+                  <div className="text-center p-1.5 rounded-lg bg-[#FDF9ED]">
+                    <div className={`font-bold text-sm ${cameraCoverage.pct >= 60 ? 'text-[#70C26C]' : cameraCoverage.pct >= 30 ? 'text-[#f59e0b]' : 'text-[#ef4444]'}`} data-testid="coverage-pct">{cameraCoverage.pct}%</div>
+                    <div className="text-[9px] text-[#777777]">van terrein</div>
+                  </div>
+                </div>
+                <div className="h-1.5 rounded-full bg-[#f0ede6] overflow-hidden mb-2">
+                  <div className="h-full rounded-full transition-all" style={{ width: `${cameraCoverage.pct}%`, backgroundColor: cameraCoverage.pct >= 60 ? '#70C26C' : cameraCoverage.pct >= 30 ? '#f59e0b' : '#ef4444' }} />
+                </div>
+                <Button size="sm" onClick={fetchCoverageAdvice} disabled={adviceLoading} className="w-full h-8 bg-[#244628] hover:bg-[#1a3620] text-white text-xs" data-testid="coverage-advice-btn">
+                  {adviceLoading ? <><Loader2 className="animate-spin mr-1.5" size={12} /> AI analyseert dekking…</> : <><Sparkles size={12} className="mr-1.5" /> AI dekking-advies</>}
+                </Button>
+                {coverageAdvice && (
+                  <div className="mt-2 pt-2 border-t border-[#f0ede6] max-h-56 overflow-y-auto" data-testid="coverage-advice-result">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${coverageAdvice.score === 'goed' ? 'bg-[#dcfce7] text-[#166534]' : coverageAdvice.score === 'voldoende' ? 'bg-[#fef3c7] text-[#92400e]' : 'bg-[#fee2e2] text-[#991b1b]'}`}>
+                        {coverageAdvice.score}
+                      </span>
+                      <button onClick={() => setCoverageAdvice(null)} className="text-[#999] hover:text-[#333]"><X size={12} /></button>
+                    </div>
+                    <p className="text-[11px] text-[#555] leading-snug mb-1.5">{coverageAdvice.samenvatting}</p>
+                    {coverageAdvice.gaten?.length > 0 && (
+                      <div className="mb-1.5">
+                        <div className="text-[9px] font-bold uppercase text-[#991b1b] mb-0.5">Dekkingsgaten</div>
+                        {coverageAdvice.gaten.map((g, i) => <div key={i} className="text-[10px] text-[#555] flex gap-1"><AlertTriangle size={10} className="text-[#ef4444] mt-0.5 flex-shrink-0" />{g}</div>)}
+                      </div>
+                    )}
+                    {coverageAdvice.aanbevelingen?.length > 0 && (
+                      <div>
+                        <div className="text-[9px] font-bold uppercase text-[#166534] mb-0.5">Aanbevelingen</div>
+                        {coverageAdvice.aanbevelingen.map((a, i) => <div key={i} className="text-[10px] text-[#555] flex gap-1"><Check size={10} className="text-[#70C26C] mt-0.5 flex-shrink-0" />{a}</div>)}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Sidebar */}
