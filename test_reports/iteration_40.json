@@ -1,0 +1,39 @@
+{
+  "summary": "Frontend-only regression test of the 2 gemelde CCTV/2D-planner bugfixes (Recreatie wizard stap 3). BUG 2 (dynamische schaal) volledig groen. BUG 1a (sleepbare rotatie-handle) groen. BUG 1c (popup-positie volgt camera na verplaatsing) groen. BUG 1b (rotate-item-btn +15°) werkt per klik, MAAR heeft een UX-regressie: elke klik deselecteert het item omdat de click-event via bubbling de canvas onClick raakt (setSelectedItem(null)). Kort daarna is verder klikken pas mogelijk na hernieuwde selectie. Overige regressie (WiFi ronde cirkel meeschaalt, coverage-advice-btn, step5 zonder errors) is groen.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SelectedItemControls popup (rotate-item-btn)", "issue": "Click op de rotate-knop bubbelt naar de canvas onClick handler (handleCanvasClick), die met canvasTool='select' && selectedItem het item deselecteert. Gevolg: na 1 klik verdwijnt de popup (0°→15° werkt), maar voor de volgende +15° moet gebruiker opnieuw de camera aanklikken. Verifieerbaar: na 1 klik is [data-testid=camera-rotation-value] én [data-testid=rotate-item-btn] weg (popup unmount) totdat je opnieuw op het item mousedownt.", "selector": "[data-testid=rotate-item-btn]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix rotate-item-btn deselect-regressie: voeg onClick={(e)=>e.stopPropagation()} toe op de popup-div (regel ~1117 in App.js) OF wrap de Button onClick met stopPropagation, zodat opeenvolgende klikken op de rotate-knop het item geselecteerd houden. Zelfde geldt voor de verwijder-knop (Trash2) in dezelfde popup."
+  ],
+  "critical_code_review_comments": [
+    "App.js is 1400+ regels — overweeg de canvas/planner (Step3 rendering + coverage + rotation + drag) af te splitsen naar een eigen component (bv. SitePlannerCanvas.jsx) voor onderhoudbaarheid.",
+    "Popup-container div (App.js ~1117) mist e.stopPropagation() op onClick/onMouseDown → click-events bubbelen naar canvas en veroorzaken ongewenste deselectie/plaatsing bij interactie met popup-knoppen.",
+    "camera-rotation-value toont livePlaced.rotation zonder normalisatie: bij rotation modulo 360 kan de weergave 355°→10° springen; dit is verwacht maar zichtbaar. Optioneel: format naar (rotation+360)%360 voor consistente niet-negatieve weergave.",
+    "Kleine UX: canvas-scale-input toont Math.round(m/px*24*10)/10 waardoor terrein-label 208×146m verschijnt bij 5m/blok — visueel correct; maar bij zeer kleine schaal (0.5) kan de terrein-omvang extreem klein worden zonder feedback.",
+    "In getProductPxSize() zit een clamp Math.max(dims.width*pxPerM, 24) — bij grote scale (10m/blok) blijft het icoon op 24px stuck en schaalt dus niet visueel mee met kleine producten. Dit maskeert BUG-2 gedeeltelijk: item-size verandert niet altijd zichtbaar, alleen bij grotere producten."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "~85% (5/6 sub-scenarios groen; 1 UX-regressie in rotate-btn)"},
+  "test_credentials": "Geen login vereist (login uitgeschakeld, auto-admin).",
+  "seed_data_creation": "Geen — productcatalogus was reeds geseed uit vorige iteraties. Test plaatste een UniFi G5 Bullet + UniFi Access Point Indoor op canvas via klik-flow.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "BUG 1a/1c/2 zijn volledig groen. Voor BUG 1b hoeft alleen de bubble-fix in de popup-div (regel ~1117 in /app/frontend/src/App.js) gevalideerd te worden: verwacht dat 3 opeenvolgende klikken op [data-testid=rotate-item-btn] rotatiewaarde 0°→15°→30°→45° laten zien ZONDER dat de popup tussendoor verdwijnt (test met page.query_selector direct na elke klik). Reproductie-metingen: bij scale 2.4 (default) → cone width 600px; bij scale 5 → cone width 288px; bij scale 10 → cone verder verkleinen. Terrein-label update naar '{canvas_w * scale/24} × {canvas_h * scale/24} m'.",
+  "rca_of_the_issue": {
+    "BUG_1b_deselect_regressie": {
+      "reproductie": "1) Ga naar Recreatie flow → wizard stap 3 (2x Volgende). 2) Klik UniFi G5 Bullet product-card → klik canvas op x=500,y=350. 3) Klik op het geplaatste item om te selecteren (popup verschijnt met 0° + rotate-btn). 4) Klik [data-testid=rotate-item-btn] éénmaal → rotatie 15° zichtbaar in item-transform, maar de popup verdwijnt onmiddellijk (selectedItem=null).",
+      "root_cause": "In /app/frontend/src/App.js regel ~1117 rendert de popup-div (bg-white rounded-lg shadow-xl ...) zonder e.stopPropagation() op onClick/onMouseDown. De rotate-Button in deze popup heeft eigen onClick voor state-update, maar de click bubbelt naar de canvas <div ref={canvasRef} onClick={handleCanvasClick} ...>. In handleCanvasClick (regel 306) staat: `if (canvasTool === 'select' && selectedItem) { setSelectedItem(null); return; }` waardoor het item deselecteert na de state-mutatie. Zelfde geldt voor de Trash-knop.",
+      "mitigatie": "Voeg onClick={(e) => e.stopPropagation()} (en onMouseDown={(e) => e.stopPropagation()}) toe op de popup-container div op regel ~1117 in App.js. Alternatief: wrap Button onClicks met (e) => { e.stopPropagation(); ...bestaande handler... }. Verwachte fix ≤5 regels code, backend niet betrokken."
+    },
+    "BUG_2_verificatie_positief": {
+      "verificatie": "Toolbar scale-input default=2.4, canvas 1000×700 → terrein 100×70m, FOV-cone width=600px, dekking 10%. Na wijziging naar 5 (m/blok) → terrein 208×146m label update, FOV-cone width=288px, dekking daalt naar 2% (grotere terrein, zelfde absolute cone-oppervlakte). pxPerM = 24/5 = 4.8 → rangePx (30m) = 144, cone S = 288 ✓."
+    }
+  }
+}

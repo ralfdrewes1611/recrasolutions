@@ -111,6 +111,7 @@ function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [pointerDrag, setPointerDrag] = useState(null);
   const [movingItem, setMovingItem] = useState(null);
+  const [rotatingItem, setRotatingItem] = useState(null);
   const [viewMode, setViewMode] = useState('2d');
   const [matchedSuppliers, setMatchedSuppliers] = useState([]);
   const [showSubsidy, setShowSubsidy] = useState(false);
@@ -381,12 +382,31 @@ function App() {
     return () => { document.removeEventListener('mousemove', handleMove); document.removeEventListener('mouseup', handleUp); };
   }, [movingItem]);
 
+  // Camera richting draaien via sleepbare handle
+  useEffect(() => {
+    if (!rotatingItem) return;
+    const handleMove = (e) => {
+      const rect = canvasRef.current.getBoundingClientRect();
+      const dx = e.clientX - rect.left - rotatingItem.cx;
+      const dy = e.clientY - rect.top - rotatingItem.cy;
+      const deg = Math.round(((Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360) / 5) * 5;
+      setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === rotatingItem.placedId ? { ...p, rotation: deg % 360 } : p) }));
+    };
+    const handleUp = () => setRotatingItem(null);
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('mouseup', handleUp);
+    return () => { document.removeEventListener('mousemove', handleMove); document.removeEventListener('mouseup', handleUp); };
+  }, [rotatingItem]);
+
   const getProductById = (pid) => products.find(p => p.id === pid);
+
+  // Dynamische schaal: px per meter, volgt de plattegrond-kalibratie uit stap 2
+  const pxPerM = 1 / (project.scale_meters_per_pixel || 0.1);
 
   const getProductPxSize = (product) => {
     const dims = product.dimensions;
     if (!dims) return { w: 32, h: 32 };
-    return { w: Math.max(dims.width * CANVAS_SCALE, 24), h: Math.max(dims.height * CANVAS_SCALE, 24) };
+    return { w: Math.max(dims.width * pxPerM, 24), h: Math.max(dims.height * pxPerM, 24) };
   };
 
   const removeItem = (itemId) => {
@@ -401,7 +421,7 @@ function App() {
       const spec = getCameraSpecs(prod);
       if (!spec) return null;
       const { w, h } = getProductPxSize(prod);
-      return { name: prod.name, cx: pp.x + w / 2, cy: pp.y + h / 2, rot: pp.rotation, angle: spec.angle, rangePx: (nightVision ? spec.ir : spec.range) * CANVAS_SCALE };
+      return { name: prod.name, cx: pp.x + w / 2, cy: pp.y + h / 2, rot: pp.rotation, angle: spec.angle, rangePx: (nightVision ? spec.ir : spec.range) * pxPerM };
     }).filter(Boolean);
     if (!cams.length) return null;
     const step = 12;
@@ -419,28 +439,28 @@ function App() {
         if (hit) covered++;
       }
     }
-    const terrainM2 = (project.canvas_width / CANVAS_SCALE) * (project.canvas_height / CANVAS_SCALE);
+    const terrainM2 = (project.canvas_width / pxPerM) * (project.canvas_height / pxPerM);
     const pct = total ? (covered / total) * 100 : 0;
     return { count: cams.length, pct: Math.round(pct), coveredM2: Math.round(terrainM2 * pct / 100), terrainM2: Math.round(terrainM2), cams };
-  }, [project.placed_products, project.canvas_width, project.canvas_height, products, nightVision]);
+  }, [project.placed_products, project.canvas_width, project.canvas_height, project.scale_meters_per_pixel, products, nightVision]);
 
   const fetchCoverageAdvice = async () => {
     if (!cameraCoverage) return;
     setAdviceLoading(true);
     try {
       const res = await axios.post(`${API}/ai/camera-coverage-advice`, {
-        terrain_width_m: project.canvas_width / CANVAS_SCALE,
-        terrain_height_m: project.canvas_height / CANVAS_SCALE,
+        terrain_width_m: project.canvas_width / pxPerM,
+        terrain_height_m: project.canvas_height / pxPerM,
         coverage_pct: cameraCoverage.pct,
         covered_m2: cameraCoverage.coveredM2,
         night_mode: nightVision,
         cameras: cameraCoverage.cams.map(c => ({
           name: c.name,
-          x_m: Math.round(c.cx / CANVAS_SCALE),
-          y_m: Math.round(c.cy / CANVAS_SCALE),
+          x_m: Math.round(c.cx / pxPerM),
+          y_m: Math.round(c.cy / pxPerM),
           richting_graden: c.rot,
           fov_graden: c.angle,
-          bereik_m: Math.round(c.rangePx / CANVAS_SCALE),
+          bereik_m: Math.round(c.rangePx / pxPerM),
         })),
         zones: project.zones.map(z => ({ type: z.type || 'zone' })),
       });
@@ -964,6 +984,20 @@ function App() {
                     <Moon size={16} />
                   </Button>
                 </TooltipTrigger><TooltipContent>{nightVision ? 'Dagweergave' : 'Nachtzicht (IR-bereik)'}</TooltipContent></Tooltip>
+                <div className="flex items-center gap-1 text-[10px] text-[#777] pl-2 border-l border-[#e5e2d9]">
+                  <span>1 blok =</span>
+                  <input
+                    type="number" step="0.5" min="0.5" max="50"
+                    value={Math.round((project.scale_meters_per_pixel || 0.1) * 24 * 10) / 10}
+                    onChange={(e) => {
+                      const metersPerBlock = parseFloat(e.target.value);
+                      if (metersPerBlock > 0) setProject(prev => ({ ...prev, scale_meters_per_pixel: metersPerBlock / 24 }));
+                    }}
+                    className="w-12 h-6 text-[10px] border border-[#e5e2d9] rounded px-1 bg-white text-[#333]"
+                    data-testid="canvas-scale-input"
+                  />
+                  <span>m · terrein {Math.round(project.canvas_width * (project.scale_meters_per_pixel || 0.1))}×{Math.round(project.canvas_height * (project.scale_meters_per_pixel || 0.1))}m</span>
+                </div>
               </div>
             </div>
 
@@ -1011,7 +1045,7 @@ function App() {
                       {showCoverage && (() => {
                         const cam = getCameraSpecs(product);
                         if (cam) {
-                          const rangePx = (nightVision ? cam.ir : cam.range) * CANVAS_SCALE;
+                          const rangePx = (nightVision ? cam.ir : cam.range) * pxPerM;
                           const S = rangePx * 2;
                           const half = (cam.angle / 2) * Math.PI / 180;
                           const x1 = S / 2 + rangePx * Math.sin(-half), y1 = S / 2 - rangePx * Math.cos(-half);
@@ -1030,7 +1064,8 @@ function App() {
                           );
                         }
                         if (product.coverage_radius) {
-                          return <div className="absolute rounded-full opacity-15 pointer-events-none" style={{ width: product.coverage_radius * 4, height: product.coverage_radius * 4, left: -(product.coverage_radius * 2) + w / 2, top: -(product.coverage_radius * 2) + h / 2, backgroundColor: color, border: `2px dashed ${color}` }} />;
+                          const rPx = product.coverage_radius * pxPerM;
+                          return <div className="absolute rounded-full opacity-15 pointer-events-none" style={{ width: rPx * 2, height: rPx * 2, left: -rPx + w / 2, top: -rPx + h / 2, backgroundColor: color, border: `2px dashed ${color}` }} />;
                         }
                         return null;
                       })()}
@@ -1055,17 +1090,41 @@ function App() {
 
                 {/* Selected item controls */}
                 {selectedItem && !movingItem && (() => {
-                  const selProduct = getProductById(selectedItem.product_id);
+                  const livePlaced = project.placed_products.find(p => p.id === selectedItem.id);
+                  if (!livePlaced) return null;
+                  const selProduct = getProductById(livePlaced.product_id);
                   const selSize = selProduct ? getProductPxSize(selProduct) : { w: 48, h: 48 };
+                  const selCam = getCameraSpecs(selProduct);
+                  const cx = livePlaced.x + (viewMode === '2d' ? selSize.w / 2 : 24);
+                  const cy = livePlaced.y + (viewMode === '2d' ? selSize.h / 2 : 24);
+                  const handleR = selCam ? Math.max(((nightVision ? selCam.ir : selCam.range) * pxPerM) * 0.85, 40) : 0;
+                  const rad = (livePlaced.rotation - 90) * Math.PI / 180;
                   return (
-                    <div className="absolute bg-white rounded-lg shadow-xl p-1.5 flex gap-1 border border-[#e5e2d9] z-30" style={{ left: selectedItem.x + (viewMode === '2d' ? selSize.w + 8 : 56), top: selectedItem.y - 4 }}>
-                      <Button variant="ghost" size="icon" className="w-8 h-8" data-testid="rotate-item-btn" onClick={() => setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === selectedItem.id ? { ...p, rotation: (p.rotation + (getCameraSpecs(selProduct) ? 15 : 45)) % 360 } : p) }))}>
-                        <RotateCw size={14} />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="w-8 h-8 text-red-500" onClick={() => removeItem(selectedItem.id)}>
-                        <Trash2 size={14} />
-                      </Button>
-                    </div>
+                    <>
+                      {selCam && (
+                        <div
+                          className="absolute z-40 w-5 h-5 -ml-2.5 -mt-2.5 rounded-full bg-white border-2 shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing"
+                          style={{ left: cx + handleR * Math.cos(rad), top: cy + handleR * Math.sin(rad), borderColor: nightVision ? '#818cf8' : '#ef4444' }}
+                          onMouseDown={(e) => { e.stopPropagation(); e.preventDefault(); setRotatingItem({ placedId: livePlaced.id, cx, cy }); }}
+                          onClick={(e) => e.stopPropagation()}
+                          data-testid="camera-rotate-handle"
+                          title="Sleep om de kijkrichting te draaien"
+                        >
+                          <RotateCw size={10} style={{ color: nightVision ? '#818cf8' : '#ef4444' }} />
+                        </div>
+                      )}
+                      {!rotatingItem && (
+                        <div className="absolute bg-white rounded-lg shadow-xl p-1.5 flex items-center gap-1 border border-[#e5e2d9] z-30" style={{ left: livePlaced.x + (viewMode === '2d' ? selSize.w + 8 : 56), top: livePlaced.y - 4 }}>
+                          <Button variant="ghost" size="icon" className="w-8 h-8" data-testid="rotate-item-btn" onClick={() => setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === livePlaced.id ? { ...p, rotation: (p.rotation + (selCam ? 15 : 45)) % 360 } : p) }))}>
+                            <RotateCw size={14} />
+                          </Button>
+                          {selCam && <span className="text-[9px] font-mono text-[#777] w-8 text-center" data-testid="camera-rotation-value">{livePlaced.rotation}°</span>}
+                          <Button variant="ghost" size="icon" className="w-8 h-8 text-red-500" onClick={() => removeItem(livePlaced.id)}>
+                            <Trash2 size={14} />
+                          </Button>
+                        </div>
+                      )}
+                    </>
                   );
                 })()}
 
@@ -1319,7 +1378,7 @@ function App() {
         {pointerDrag && (
           <div className="fixed pointer-events-none z-50" style={{ left: pointerDrag.x - 20, top: pointerDrag.y - 20 }}>
             <div className="rounded border-2 flex items-center justify-center shadow-xl opacity-80"
-              style={{ width: Math.max((pointerDrag.product.dimensions?.width || 2) * CANVAS_SCALE, 24), height: Math.max((pointerDrag.product.dimensions?.height || 2) * CANVAS_SCALE, 24), backgroundColor: `${categoryColors[pointerDrag.product.category] || '#70C26C'}30`, borderColor: categoryColors[pointerDrag.product.category] || '#70C26C' }}
+              style={{ width: Math.max((pointerDrag.product.dimensions?.width || 2) * pxPerM, 24), height: Math.max((pointerDrag.product.dimensions?.height || 2) * pxPerM, 24), backgroundColor: `${categoryColors[pointerDrag.product.category] || '#70C26C'}30`, borderColor: categoryColors[pointerDrag.product.category] || '#70C26C' }}
             >
               {React.createElement(categoryIcons[pointerDrag.product.category] || Package, { size: 18, style: { color: categoryColors[pointerDrag.product.category] || '#70C26C' } })}
             </div>
