@@ -65,6 +65,8 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 
 - **CCTV Design in Recreatie-planner (Jun 2026)** ✅ (naar voorbeeld cctvdesigntool.com): camera-producten (5 UniFi modellen) krijgen op het 2D-canvas een draaibare FOV-zichtkegel met echte specs (CAMERA_FOV_SPECS in App.js, 15°-rotatiestap), nachtzicht-toggle (IR-bereik, donker canvas, indigo kegels), dekkingspaneel linksonder (aantal camera's, m² gedekt, %-dekking via 12px grid-sampling, schaal 10px/m) en AI dekking-advies knop → POST /api/ai/camera-coverage-advice (score/gaten/aanbevelingen). Niet-camera producten behouden ronde coverage-cirkel. Offerte ongewijzigd (bewuste keuze gebruiker).
 
+- **CCTV bugfixes (Jun 2026)** ✅: (1) camera-rotatie: sleepbare richting-handle op de FOV-kegel (camera-rotate-handle, snap 5°), gradenweergave + rotate-knop in popup, popup gebruikt live positie, stopPropagation op popup voorkomt deselectie; (2) schaal: hele planner (productgroottes, FOV, cirkels, dekking, ghost) gebruikt nu dynamisch `project.scale_meters_per_pixel` via `pxPerM` i.p.v. hardcoded 10px/m + schaal-input in canvas-toolbar ('1 blok = X m' met terrein-afmetingen, gedeeld met stap 2). Getest: iteraties 40+41 (100%).
+
 ## Roadmap
 ### P1
 - UX/pricing strategy (Basic/Pro/Premium) — user provides
