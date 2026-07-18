@@ -955,7 +955,7 @@ function App() {
                 </div>
                 <span>{project.name} - {project.placed_products.length} producten</span>
                 <Tooltip><TooltipTrigger asChild>
-                  <Button variant="ghost" size="sm" onClick={() => setShowCoverage(!showCoverage)} className={showCoverage ? 'text-[#70C26C]' : ''}>
+                  <Button variant="ghost" size="sm" onClick={() => setShowCoverage(!showCoverage)} className={showCoverage ? 'text-[#70C26C]' : ''} data-testid="eye-coverage-toggle">
                     {showCoverage ? <Eye size={16} /> : <EyeOff size={16} />}
                   </Button>
                 </TooltipTrigger><TooltipContent>{showCoverage ? 'Verberg bereik' : 'Toon bereik'}</TooltipContent></Tooltip>
@@ -1059,7 +1059,7 @@ function App() {
                   const selSize = selProduct ? getProductPxSize(selProduct) : { w: 48, h: 48 };
                   return (
                     <div className="absolute bg-white rounded-lg shadow-xl p-1.5 flex gap-1 border border-[#e5e2d9] z-30" style={{ left: selectedItem.x + (viewMode === '2d' ? selSize.w + 8 : 56), top: selectedItem.y - 4 }}>
-                      <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === selectedItem.id ? { ...p, rotation: (p.rotation + (getCameraSpecs(selProduct) ? 15 : 45)) % 360 } : p) }))}>
+                      <Button variant="ghost" size="icon" className="w-8 h-8" data-testid="rotate-item-btn" onClick={() => setProject(prev => ({ ...prev, placed_products: prev.placed_products.map(p => p.id === selectedItem.id ? { ...p, rotation: (p.rotation + (getCameraSpecs(selProduct) ? 15 : 45)) % 360 } : p) }))}>
                         <RotateCw size={14} />
                       </Button>
                       <Button variant="ghost" size="icon" className="w-8 h-8 text-red-500" onClick={() => removeItem(selectedItem.id)}>

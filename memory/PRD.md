@@ -63,6 +63,8 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - **Login tijdelijk uitgeschakeld (Jun 2026, op verzoek gebruiker)**: App.js zet automatisch user AdminRECRA (role admin, enterprise tier); LoginScreen wordt niet meer getoond. Backend auth-endpoints bestaan nog. Weer activeren: herstel de auth-check useEffect in App.js (zie git history).
 - **Rekreation partnership (Jun 2026)** ✅: (a) eigen tegel `flow-rekreation` "Totaalconcept & Revitalisering" — 3-staps wizard (parksituatie → 6 Rekreation-diensten in 4 categorieën → AI totaalconcept met 2-3 conceptrichtingen, 4-fasen fasering, urgentie-badge en impact), (b) `rekreation_engine.py` GET /api/rekreation/catalog + POST /api/rekreation/concept, (c) cross-sell CTA's in AI Terrein Scan (scan-rekreation-cta) en Acquisitie-rapport (acq-rekreation-cta) bij staat matig/slecht met prefill-navigatie naar Rekreation wizard, (d) Rekreation Nederland als 9e partner in partner_profiles.py (auto-seed), (e) lead-formulier → POST /api/crm/leads met bron='rekreation' (CRM-tagging).
 
+- **CCTV Design in Recreatie-planner (Jun 2026)** ✅ (naar voorbeeld cctvdesigntool.com): camera-producten (5 UniFi modellen) krijgen op het 2D-canvas een draaibare FOV-zichtkegel met echte specs (CAMERA_FOV_SPECS in App.js, 15°-rotatiestap), nachtzicht-toggle (IR-bereik, donker canvas, indigo kegels), dekkingspaneel linksonder (aantal camera's, m² gedekt, %-dekking via 12px grid-sampling, schaal 10px/m) en AI dekking-advies knop → POST /api/ai/camera-coverage-advice (score/gaten/aanbevelingen). Niet-camera producten behouden ronde coverage-cirkel. Offerte ongewijzigd (bewuste keuze gebruiker).
+
 ## Roadmap
 ### P1
 - UX/pricing strategy (Basic/Pro/Premium) — user provides
@@ -87,4 +89,4 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - /api/subsidy-catalog/generate-application can hit 502 via public URL on slow days (works on localhost). Prompt now shortened to mitigate.
 
 ## Test Reports
-`iteration_22.json` … `iteration_38.json` — 94-100% PASS. Iteration 37+38 (Jun 2026): 100% Rekreation module (backend pytest + frontend e2e incl. cross-sells en CRM-lead). Let op: EMERGENT_LLM_KEY budget kan opraken — alle AI-endpoints geven dan 500 (gebruiker: Profile → Universal Key → Add Balance).
+`iteration_22.json` … `iteration_39.json` — 94-100% PASS. Iteration 39 (Jun 2026): 100% CCTV design feature (FOV, nachtzicht, dekking, AI-advies). Let op: EMERGENT_LLM_KEY budget kan opraken — alle AI-endpoints geven dan 500 (gebruiker: Profile → Universal Key → Add Balance). LES: altijd nieuwe lucide-react iconen aan de import toevoegen (Moon/Video incident iter 39).
