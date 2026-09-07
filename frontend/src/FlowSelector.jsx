@@ -253,15 +253,6 @@ export function FlowSelector({ onSelect }) {
                       }`}
                     />
 
-                    {/* Number chip */}
-                    <div
-                      className={`absolute top-3 left-3 px-2.5 py-1 rounded-lg backdrop-blur-md text-[10px] font-mono tracking-widest ${
-                        isDark ? 'bg-black/40 text-white/90 border border-white/10' : 'bg-white/85 text-[#244628]'
-                      }`}
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </div>
-
                     {/* Icon chip */}
                     <div
                       className="absolute top-3 right-3 w-9 h-9 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/80 shadow-sm"
