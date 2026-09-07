@@ -398,7 +398,7 @@ export default function CampingsForSale({ onBack, onConfigure, onAnalyse }) {
           </h1>
           <p className="text-[#555] max-w-2xl">
             Kies een object, bekijk de kerncijfers en start direct een configuratie of AI-analyse.
-            Geen makelaars-tour meer nodig - jij ziet wat het waard is.</p>
+            Geen makelaars-tour meer nodig, jij ziet wat het waard is.</p>
         </div>
 
         {/* Filters */}

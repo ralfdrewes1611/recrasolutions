@@ -76,7 +76,7 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj, o
   async function downloadPdf() {
     const w = window.open('', '_blank');
     if (!w) {
-      toast.error('Popup-blocker actief - sta popups toe voor deze site');
+      toast.error('Popup-blocker actief, sta popups toe voor deze site');
       return;
     }
     w.document.write('<!DOCTYPE html><html><body style="font-family:sans-serif;padding:40px;color:#555;">Rapport wordt gegenereerd…</body></html>');
@@ -174,8 +174,8 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj, o
                 <Select value={perspective} onValueChange={setPerspective}>
                   <SelectTrigger data-testid="acq-perspective"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="buyer">Koper - due diligence focus</SelectItem>
-                    <SelectItem value="seller">Verkoper / Broker - potentie pitch</SelectItem>
+                    <SelectItem value="buyer">Koper · due diligence focus</SelectItem>
+                    <SelectItem value="seller">Verkoper / Broker · potentie pitch</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
@@ -301,7 +301,7 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj, o
           <div data-testid="acq-step-4">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <SectionHeader number="04" title="Acquisitie-rapport" subtitle={`${analysis.object_summary.name} - ${analysis.object_summary.type}`} />
+                <SectionHeader number="04" title="Acquisitie-rapport" subtitle={`${analysis.object_summary.name}, ${analysis.object_summary.type}`} />
               </div>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setStep(3)}><ChevronLeft size={16} className="mr-1" /> Aanpassen</Button>
@@ -364,7 +364,7 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj, o
             {/* Locatie kaart in rapport */}
             {obj.address && (
               <div className="mb-5">
-                <LocationMap address={obj.address} satellite height={260} title={`Locatie & omgeving - ${obj.name}`} testId="acq-report-map" />
+                <LocationMap address={obj.address} satellite height={260} title={`Locatie & omgeving, ${obj.name}`} testId="acq-report-map" />
               </div>
             )}
 
@@ -420,7 +420,7 @@ export default function AcquisitionWizard({ onBack, onOpenPartner, prefillObj, o
                 <div>
                   <div className="font-bold text-[#244628]">Revitalisering via Rekreation</div>
                   <p className="text-xs text-[#7c2d12] mt-0.5 max-w-lg">
-                    Dit object verkeert in {obj.current_state === 'slecht' ? 'slechte' : 'matige'} staat - juist daar zit de waardesprong.
+                    Dit object verkeert in {obj.current_state === 'slecht' ? 'slechte' : 'matige'} staat, juist daar zit de waardesprong.
                     Partner <strong>Rekreation</strong> ontwikkelt een totaalconcept van visie tot uitvoering.
                   </p>
                 </div>

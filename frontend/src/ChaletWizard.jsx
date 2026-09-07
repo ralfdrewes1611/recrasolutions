@@ -457,7 +457,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2.5 text-sm">
                     {selectedModel.categorie === 'glamping' ? <Tent size={14} className="text-[#2D6A4F]" /> : <Building2 size={14} className="text-[#70C26C]" />}
-                    <span className="text-[#333]">{selectedModel.name} - {selectedModel.oppervlakte_m2} m²</span>
+                    <span className="text-[#333]">{selectedModel.name} · {selectedModel.oppervlakte_m2} m²</span>
                   </div>
                   <div className="flex items-center gap-2.5 text-sm">
                     <Factory size={14} className="text-[#70C26C]" />
@@ -603,7 +603,7 @@ function InspiratieView({ onSelectModel }) {
         <div>
           <h1 className="text-2xl font-bold text-[#244628]">Inspiratie Pakketten</h1>
           <p className="text-sm text-[#777] mt-1">
-            Samen met leveranciers samengestelde concepten - direct doorrekenen in de configurator.
+            Samen met leveranciers samengestelde concepten, direct doorrekenen in de configurator.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-4">
@@ -729,7 +729,7 @@ function GlampingFloorPlan({ model }) {
 
         {/* Afmetingen */}
         <text x={svgW / 2} y={svgH + 20} textAnchor="middle" fill="#aaa" fontSize="10">
-          {model.oppervlakte_m2} m² - {w}x{h}m
+          {model.oppervlakte_m2} m² · {w}x{h}m
         </text>
       </svg>
     </div>
@@ -760,7 +760,7 @@ function ChaletFloorPlan({ model }) {
           ))}
         </div>
         <div className="absolute bottom-1 right-2 text-[9px] text-[#aaa]">
-          {model.oppervlakte_m2} m² - {w}x{h}m
+          {model.oppervlakte_m2} m² · {w}x{h}m
         </div>
       </div>
     </div>
@@ -859,7 +859,7 @@ function SpecificatieTab({ model }) {
   ];
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <h2 className="text-lg font-bold text-[#333]">Specificaties - {model.name}</h2>
+      <h2 className="text-lg font-bold text-[#333]">Specificaties · {model.name}</h2>
       <p className="text-sm text-[#777]">{model.description}</p>
       <div className="grid grid-cols-3 gap-3">
         {specs.map((s, i) => (
@@ -906,17 +906,17 @@ function SamenstellenTab({ model, selections, onSelect, onSupplierClick }) {
   };
 
   const categoryLabels = {
-    keuken: 'Keuken', badkamer: 'Badkamer', terras: 'Terras - Madino', interieur: 'Interieur',
+    keuken: 'Keuken', badkamer: 'Badkamer', terras: 'Terras, Madino', interieur: 'Interieur',
     klimaat: 'Klimaat', duurzaamheid: 'Duurzaamheid', sanitair: 'Sanitair',
     inrichting: 'Inrichting', vlonder: 'Vlonder / Fundament', verlichting: 'Verlichting',
-    wellness: 'Wellness - Ticra Outdoor',
+    wellness: 'Wellness, Ticra Outdoor',
   };
 
   const categoryIcons = { wellness: 'droplets' };
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <h2 className="text-lg font-bold text-[#333]">Samenstellen - {model.name}</h2>
+      <h2 className="text-lg font-bold text-[#333]">Samenstellen · {model.name}</h2>
       <p className="text-sm text-[#777]">
         Selecteer upgrades per categorie. De prijs wordt direct bijgewerkt in het overzicht rechts.
       </p>

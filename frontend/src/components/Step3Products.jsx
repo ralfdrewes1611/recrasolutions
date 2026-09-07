@@ -23,7 +23,7 @@ const categoryLabels = {
   sanitair: 'Sanitair Units', slagboom: 'Slagbomen', camera: "Camera's",
   wifi: 'WiFi Systemen', verlichting: 'Verlichting', betaalsysteem: 'Betaalsystemen',
   toegangscontrole: 'Toegangscontrole', douchelezer: 'Douchelezers', energie: 'Energie & Off-Grid',
-  informatiezuil: 'Informatiezuilen & Kiosken', wellness: 'Wellness - Ticra Outdoor',
+  informatiezuil: 'Informatiezuilen & Kiosken', wellness: 'Wellness, Ticra Outdoor',
 };
 
 export { categoryIcons, categoryColors, categoryLabels };

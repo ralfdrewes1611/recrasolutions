@@ -201,7 +201,7 @@ export function Step5Quote({
           data-testid="roadmap-button"
         >
           <Map size={16} className="mr-2" />
-          Idee naar Realisatie - Roadmap bekijken
+          Idee naar Realisatie · Roadmap bekijken
         </Button>
       )}
 
@@ -210,7 +210,7 @@ export function Step5Quote({
         <ScenarioCompare
           flowType="recreatie"
           projectDescription={project?.name || 'Recreatiepark'}
-          investmentRange={quickQuote ? (quickQuote.capex_total > 100000 ? '> €100K' : quickQuote.capex_total > 25000 ? '€25K - €100K' : '€10K - €25K') : '€25K - €100K'}
+          investmentRange={quickQuote ? (quickQuote.capex_total > 100000 ? '> €100K' : quickQuote.capex_total > 25000 ? '€25K, €100K' : '€10K, €25K') : '€25K, €100K'}
         />
       </div>
     </div>

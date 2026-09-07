@@ -8,7 +8,7 @@ const FLOWS = [
   {
     id: 'recreatie',
     label: 'Recreatie Infra',
-    description: 'Campings, camperplaatsen, vakantieparken - sanitair, slagbomen, camera\'s, WiFi',
+    description: 'Campings, camperplaatsen, vakantieparken, sanitair, slagbomen, camera\'s, WiFi',
     icon: Tent,
     color: '#70C26C',
     image: 'https://images.unsplash.com/photo-1496080174650-637e3f22fa03?w=1600&h=900&fit=crop',
@@ -16,7 +16,7 @@ const FLOWS = [
   {
     id: 'chalet',
     label: 'Chalet & Stay',
-    description: 'Chalets, glamping, tiny houses - units configureren en plaatsen',
+    description: 'Chalets, glamping, tiny houses, units configureren en plaatsen',
     icon: Home,
     color: '#2563eb',
     image: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=1600&h=900&fit=crop',
@@ -24,7 +24,7 @@ const FLOWS = [
   {
     id: 'fec',
     label: 'FEC & Experience',
-    description: 'Fun & Entertainment Centers - attracties, horeca, beleving',
+    description: 'Fun & Entertainment Centers, attracties, horeca, beleving',
     icon: Gamepad2,
     color: '#f59e0b',
     image: 'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=1600&h=900&fit=crop',
@@ -40,7 +40,7 @@ const FLOWS = [
   {
     id: 'acquisition',
     label: 'Acquisitie & Potentie',
-    description: 'AI-rapport bij aan- of verkoop van campings en parken - × ACSI Broker',
+    description: 'AI-rapport bij aan- of verkoop van campings en parken, × ACSI Broker',
     icon: Building2,
     color: '#0f766e',
     image: 'https://images.unsplash.com/photo-1554469384-e58fac16e23a?w=1600&h=900&fit=crop',
@@ -48,7 +48,7 @@ const FLOWS = [
   {
     id: 'campings-for-sale',
     label: 'Campings te koop',
-    description: '10 handgeselecteerde parken × ACSI Broker - direct configureren of AI-analyse',
+    description: '10 handgeselecteerde parken × ACSI Broker, direct configureren of AI-analyse',
     icon: Home,
     color: '#0891b2',
     image: 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?w=1600&h=900&fit=crop',
@@ -56,7 +56,7 @@ const FLOWS = [
   {
     id: 'community',
     label: 'Community & Coaching',
-    description: 'Sluit je aan bij 900+ campings - coaching, masterclasses en de Circle-community',
+    description: 'Sluit je aan bij 900+ campings, coaching, masterclasses en de Circle-community',
     icon: Users,
     color: '#db2777',
     image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&h=900&fit=crop',
@@ -64,7 +64,7 @@ const FLOWS = [
   {
     id: 'rekreation',
     label: 'Totaalconcept & Revitalisering',
-    description: 'Van visie tot uitvoering met Rekreation - conceptontwikkeling, revitalisering en projectregie',
+    description: 'Van visie tot uitvoering met Rekreation, conceptontwikkeling, revitalisering en projectregie',
     icon: Compass,
     color: '#c2410c',
     image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1600&h=900&fit=crop',
@@ -72,7 +72,7 @@ const FLOWS = [
   {
     id: 'marketing',
     label: 'Marketing & Vindbaarheid',
-    description: 'ACSI-vermeldingen, boekingsplatformen en online zichtbaarheid - met AI-marketingplan',
+    description: 'ACSI-vermeldingen, boekingsplatformen en online zichtbaarheid, met AI-marketingplan',
     icon: Megaphone,
     color: '#0ea5e9',
     image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1600&h=900&fit=crop',
@@ -80,7 +80,7 @@ const FLOWS = [
   {
     id: 'ai-scan',
     label: 'AI Terrein Scan',
-    description: 'Upload meerdere foto\'s van je terrein - AI beoordeelt de staat en adviseert',
+    description: 'Upload meerdere foto\'s van je terrein, AI beoordeelt de staat en adviseert',
     icon: ScanSearch,
     color: '#e11d48',
     image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=1600&h=900&fit=crop',
@@ -88,7 +88,7 @@ const FLOWS = [
   {
     id: 'dashboard',
     label: 'Platform Dashboard',
-    description: 'Trends, benchmarks, lead scoring - marktdata uit de configurator',
+    description: 'Trends, benchmarks, lead scoring, marktdata uit de configurator',
     icon: BarChart3,
     color: '#8B6914',
     image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1600&h=900&fit=crop',
@@ -112,7 +112,7 @@ const FLOWS = [
   {
     id: 'admin-partners',
     label: 'Partner Profielen',
-    description: 'Rijke partner-pagina\'s beheren - Ticra, Eijsink, Madino, Arcabo en meer',
+    description: 'Rijke partner-pagina\'s beheren, Ticra, Eijsink, Madino, Arcabo en meer',
     icon: UserSquare2,
     color: '#c026d3',
     image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1600&h=900&fit=crop',
@@ -220,7 +220,7 @@ export function FlowSelector({ onSelect }) {
             </h1>
 
             <p className={`text-base leading-relaxed max-w-xl mx-auto ${isDark ? 'text-white/60' : 'text-[#244628]/65'}`}>
-              Kies een module en RECRA brengt je van eerste idee tot een compleet rapport - met partners, subsidies en investerings-analyse.
+              Kies een module en RECRA brengt je van eerste idee tot een compleet rapport, met partners, subsidies en investerings-analyse.
             </p>
           </div>
 

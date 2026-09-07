@@ -121,7 +121,7 @@ export function Step1ProjectDetails({ project, setProject }) {
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="bg-[#FDF9ED] rounded-lg p-2">
                         <div className="text-[#999] text-[10px]">Grondprijs/m²</div>
-                        <div className="font-bold text-[#333]">€{prov.grondprijs_m2.min} - €{prov.grondprijs_m2.max}</div>
+                        <div className="font-bold text-[#333]">€{prov.grondprijs_m2.min} tot €{prov.grondprijs_m2.max}</div>
                       </div>
                       <div className="bg-[#FDF9ED] rounded-lg p-2">
                         <div className="text-[#999] text-[10px]">Toerisme Score</div>

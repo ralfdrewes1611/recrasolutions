@@ -92,3 +92,9 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 
 ## Test Reports
 `iteration_22.json` … `iteration_39.json` — 94-100% PASS. Iteration 39 (Jun 2026): 100% CCTV design feature (FOV, nachtzicht, dekking, AI-advies). Let op: EMERGENT_LLM_KEY budget kan opraken — alle AI-endpoints geven dan 500 (gebruiker: Profile → Universal Key → Add Balance). LES: altijd nieuwe lucide-react iconen aan de import toevoegen (Moon/Video incident iter 39).
+
+## 2026-06 Branding & tekst opschoning (RECRA Connect)
+- Logo vervangen: RECRA Solutions -> RECRA Connect (day + night mode, transparant bijgesneden) in /app/frontend/public/recra-logo.png, recra-logo-white.png, recra-logo-dark.png. Alt-teksten bijgewerkt.
+- Nummer-badges (01/02..) van homepage-tegels verwijderd (FlowSelector.jsx).
+- Hero-badge tekst: "AI Partner Recreatie Platform".
+- Alle lange gedachtestreepjes en losse scheidingsstreepjes uit ZICHTBARE tekst verwijderd (frontend + backend static strings), vervangen door komma/middot/herformulering. Rekenkundige minus-operatoren bewust intact gelaten en geverifieerd.

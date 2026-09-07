@@ -250,10 +250,10 @@ export function Step4Energy({ project, setProject, powerCalculation }) {
           <div className="font-medium text-sm text-[#333333] mb-2">Extra opties</div>
           <div className="space-y-2">
             {[
-              { key: 'heat_pump', label: 'Warmtepomp', desc: `COP ${HEAT_PUMP_COP} - bespaart ~${calc.heatPumpSaving} kWh/jaar`, price: HEAT_PUMP_PRICE, icon: Flame },
-              { key: 'solar_boiler', label: 'Zonneboiler', desc: `${SOLAR_BOILER_LITERS}L - warm water via zon`, price: SOLAR_BOILER_PRICE, icon: Sun },
+              { key: 'heat_pump', label: 'Warmtepomp', desc: `COP ${HEAT_PUMP_COP}, bespaart ~${calc.heatPumpSaving} kWh/jaar`, price: HEAT_PUMP_PRICE, icon: Flame },
+              { key: 'solar_boiler', label: 'Zonneboiler', desc: `${SOLAR_BOILER_LITERS}L, warm water via zon`, price: SOLAR_BOILER_PRICE, icon: Sun },
               { key: 'water_recycling', label: 'Wateropvang & hergebruik', desc: 'Regenwater opvang en grijswater recycling', price: WATER_RECYCLE_PRICE, icon: Droplets },
-              { key: 'wind_turbine', label: 'Windturbine', desc: `${WIND_TURBINE_KW}kW micro wind - extra opwek`, price: WIND_TURBINE_PRICE, icon: Wind },
+              { key: 'wind_turbine', label: 'Windturbine', desc: `${WIND_TURBINE_KW}kW micro wind, extra opwek`, price: WIND_TURBINE_PRICE, icon: Wind },
             ].map((opt) => {
               const OptIcon = opt.icon;
               return (

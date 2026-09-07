@@ -163,7 +163,7 @@ export function SubsidyModule({ onClose, projectContext }) {
         investering: form.investering,
       });
       setLeadSaved(true);
-      toast.success('Gegevens opgeslagen - wij nemen contact op');
+      toast.success('Gegevens opgeslagen, wij nemen contact op');
 
       // Generate follow-up email
       const fRes = await axios.post(`${API}/crm/follow-up/generate`, {
@@ -535,7 +535,7 @@ export function SubsidyModule({ onClose, projectContext }) {
                   </div>
                   <div className="text-[10px] text-[#555]">
                     Aan: {contact.email}<br />
-                    Onderwerp: Uw subsidie-check resultaat - {result?.kans} kans
+                    Onderwerp: Uw subsidie-check resultaat · {result?.kans} kans
                   </div>
                 </div>
               )}
@@ -580,7 +580,7 @@ export function SubsidyModule({ onClose, projectContext }) {
         </div>
         <div className="flex items-center gap-1.5 mt-2">
           {React.createElement(STEPS[step].icon, { size: 13, className: 'text-[#70C26C]' })}
-          <span className="text-[10px] text-white/60">Stap {step + 1}/5 - {STEPS[step].label}</span>
+          <span className="text-[10px] text-white/60">Stap {step + 1}/5 · {STEPS[step].label}</span>
         </div>
       </div>
 
@@ -625,7 +625,7 @@ export function SubsidyModule({ onClose, projectContext }) {
           <>
             <div>
               <label className="text-[10px] text-[#999] uppercase tracking-wider block mb-2">Wat is de totale investering?</label>
-              <RadioGroup name="investering" options={['< €10K', '€10K - €25K', '€25K - €100K', '> €100K']} value={form.investering} onChange={v => set('investering', v)} />
+              <RadioGroup name="investering" options={['< €10K', '€10K, €25K', '€25K, €100K', '> €100K']} value={form.investering} onChange={v => set('investering', v)} />
             </div>
             <div>
               <label className="text-[10px] text-[#999] uppercase tracking-wider block mb-2">Bent u bereid zelf te investeren?</label>
@@ -637,7 +637,7 @@ export function SubsidyModule({ onClose, projectContext }) {
         {step === 3 && (
           <div>
             <label className="text-[10px] text-[#999] uppercase tracking-wider block mb-2">Hoeveel gebruikers / bezoekers?</label>
-            <RadioGroup name="gebruikers" options={['< 100', '100 - 1.000', '1.000 - 10.000', '> 10.000']} value={form.gebruikers} onChange={v => set('gebruikers', v)} />
+            <RadioGroup name="gebruikers" options={['< 100', '100, 1.000', '1.000, 10.000', '> 10.000']} value={form.gebruikers} onChange={v => set('gebruikers', v)} />
           </div>
         )}
 

@@ -488,7 +488,7 @@ function App() {
     // Open popup SYNCHRONOUSLY on user gesture (voor popup-blockers)
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      toast.error('Popup-blocker actief - sta popups toe voor deze site en probeer opnieuw');
+      toast.error('Popup-blocker actief, sta popups toe voor deze site en probeer opnieuw');
       return;
     }
     printWindow.document.write('<html><body style="font-family:sans-serif;padding:40px;color:#555;">PDF wordt gegenereerd…</body></html>');
@@ -850,7 +850,7 @@ function App() {
                         <div key={p.id} className={`flex items-center justify-between p-4 rounded-lg border cursor-pointer transition-all ${project.id === p.id ? 'border-[#70C26C] bg-[#70C26C]/5' : 'border-[#e5e2d9] hover:border-[#70C26C]'}`} data-testid={`project-item-${p.id}`}>
                           <div className="flex-1" onClick={() => loadProject(p.id)}>
                             <h4 className="font-medium text-[#333333]">{p.name}</h4>
-                            <p className="text-sm text-[#777777]">{p.project_type} - {p.placed_products?.length || 0} producten</p>
+                            <p className="text-sm text-[#777777]">{p.project_type} · {p.placed_products?.length || 0} producten</p>
                           </div>
                           <Button variant="ghost" size="icon" className="text-[#777777] hover:text-red-500" onClick={(e) => { e.stopPropagation(); deleteProject(p.id); }}>
                             <Trash2 size={16} />
@@ -995,7 +995,7 @@ function App() {
                     <Square size={14} className="mr-1" /> 2D
                   </Button>
                 </div>
-                <span>{project.name} - {project.placed_products.length} producten</span>
+                <span>{project.name} · {project.placed_products.length} producten</span>
                 <Tooltip><TooltipTrigger asChild>
                   <Button variant="ghost" size="sm" onClick={() => setShowCoverage(!showCoverage)} className={showCoverage ? 'text-[#70C26C]' : ''} data-testid="eye-coverage-toggle">
                     {showCoverage ? <Eye size={16} /> : <EyeOff size={16} />}
@@ -1276,7 +1276,7 @@ function App() {
                             </div>
                             <div>
                               <div className="text-xs font-medium text-[#333333]">{product.name}</div>
-                              <div className="text-[10px] text-[#777777]">{count}x - € {(product.price_purchase * count).toLocaleString()}</div>
+                              <div className="text-[10px] text-[#777777]">{count}x, € {(product.price_purchase * count).toLocaleString()}</div>
                             </div>
                           </div>
                         </div>
@@ -1343,7 +1343,7 @@ function App() {
             </Tabs>
           </div>
 
-          {/* Subsidie Module - Right Sticky Panel */}
+          {/* Subsidie Module, Right Sticky Panel */}
           {showSubsidy && (
             <div className="w-80 flex-shrink-0 border-l border-[#e5e2d9] bg-[#FFFEF8] flex flex-col" data-testid="subsidy-sidebar">
               <SubsidyModule
