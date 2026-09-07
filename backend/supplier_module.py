@@ -38,7 +38,7 @@ class SupplierBase(BaseModel):
     lat: float = 52.0
     lng: float = 5.0
     categories: List[str] = []  # slagboom, camera, sanitair, wifi, etc.
-    flows: List[str] = []  # recreatie, chalet, fec — welke configurators
+    flows: List[str] = []  # recreatie, chalet, fec - welke configurators
     price_per_km: float = 0.45
     start_fee: float = 75.0
     hourly_rate_travel: float = 65.0

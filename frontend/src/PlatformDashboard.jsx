@@ -100,14 +100,14 @@ function InsightsTab() {
     <div className="max-w-6xl mx-auto space-y-6" data-testid="insights-tab">
       <div>
         <h1 className="text-2xl font-bold text-[#244628]">Lerende AI · Realtime gebruik</h1>
-        <p className="text-sm text-[#777] mt-1">Wat de tool leert van élke configuratie — gebruikt om AI-advies te verbeteren en subsidie-aanvragen scherper te maken.</p>
+        <p className="text-sm text-[#777] mt-1">Wat de tool leert van élke configuratie - gebruikt om AI-advies te verbeteren en subsidie-aanvragen scherper te maken.</p>
       </div>
 
       {/* KPI Row */}
       <div className="grid grid-cols-4 gap-4">
         <KpiCard icon={Activity} label="Totaal events" value={overview?.total_events || 0} color="#244628" />
         <KpiCard icon={Trophy} label="Subsidies toegekend" value={subsidyStats?.toegekend || 0} color="#10b981" />
-        <KpiCard icon={Award} label="Goedkeuringsratio" value={subsidyStats ? `${subsidyStats.approval_rate_pct}%` : '—'} color="#fbbf24" />
+        <KpiCard icon={Award} label="Goedkeuringsratio" value={subsidyStats ? `${subsidyStats.approval_rate_pct}%` : '-'} color="#fbbf24" />
         <KpiCard icon={DollarSign} label="€ Toegekend" value={subsidyStats ? `€ ${(subsidyStats.total_toegekend_eur || 0).toLocaleString('nl-NL')}` : '€ 0'} color="#b45309" />
       </div>
 
@@ -155,7 +155,7 @@ function InsightsTab() {
                 </div>
               ))}
             </div>
-          ) : <p className="text-xs text-[#999] italic">Nog geen selecties gelogd — configureer iets in een flow.</p>}
+          ) : <p className="text-xs text-[#999] italic">Nog geen selecties gelogd - configureer iets in een flow.</p>}
         </div>
 
         {/* Popular partners */}
@@ -227,7 +227,7 @@ function TrendsTab({ trends }) {
     <div className="max-w-6xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#244628]">Marktinzichten & Benchmarks</h1>
-        <p className="text-sm text-[#777] mt-1">Live data uit de configurator — welke modellen, leveranciers en investeringen zijn trending.</p>
+        <p className="text-sm text-[#777] mt-1">Live data uit de configurator - welke modellen, leveranciers en investeringen zijn trending.</p>
       </div>
 
       {/* KPI Cards */}
@@ -291,7 +291,7 @@ function TrendsTab({ trends }) {
       {/* Placeholder for future charts */}
       <div className="bg-white border border-[#e5e2d9] rounded-xl p-6">
         <h3 className="text-sm font-bold text-[#333] uppercase tracking-wider mb-3 flex items-center gap-2">
-          <TrendingUp size={16} className="text-[#70C26C]" /> Investering per m² — Trend
+          <TrendingUp size={16} className="text-[#70C26C]" /> Investering per m² - Trend
         </h3>
         <div className="h-48 flex items-center justify-center bg-[#FDF9ED] rounded-lg border border-dashed border-[#e5e2d9]">
           <div className="text-center">
@@ -318,7 +318,7 @@ function LeadsTab({ leads }) {
     <div className="max-w-6xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#244628]">Lead Scoring & Opvolging</h1>
-        <p className="text-sm text-[#777] mt-1">Wie configureert wat, budgetrange en fase — pure business intelligence.</p>
+        <p className="text-sm text-[#777] mt-1">Wie configureert wat, budgetrange en fase - pure business intelligence.</p>
       </div>
 
       {/* Lead funnel summary */}
@@ -368,7 +368,7 @@ function LeadsTab({ leads }) {
             })}
           </div>
         ) : (
-          <div className="p-8"><EmptyState text="Nog geen leads — data wordt automatisch verzameld via de configurators" /></div>
+          <div className="p-8"><EmptyState text="Nog geen leads - data wordt automatisch verzameld via de configurators" /></div>
         )}
       </div>
     </div>

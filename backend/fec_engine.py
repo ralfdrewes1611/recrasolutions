@@ -1,5 +1,5 @@
 """
-FEC Revenue Engine — Business Simulator for Fun & Entertainment Centers
+FEC Revenue Engine - Business Simulator for Fun & Entertainment Centers
 Lease-formule (deterministisch): monthly = (investment + max(investment*0.10, 500)) * 0.0219
 Handles FEC-specific products, zones, revenue calculations, and AI rules.
 """
@@ -317,7 +317,7 @@ FEC_PRODUCTS = [
         "name": "Snackbar Module Compleet",
         "category": "horeca",
         "supplier": "Shuffly",
-        "description": "Frietketel, tosti, softijs, kassa, toonbank — plug & play",
+        "description": "Frietketel, tosti, softijs, kassa, toonbank - plug & play",
         "footprint_m2": 15,
         "min_height_m": 2.5,
         "price_purchase": 22000,
@@ -733,7 +733,7 @@ async def generate_fec_pdf(data: dict):
     <body>
         <div class="header">
             <div class="logo">RECRA Solutions</div>
-            <div class="subtitle">FEC & Experience — Revenue Engine</div>
+            <div class="subtitle">FEC & Experience - Revenue Engine</div>
             <div class="badge">Business Case Export</div>
         </div>
 
@@ -814,7 +814,7 @@ async def generate_fec_pdf(data: dict):
         {f'<h2>AI Advies</h2>{suggestions_html}' if suggestions_html else ''}
 
         <div class="footer">
-            <p><strong>RECRA Solutions</strong> — FEC & Experience Revenue Engine</p>
+            <p><strong>RECRA Solutions</strong> - FEC & Experience Revenue Engine</p>
             <p>Deze business case is gegenereerd op {datetime.now().strftime('%d-%m-%Y om %H:%M')} en is geldig tot 30 dagen na dagtekening.</p>
             <p>Powered by Pleisureworld x RECRA Solutions</p>
         </div>

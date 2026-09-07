@@ -121,7 +121,7 @@ function App() {
 
   const canvasRef = useRef(null);
 
-  // Auth check bij opstarten — LOGIN TIJDELIJK UITGESCHAKELD (op verzoek gebruiker)
+  // Auth check bij opstarten - LOGIN TIJDELIJK UITGESCHAKELD (op verzoek gebruiker)
   useEffect(() => {
     setUser({ username: 'AdminRECRA', role: 'admin' });
     setUserTier('enterprise');
@@ -488,7 +488,7 @@ function App() {
     // Open popup SYNCHRONOUSLY on user gesture (voor popup-blockers)
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      toast.error('Popup-blocker actief — sta popups toe voor deze site en probeer opnieuw');
+      toast.error('Popup-blocker actief - sta popups toe voor deze site en probeer opnieuw');
       return;
     }
     printWindow.document.write('<html><body style="font-family:sans-serif;padding:40px;color:#555;">PDF wordt gegenereerd…</body></html>');
@@ -564,7 +564,7 @@ function App() {
     setCurrentStep(1); setShowProjectList(false);
   };
 
-  // Auth gate — voordat iets anders wordt gerenderd
+  // Auth gate - voordat iets anders wordt gerenderd
   if (authChecking) {
     return (
       <div className="min-h-screen bg-[#244628] flex items-center justify-center">
@@ -600,7 +600,7 @@ function App() {
     );
   }
 
-  // Horeca & Bar — bar / kassa / bestelzuilen / pub games configurator
+  // Horeca & Bar - bar / kassa / bestelzuilen / pub games configurator
   if (activeFlow === 'horeca') {
     return (
       <>
@@ -613,7 +613,7 @@ function App() {
     );
   }
 
-  // Eijsink Partner Page — full page (not modal)
+  // Eijsink Partner Page - full page (not modal)
   if (activeFlow === 'partner-eijsink') {
     return (
       <>
@@ -639,7 +639,7 @@ function App() {
     );
   }
 
-  // Campings te koop — × ACSI Broker
+  // Campings te koop - × ACSI Broker
   if (activeFlow === 'campings-for-sale') {
     return (
       <>
@@ -735,7 +735,7 @@ function App() {
     );
   }
 
-  // Totaalconcept & Revitalisering — Rekreation
+  // Totaalconcept & Revitalisering - Rekreation
   if (activeFlow === 'rekreation') {
     return (
       <>
@@ -745,7 +745,7 @@ function App() {
     );
   }
 
-  // Marketing & Vindbaarheid — ACSI marketingdiensten + AI plan
+  // Marketing & Vindbaarheid - ACSI marketingdiensten + AI plan
   if (activeFlow === 'marketing') {
     return (
       <>
@@ -755,7 +755,7 @@ function App() {
     );
   }
 
-  // AI Terrein Scan — multi-camera foto analyse
+  // AI Terrein Scan - multi-camera foto analyse
   if (activeFlow === 'ai-scan') {
     return (
       <>
@@ -778,7 +778,7 @@ function App() {
     );
   }
 
-  // Roadmap view — Idee naar Realisatie
+  // Roadmap view - Idee naar Realisatie
   if (activeFlow === 'roadmap') {
     return (
       <>
@@ -1343,7 +1343,7 @@ function App() {
             </Tabs>
           </div>
 
-          {/* Subsidie Module — Right Sticky Panel */}
+          {/* Subsidie Module - Right Sticky Panel */}
           {showSubsidy && (
             <div className="w-80 flex-shrink-0 border-l border-[#e5e2d9] bg-[#FFFEF8] flex flex-col" data-testid="subsidy-sidebar">
               <SubsidyModule

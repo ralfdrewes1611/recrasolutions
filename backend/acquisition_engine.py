@@ -1,5 +1,5 @@
 """
-Acquisition & Potentie Engine — M&A analyse voor campings en recreatieparken.
+Acquisition & Potentie Engine - M&A analyse voor campings en recreatieparken.
 Gericht op ACSI Broker Services en kopers/verkopers in de recreatiebranche.
 
 Functionaliteit:
@@ -61,7 +61,7 @@ class AcquisitionObject(BaseModel):
 
 class AcquisitionAnalysisRequest(BaseModel):
     obj: AcquisitionObject
-    perspective: str = "buyer"  # buyer | seller — beïnvloedt toon van rapport
+    perspective: str = "buyer"  # buyer | seller - beïnvloedt toon van rapport
 
 class ValuationRange(BaseModel):
     low: float
@@ -227,9 +227,9 @@ def _recommend_partners(obj: AcquisitionObject) -> List[Dict[str, str]]:
         recs.append({"partner_id": "arcabo", "naam": "Arcabo", "reden": "Premium chalets voor segment-upgrade naar nachtprijzen €180+"})
     if not obj.has_wellness:
         recs.append({"partner_id": "ticra-outdoor", "naam": "Ticra Outdoor", "reden": "Hottubs & sauna's verhogen review-score en nachtprijs significant"})
-    recs.append({"partner_id": "madino", "naam": "Madino", "reden": "Premium terras-meubilair — directe impact op gast-ervaring en Instagrammable content"})
+    recs.append({"partner_id": "madino", "naam": "Madino", "reden": "Premium terras-meubilair - directe impact op gast-ervaring en Instagrammable content"})
     if obj.has_horeca or obj.num_units > 100:
-        recs.append({"partner_id": "eijsink", "naam": "Eijsink", "reden": "POS-systeem + bestelzuilen voor horeca/receptie — verhoogt gemiddelde besteding met 25-30%"})
+        recs.append({"partner_id": "eijsink", "naam": "Eijsink", "reden": "POS-systeem + bestelzuilen voor horeca/receptie - verhoogt gemiddelde besteding met 25-30%"})
     if obj.type == "glamping" or obj.type == "mixed":
         recs.append({"partner_id": "campsolutions", "naam": "CampSolutions", "reden": "Glamping-uitbreiding kan bezetting & nachtprijs flink omhoog brengen"})
     return recs[:5]
@@ -250,7 +250,7 @@ async def _ai_region_analysis(obj: AcquisitionObject) -> Dict[str, Any]:
         if obj.province:
             ctx = await get_regional_context(obj.province)
             if ctx.get("top_products"):
-                learning_context = f"\n\nLEERDATA — Wat parken in {obj.province} vaak kiezen:\n"
+                learning_context = f"\n\nLEERDATA - Wat parken in {obj.province} vaak kiezen:\n"
                 for p in ctx["top_products"][:5]:
                     learning_context += f"- {p['name']} ({p['count']} keer gekozen)\n"
     except Exception:
@@ -327,7 +327,7 @@ def _fallback_region(obj: AcquisitionObject) -> Dict[str, Any]:
             "seizoenslengte_maanden": 7 if obj.seasonality == "voorjaar-najaar" else 10 if obj.seasonality == "heel jaar" else 4,
             "grote_attracties": ["Lokale natuurgebieden", "Cultuurhistorische sites", "Watersport-locaties"],
             "concurrentie_dichtheid": "gemiddeld",
-            "demografie": "Mix van families, senioren en jongere stellen — afhankelijk van regio.",
+            "demografie": "Mix van families, senioren en jongere stellen - afhankelijk van regio.",
             "trends": ["Toename van glamping-vraag", "Premiumisatie verhuur", "Duurzaamheid als eis", "Korte verblijven (3-4 dagen)"],
             "samenvatting": "Object heeft potentie afhankelijk van investeringen in voorzieningen en marketing.",
         },
@@ -346,7 +346,7 @@ def _fallback_region(obj: AcquisitionObject) -> Dict[str, Any]:
             {"naam": "Gemiddeld", "investering": 850000, "uitleg": "Renovatie + 8 nieuwe chalets + wellness-toevoeging", "verwachte_omzet_uplift_pct": 35},
             {"naam": "Premium", "investering": 2500000, "uitleg": "Volledige make-over: premium chalets, wellness center, horeca-upgrade, branding", "verwachte_omzet_uplift_pct": 80},
         ],
-        "investment_thesis": "Het object biedt een fundament voor groei in een markt met aanhoudende vraag naar Nederlandse recreatie. De huidige staat vraagt om gerichte investeringen — bij een goed uitgevoerde upgrade-strategie is een rendement-uplift van 30-80% realistisch.",
+        "investment_thesis": "Het object biedt een fundament voor groei in een markt met aanhoudende vraag naar Nederlandse recreatie. De huidige staat vraagt om gerichte investeringen - bij een goed uitgevoerde upgrade-strategie is een rendement-uplift van 30-80% realistisch.",
     }
 
 
@@ -455,8 +455,8 @@ async def generate_pdf(req: AcquisitionPdfRequest):
         f"<tr><td><strong>{s.get('naam','')}</strong></td><td>€ {s.get('investering',0):,.0f}</td><td>+{s.get('verwachte_omzet_uplift_pct',0)}%</td><td>{s.get('uitleg','')}</td></tr>"
         for s in scenarios
     ])
-    opps_html = "".join([f"<li><strong>{o['titel']}</strong> ({o['impact']}) — {o['beschrijving']}</li>" for o in opps])
-    risks_html = "".join([f"<li><strong>{r['titel']}</strong> ({r['impact']}) — {r['beschrijving']}</li>" for r in risks])
+    opps_html = "".join([f"<li><strong>{o['titel']}</strong> ({o['impact']}) - {o['beschrijving']}</li>" for o in opps])
+    risks_html = "".join([f"<li><strong>{r['titel']}</strong> ({r['impact']}) - {r['beschrijving']}</li>" for r in risks])
     partners_html = "".join([f"<div class='partner'><strong>{p['naam']}</strong><p>{p['reden']}</p></div>" for p in partners])
 
     html = f"""<!DOCTYPE html>
@@ -541,7 +541,7 @@ ul {{ font-size: 12px; }}
 {partners_html}
 
 <div class="footer">
-  RECRA Solutions × ACSI Broker Services — Indicatief rapport, geen bindende waardering. Gegenereerd op {datetime.now().strftime('%d-%m-%Y %H:%M')}.
+  RECRA Solutions × ACSI Broker Services - Indicatief rapport, geen bindende waardering. Gegenereerd op {datetime.now().strftime('%d-%m-%Y %H:%M')}.
 </div>
 </body></html>"""
 

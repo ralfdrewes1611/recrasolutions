@@ -201,7 +201,7 @@ export function Step5Quote({
           data-testid="roadmap-button"
         >
           <Map size={16} className="mr-2" />
-          Idee naar Realisatie — Roadmap bekijken
+          Idee naar Realisatie - Roadmap bekijken
         </Button>
       )}
 

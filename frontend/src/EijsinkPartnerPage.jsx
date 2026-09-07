@@ -280,7 +280,7 @@ function StatCard({ icon: Icon, label, value, color }) {
       >
         <Icon size={18} />
       </div>
-      <div className="text-2xl font-bold text-[#244628]">{value || '—'}</div>
+      <div className="text-2xl font-bold text-[#244628]">{value || '-'}</div>
       <div className="text-xs text-[#777] mt-0.5">{label}</div>
     </div>
   );

@@ -500,7 +500,7 @@ export function FecWizard({ onBack, userTier }) {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-semibold text-xs text-[#333] truncate">{product.name}</div>
-                            <div className="text-[10px] text-[#777] line-clamp-1">{product.supplier} — {product.footprint_m2}m²</div>
+                            <div className="text-[10px] text-[#777] line-clamp-1">{product.supplier} - {product.footprint_m2}m²</div>
                             <div className="flex items-center gap-3 mt-1">
                               <span className="text-xs font-bold text-[#f59e0b]">€{product.revenue_per_hour}/uur</span>
                               <span className="text-[10px] text-[#777]">ROI {product.roi_months} mnd</span>
@@ -522,7 +522,7 @@ export function FecWizard({ onBack, userTier }) {
                             </div>
                           ) : (
                             <Button size="sm" className="w-full h-7 bg-[#f59e0b] hover:bg-[#e68a00] text-white text-xs" onClick={() => addProduct(product.id)}>
-                              <Plus size={12} className="mr-1" /> Toevoegen — €{product.price_purchase.toLocaleString()}
+                              <Plus size={12} className="mr-1" /> Toevoegen - €{product.price_purchase.toLocaleString()}
                             </Button>
                           )}
                         </div>
@@ -586,7 +586,7 @@ export function FecWizard({ onBack, userTier }) {
                           <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-[#FDF9ED]">
                             <div>
                               <div className="text-xs font-medium text-[#333]">{p.product_name}</div>
-                              <div className="text-[10px] text-[#777]">{p.category} — ROI {p.roi_months} mnd</div>
+                              <div className="text-[10px] text-[#777]">{p.category} - ROI {p.roi_months} mnd</div>
                               {p.lease_monthly > 0 && <div className="text-[10px] text-[#f59e0b]">Lease €{p.lease_monthly}/mnd</div>}
                             </div>
                             <div className="text-right">
@@ -669,10 +669,10 @@ export function FecWizard({ onBack, userTier }) {
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="h-12 bg-white border-b border-[#e5e2d9] flex items-center justify-between px-4">
             <div className="flex items-center gap-3">
-              <span className="text-sm text-[#777]">FEC Layout — {project.total_area_m2}m² / {project.ceiling_height_m}m hoog</span>
+              <span className="text-sm text-[#777]">FEC Layout - {project.total_area_m2}m² / {project.ceiling_height_m}m hoog</span>
               {selectedZone && (
                 <span className="text-xs text-[#f59e0b] bg-[#f59e0b]/10 px-2 py-0.5 rounded-full">
-                  Zone geselecteerd — versleep of resize
+                  Zone geselecteerd - versleep of resize
                 </span>
               )}
             </div>
@@ -762,7 +762,7 @@ export function FecWizard({ onBack, userTier }) {
                   {revenueReport.top_performers.slice(0, 3).map((p, i) => (
                     <div key={i} className="text-[9px] text-[#777] flex items-center gap-1">
                       <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: CATEGORY_META[p.category]?.color || '#777' }} />
-                      {p.product_name.split(' ').slice(0, 2).join(' ')} — €{p.revenue_per_m2}/m²
+                      {p.product_name.split(' ').slice(0, 2).join(' ')} - €{p.revenue_per_m2}/m²
                     </div>
                   ))}
                 </div>
@@ -798,7 +798,7 @@ export function FecWizard({ onBack, userTier }) {
                             </div>
                             <div>
                               <div className="text-[10px] font-medium text-[#333] truncate max-w-[120px]">{p.name}</div>
-                              <div className="text-[9px] text-[#777]">{sp.quantity}x — €{(p.price_purchase * sp.quantity).toLocaleString()} | Lease €{((p.price_lease_monthly || 0) * sp.quantity).toLocaleString()}/mnd</div>
+                              <div className="text-[9px] text-[#777]">{sp.quantity}x - €{(p.price_purchase * sp.quantity).toLocaleString()} | Lease €{((p.price_lease_monthly || 0) * sp.quantity).toLocaleString()}/mnd</div>
                             </div>
                           </div>
                           <div className="text-right">
@@ -851,7 +851,7 @@ export function FecWizard({ onBack, userTier }) {
             onClose={() => setShowSubsidy(false)}
             projectContext={{
               sector: 'Recreatie',
-              projectomschrijving: `FEC ${project.total_area_m2}m² — ${selectedProducts.length} attracties`,
+              projectomschrijving: `FEC ${project.total_area_m2}m² - ${selectedProducts.length} attracties`,
               investering: revenueReport ? (revenueReport.total_investment > 100000 ? '> €100K' : revenueReport.total_investment > 25000 ? '€25K - €100K' : '€10K - €25K') : '',
             }}
           />

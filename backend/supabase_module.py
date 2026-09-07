@@ -1,5 +1,5 @@
 """
-Supabase Integration Module — Strategic platform features.
+Supabase Integration Module - Strategic platform features.
 Handles: Benchmark tracking, Lead scoring, Scenario comparisons, Session analytics.
 """
 import os
@@ -34,7 +34,7 @@ async def init_supabase_tables():
         sb = get_supabase()
         # Test connection by querying
         sb.table("configurator_sessions").select("id").limit(1).execute()
-        logger.info("Supabase connection OK — tables accessible")
+        logger.info("Supabase connection OK - tables accessible")
         return True
     except Exception as e:
         logger.warning(f"Supabase tables not yet created or connection issue: {e}")
@@ -46,7 +46,7 @@ async def init_supabase_tables():
 
 MIGRATION_SQL = """
 -- ============================================
--- RECRA Platform — Supabase Tables
+-- RECRA Platform - Supabase Tables
 -- ============================================
 
 -- 1. Configurator Sessions (lead scoring + analytics)
@@ -320,7 +320,7 @@ async def record_benchmark(data: dict):
 
 @supabase_router.get("/benchmark/trends")
 async def get_benchmark_trends(flow_type: str = None):
-    """Get benchmark trends — most chosen models, avg investment, top suppliers."""
+    """Get benchmark trends - most chosen models, avg investment, top suppliers."""
     sb = get_supabase()
     try:
         # Most selected models

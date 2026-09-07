@@ -1,5 +1,5 @@
 """
-Usage / Learning Engine — Laag 1 (event tracking) + Laag 2 (AI feedback loop).
+Usage / Learning Engine - Laag 1 (event tracking) + Laag 2 (AI feedback loop).
 
 Slaat elke significante gebruikersinteractie op in MongoDB (collection: usage_events).
 Stelt aggregaties beschikbaar voor:
@@ -62,7 +62,7 @@ async def track_event(event: UsageEvent):
 
 @usage_router.get("/recent")
 async def recent_events(limit: int = 50, flow: Optional[str] = None):
-    """Laatste N events — voor admin live-feed."""
+    """Laatste N events - voor admin live-feed."""
     db = _get_db()
     query = {}
     if flow:
@@ -78,7 +78,7 @@ async def recent_events(limit: int = 50, flow: Optional[str] = None):
 
 @usage_router.get("/insights/overview")
 async def insights_overview():
-    """Dashboard-stats — totalen per flow, top events, recent activity."""
+    """Dashboard-stats - totalen per flow, top events, recent activity."""
     db = _get_db()
     total = await db.usage_events.count_documents({})
 
@@ -225,7 +225,7 @@ async def ai_acceptance():
 # acquisition_engine) om "lerende AI" te voeden met realtime data.
 
 async def get_top_products_context(flow: str, limit: int = 5) -> List[Dict[str, Any]]:
-    """Geeft top-N populairste producten in een flow — voor AI prompts."""
+    """Geeft top-N populairste producten in een flow - voor AI prompts."""
     db = _get_db()
     pipeline = [
         {"$match": {"event_type": "product_selected", "flow": flow}},
@@ -240,7 +240,7 @@ async def get_top_products_context(flow: str, limit: int = 5) -> List[Dict[str, 
 
 
 async def get_regional_context(region: str) -> Dict[str, Any]:
-    """Geeft regio-specifieke aggregaties — voor AI prompts."""
+    """Geeft regio-specifieke aggregaties - voor AI prompts."""
     db = _get_db()
     total = await db.usage_events.count_documents({"region": region})
     pipeline = [

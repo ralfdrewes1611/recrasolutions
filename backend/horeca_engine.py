@@ -1,5 +1,5 @@
 """
-Horeca Revenue Engine — Business Simulator voor Bar / Pub / Café concepten op
+Horeca Revenue Engine - Business Simulator voor Bar / Pub / Café concepten op
 recreatieparken, campings en stand-alone horeca. Modelleert kassa's, bestelzuilen,
 vending, bar-inrichting, meubilair, pub games, keuken & terras met omzet/ROI per item.
 
@@ -710,7 +710,7 @@ def generate_horeca_recommendations(project_data: dict, products_selected: list)
         recs.append({
             "type": "suggestion",
             "title": "Pub Games verhogen verblijftijd",
-            "description": "Shuffleboard, dart en pool verlengen het bezoek met gemiddeld 45 minuten — directe impact op besteding.",
+            "description": "Shuffleboard, dart en pool verlengen het bezoek met gemiddeld 45 minuten - directe impact op besteding.",
             "action": "Voeg shuffleboard of dart toe",
         })
 

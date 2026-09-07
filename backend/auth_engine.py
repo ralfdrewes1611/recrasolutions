@@ -1,5 +1,5 @@
 """
-Auth Engine — Wachtwoordbeveiliging voor RECRA platform.
+Auth Engine - Wachtwoordbeveiliging voor RECRA platform.
 Simpele admin login met JWT tokens.
 """
 import os
@@ -122,6 +122,6 @@ async def get_me(request: Request):
 
 @auth_router.post("/logout")
 async def logout(response: Response):
-    """Uitloggen — cookie verwijderen."""
+    """Uitloggen - cookie verwijderen."""
     response.delete_cookie("access_token", path="/")
     return {"message": "Uitgelogd"}

@@ -1,5 +1,5 @@
 """
-RECRA AI Services — Excel import, Website scraper, Floor plan analysis, Quote text generation
+RECRA AI Services - Excel import, Website scraper, Floor plan analysis, Quote text generation
 """
 import os
 import json

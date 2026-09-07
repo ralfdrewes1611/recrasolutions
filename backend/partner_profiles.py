@@ -1,5 +1,5 @@
 """
-Partner/Leverancier Profielen — Verrijkt met podcasts, trendwatcher quotes, top 3 producten, evenementen.
+Partner/Leverancier Profielen - Verrijkt met podcasts, trendwatcher quotes, top 3 producten, evenementen.
 """
 from fastapi import APIRouter
 
@@ -9,7 +9,7 @@ PARTNER_PROFILES = {
     "rekreation": {
         "id": "rekreation",
         "name": "Rekreation Nederland",
-        "tagline": "Totaalconcepten — van visie tot uitvoering",
+        "tagline": "Totaalconcepten - van visie tot uitvoering",
         "description": "Rekreation Nederland is ontwikkelaar en strategisch adviseur voor de recreatiemarkt. Zij creëren onderscheidende recreatieconcepten op blanco canvas, revitaliseren bestaande vakantieparken en begeleiden parkeigenaren van visie tot uitvoering. Met een combinatie van conceptontwikkeling, strategie, branding en projectregie zorgen zij dat een bestemming commercieel rendabel is én blijft kloppen voor de gast.",
         "website": "https://www.rekreation.nl",
         "logo": "",
@@ -21,11 +21,11 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/rekreation-revitalisering-vakantieparken",
         "blog_titel": "Revitalisering: hoe verouderde parken weer gaan renderen",
         "podcast": {
-            "titel": "Leisure Talk #21 — Van visie tot vitaal park",
+            "titel": "Leisure Talk #21 - Van visie tot vitaal park",
             "beschrijving": "Rekreation over waarom een totaalconcept meer is dan een likje verf: systemen analyseren, maatschappelijke behoefte onderzoeken en een bestemming bouwen die blijft kloppen.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-21",
             "duur": "42 min",
-            "gast": "Rekreation Nederland — conceptontwikkelaars",
+            "gast": "Rekreation Nederland - conceptontwikkelaars",
         },
         "trendwatcher_quote": {
             "tekst": "De parken die winnen zijn geen optelsom van chalets en een zwembad, maar een kloppend concept met een verhaal. Rekreation is een van de weinige partijen die dat van visie tot realisatie kan regisseren.",
@@ -48,7 +48,7 @@ PARTNER_PROFILES = {
                 "name": "Revitaliseringsscan",
                 "prijs": 4500,
                 "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=600&fit=crop",
-                "reden": "Startpunt — waar zit het verlies aan vitaliteit en wat levert ingrijpen op?",
+                "reden": "Startpunt - waar zit het verlies aan vitaliteit en wat levert ingrijpen op?",
                 "configuraties": 210,
             },
             {
@@ -56,7 +56,7 @@ PARTNER_PROFILES = {
                 "name": "Conceptontwikkeling & Masterplan",
                 "prijs": 35000,
                 "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&h=600&fit=crop",
-                "reden": "Meest gekozen — compleet nieuw commercieel kloppend concept met masterplan",
+                "reden": "Meest gekozen - compleet nieuw commercieel kloppend concept met masterplan",
                 "configuraties": 64,
             },
             {
@@ -64,12 +64,12 @@ PARTNER_PROFILES = {
                 "name": "Projectregie",
                 "prijs": 30000,
                 "image": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&h=600&fit=crop",
-                "reden": "Overzicht in complexiteit — één regisseur van visie tot oplevering",
+                "reden": "Overzicht in complexiteit - één regisseur van visie tot oplevering",
                 "configuraties": 41,
             },
         ],
         "usps": [
-            "Van visie tot uitvoering — één partij, één regie",
+            "Van visie tot uitvoering - één partij, één regie",
             "Bewezen aanpak voor revitalisering van verouderde parken",
             "Commercieel kloppende concepten, geen 'nog een park'",
             "Onafhankelijk strategisch advies voor eigenaren en investeerders",
@@ -92,14 +92,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/ticra-outdoor-wellness-trends",
         "blog_titel": "Wellness op het recreatiepark: de trends van 2026",
         "podcast": {
-            "titel": "Leisure Talk #14 — Wellness als verdienmodel",
+            "titel": "Leisure Talk #14 - Wellness als verdienmodel",
             "beschrijving": "Richard Otten (Trendwatcher Recreatie) in gesprek met Ticra Outdoor over de groeiende vraag naar wellness op recreatieparken en hoe parkeigenaren hun omzet kunnen verhogen met hottubs en sauna's.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-14",
             "duur": "38 min",
-            "gast": "Richard Otten — Trendwatcher Recreatie & Hospitality",
+            "gast": "Richard Otten - Trendwatcher Recreatie & Hospitality",
         },
         "trendwatcher_quote": {
-            "tekst": "Wellness is geen luxe meer, het is een verwachting. Gasten kiezen een park op basis van de ervaring — en een hottub of sauna bij het chalet maakt het verschil tussen een 7 en een 9 op de review. Ticra begrijpt dat als geen ander.",
+            "tekst": "Wellness is geen luxe meer, het is een verwachting. Gasten kiezen een park op basis van de ervaring - en een hottub of sauna bij het chalet maakt het verschil tussen een 7 en een 9 op de review. Ticra begrijpt dat als geen ander.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -121,7 +121,7 @@ PARTNER_PROFILES = {
                 "name": "TICRA Hottub Houtgestookt",
                 "prijs": 2995,
                 "image": "https://www.ticraoutdoor.com/nl/assets/galleries/133/_thumbs/medium_409_1_ticra_outdoor_hottub_hout_interne_kachel_welltub_160.webp",
-                "reden": "Meest gekozen — Perfecte prijs/kwaliteit voor verhuur",
+                "reden": "Meest gekozen - Perfecte prijs/kwaliteit voor verhuur",
                 "configuraties": 847,
             },
             {
@@ -129,7 +129,7 @@ PARTNER_PROFILES = {
                 "name": "Barrel Sauna Thermowood",
                 "prijs": 5495,
                 "image": "https://www.ticraoutdoor.com/nl/assets/galleries/97/_thumbs/medium_25-4-buitensauna-barrel-thermowood-ticra-outdoor.webp",
-                "reden": "Populairste sauna — Authentieke uitstraling, laag onderhoud",
+                "reden": "Populairste sauna - Authentieke uitstraling, laag onderhoud",
                 "configuraties": 623,
             },
             {
@@ -137,7 +137,7 @@ PARTNER_PROFILES = {
                 "name": "Sunlight Buitendouche",
                 "prijs": 695,
                 "image": "https://www.ticraoutdoor.com/nl/assets/galleries/141/_thumbs/medium_478_2_buitendouche_red_cedar_sunlightshower_ticra_outdoor_dundalk.webp",
-                "reden": "Best seller — Compacte toevoeging bij elke hottub",
+                "reden": "Best seller - Compacte toevoeging bij elke hottub",
                 "configuraties": 1204,
             },
         ],
@@ -164,14 +164,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/kunert-chalets-modulair-bouwen",
         "blog_titel": "Modulair bouwen: hoe Kunert Group de chaletmarkt verandert",
         "podcast": {
-            "titel": "Leisure Talk #8 — De Europese chaletmarkt in beweging",
+            "titel": "Leisure Talk #8 - De Europese chaletmarkt in beweging",
             "beschrijving": "Een gesprek over hoe Kunert Group vanuit Polen de Nederlandse en Europese markt bedient met innovatieve, betaalbare chalets. Over schaalvoordelen, maatwerk en de toekomst van modulaire vakantiewoningen.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-8",
             "duur": "42 min",
-            "gast": "Kunert Group Management — Europees Chaletfabrikant",
+            "gast": "Kunert Group Management - Europees Chaletfabrikant",
         },
         "trendwatcher_quote": {
-            "tekst": "De chaletmarkt verschuift van standaard naar premium. Parkeigenaren die investeren in kwalitatieve, jaarronde chalets zien hun bezettingsgraad met 20-30% stijgen. Kunert speelt hier slim op in met hun Premium-lijn — betaalbare luxe, direct leverbaar.",
+            "tekst": "De chaletmarkt verschuift van standaard naar premium. Parkeigenaren die investeren in kwalitatieve, jaarronde chalets zien hun bezettingsgraad met 20-30% stijgen. Kunert speelt hier slim op in met hun Premium-lijn - betaalbare luxe, direct leverbaar.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -193,7 +193,7 @@ PARTNER_PROFILES = {
                 "name": "Haven",
                 "prijs": 74950,
                 "image": "https://chaletskunert.nl/wp-content/uploads/slider/cache/596c295a46e6a41280859315325ba1bc/Image1.png",
-                "reden": "Meest gekozen — Modern design, open keuken, ideaal voor verhuur",
+                "reden": "Meest gekozen - Modern design, open keuken, ideaal voor verhuur",
                 "configuraties": 312,
             },
             {
@@ -201,7 +201,7 @@ PARTNER_PROFILES = {
                 "name": "Plat 18",
                 "prijs": 89500,
                 "image": "https://chaletskunert.nl/wp-content/uploads/slider/cache/a7d32cf654945640a6ba12c117e735de/13-scaled-1.webp",
-                "reden": "Premium bestseller — Ruim, 3 slaapkamers, plat dak",
+                "reden": "Premium bestseller - Ruim, 3 slaapkamers, plat dak",
                 "configuraties": 245,
             },
             {
@@ -209,7 +209,7 @@ PARTNER_PROFILES = {
                 "name": "Plat 12",
                 "prijs": 59950,
                 "image": "https://chaletskunert.nl/wp-content/uploads/slider/cache/9bb15a9fd5ca8225826fd1bd0d3c2b44/w2.webp",
-                "reden": "Budget favoriet — Compact, modern, snel leverbaar",
+                "reden": "Budget favoriet - Compact, modern, snel leverbaar",
                 "configuraties": 189,
             },
         ],
@@ -237,14 +237,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/arcabo-wintervaste-chalets",
         "blog_titel": "Wintervaste chalets: jaarrond rendement voor parkeigenaren",
         "podcast": {
-            "titel": "Leisure Talk #11 — Design als onderscheidend vermogen",
+            "titel": "Leisure Talk #11 - Design als onderscheidend vermogen",
             "beschrijving": "Arcabo over hoe design en kwaliteit het verschil maken in de recreatiemarkt. Over hun showroom, het 3D-ontwerpproces en waarom steeds meer parken kiezen voor wintervaste chalets met een uniek karakter.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-11",
             "duur": "35 min",
-            "gast": "Arcabo Design Team — Europa's chaletspecialist",
+            "gast": "Arcabo Design Team - Europa's chaletspecialist",
         },
         "trendwatcher_quote": {
-            "tekst": "Gasten willen geen standaard chalet meer. Ze zoeken karakter, een 'wow-factor'. Arcabo snapt dat — hun New Bay en Charleston modellen hebben die Instagrammable uitstraling die parken nodig hebben om de nieuwe generatie gasten aan te trekken.",
+            "tekst": "Gasten willen geen standaard chalet meer. Ze zoeken karakter, een 'wow-factor'. Arcabo snapt dat - hun New Bay en Charleston modellen hebben die Instagrammable uitstraling die parken nodig hebben om de nieuwe generatie gasten aan te trekken.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -266,7 +266,7 @@ PARTNER_PROFILES = {
                 "name": "New Bay",
                 "prijs": 94500,
                 "image": "https://arcabo.nl/wp-content/uploads/1-New-Bay-A-buitenzijde-2024.png",
-                "reden": "Meest gekozen — Een lust voor het oog, premium afwerking",
+                "reden": "Meest gekozen - Een lust voor het oog, premium afwerking",
                 "configuraties": 278,
             },
             {
@@ -274,7 +274,7 @@ PARTNER_PROFILES = {
                 "name": "Charleston",
                 "prijs": 112000,
                 "image": "https://arcabo.nl/wp-content/uploads/1-Charleston-buitenzijde-met-opmaak-1-uitgelicht-klein-2024.png",
-                "reden": "Luxe favoriet — Voor de levensgenieters, royale indeling",
+                "reden": "Luxe favoriet - Voor de levensgenieters, royale indeling",
                 "configuraties": 156,
             },
             {
@@ -282,12 +282,12 @@ PARTNER_PROFILES = {
                 "name": "Ocala",
                 "prijs": 79950,
                 "image": "https://arcabo.nl/wp-content/uploads/Ocala-website-groot-1.png",
-                "reden": "Beste prijs/kwaliteit — Eenvoud in levende schoonheid",
+                "reden": "Beste prijs/kwaliteit - Eenvoud in levende schoonheid",
                 "configuraties": 203,
             },
         ],
         "usps": [
-            "Eigen showroom — bezoek onze modellen live",
+            "Eigen showroom - bezoek onze modellen live",
             "Gratis 3D-ontwerp op maat",
             "Innovatieve productie in Europa",
             "Advies voor recreatieparken door branche-experts",
@@ -310,14 +310,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/campsolutions-glamping-revolutie",
         "blog_titel": "De glamping revolutie: van tent naar beleving",
         "podcast": {
-            "titel": "Leisure Talk #16 — Glamping als businessmodel",
+            "titel": "Leisure Talk #16 - Glamping als businessmodel",
             "beschrijving": "Patrick Damen en Dennis Aalders van CampSolutions over de explosieve groei van glamping in Nederland. Hoe zij met maatwerk tenten, eigen naaiatelier en turnkey concepten de markt veroveren. Tips voor ondernemers die willen starten met glamping.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-16",
             "duur": "44 min",
-            "gast": "Patrick Damen & Dennis Aalders — Eigenaren CampSolutions",
+            "gast": "Patrick Damen & Dennis Aalders - Eigenaren CampSolutions",
         },
         "trendwatcher_quote": {
-            "tekst": "Glamping is de snelst groeiende sector in de recreatie. Het combineert de charme van kamperen met het comfort dat de moderne gast verwacht. CampSolutions is pionier — hun Wood Lodges en Safari Lodges zetten de standaard voor wat glamping kan zijn.",
+            "tekst": "Glamping is de snelst groeiende sector in de recreatie. Het combineert de charme van kamperen met het comfort dat de moderne gast verwacht. CampSolutions is pionier - hun Wood Lodges en Safari Lodges zetten de standaard voor wat glamping kan zijn.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -339,7 +339,7 @@ PARTNER_PROFILES = {
                 "name": "Wood Lodge",
                 "prijs": 34950,
                 "image": "https://campsolutions.com/wp-content/uploads/2020/12/Scherm%C2%ADafbeelding-2025-12-08-om-15.52.21-min-e1765205821482.png",
-                "reden": "Meest gekozen — Unieke beleving, duurzaam hout, snel opbouwbaar",
+                "reden": "Meest gekozen - Unieke beleving, duurzaam hout, snel opbouwbaar",
                 "configuraties": 412,
             },
             {
@@ -347,7 +347,7 @@ PARTNER_PROFILES = {
                 "name": "Safari Lodge",
                 "prijs": 28500,
                 "image": "https://campsolutions.com/wp-content/uploads/2020/12/Scherm%C2%ADafbeelding-2025-12-08-om-15.35.00-min-400x284.png",
-                "reden": "Avontuur favoriet — Authentieke safari-ervaring in Nederland",
+                "reden": "Avontuur favoriet - Authentieke safari-ervaring in Nederland",
                 "configuraties": 334,
             },
             {
@@ -355,7 +355,7 @@ PARTNER_PROFILES = {
                 "name": "Panorama Dome",
                 "prijs": 19950,
                 "image": "https://campsolutions.com/wp-content/uploads/2021/12/dof-panorama-uitgelicht-400x284.jpeg",
-                "reden": "Instagrammable — Slapen onder de sterren, uniek concept",
+                "reden": "Instagrammable - Slapen onder de sterren, uniek concept",
                 "configuraties": 289,
             },
         ],
@@ -383,14 +383,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/eijsink-bestelzuilen-recreatie",
         "blog_titel": "Bestelzuilen op het recreatiepark: zo verhoog je de gemiddelde besteding met 28%",
         "podcast": {
-            "titel": "Leisure Talk #21 — Self-order is geen luxe, het is een must",
+            "titel": "Leisure Talk #21 - Self-order is geen luxe, het is een must",
             "beschrijving": "Jesse van Eijsink in gesprek met Richard Otten over de stille revolutie in horeca-POS: hoe self-order zuilen de wachttijd halveren, fooien verhogen en de keuken efficiënter maken. Met praktijkcases van Nederlandse recreatieparken en campings.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-21",
             "duur": "39 min",
-            "gast": "Jesse — Eijsink",
+            "gast": "Jesse - Eijsink",
         },
         "trendwatcher_quote": {
-            "tekst": "Wachten is dood geld. Elke minuut die een gast in de rij staat, is een gemiste verkoop. Eijsink begrijpt dat — hun bestelzuilen verkopen ook door, óók als jouw personeel even niet kan. Op recreatieparken zie ik bestedingen 25-30% omhoog gaan zodra de zuil draait.",
+            "tekst": "Wachten is dood geld. Elke minuut die een gast in de rij staat, is een gemiste verkoop. Eijsink begrijpt dat - hun bestelzuilen verkopen ook door, óók als jouw personeel even niet kan. Op recreatieparken zie ik bestedingen 25-30% omhoog gaan zodra de zuil draait.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -412,7 +412,7 @@ PARTNER_PROFILES = {
                 "name": "Eijsink Bestelzuil 22\" (zelfbestel)",
                 "prijs": 4750,
                 "image": "https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?w=800&h=600&fit=crop",
-                "reden": "Meest gekozen — verhoogt gemiddelde besteding met 25-30%",
+                "reden": "Meest gekozen - verhoogt gemiddelde besteding met 25-30%",
                 "configuraties": 412,
             },
             {
@@ -420,7 +420,7 @@ PARTNER_PROFILES = {
                 "name": "Eijsink POS Touchkassa",
                 "prijs": 2950,
                 "image": "https://images.unsplash.com/photo-1556742393-d75f468bfcb0?w=800&h=600&fit=crop",
-                "reden": "Backbone — onmisbaar voor afrekenen, voorraad & rapportage",
+                "reden": "Backbone - onmisbaar voor afrekenen, voorraad & rapportage",
                 "configuraties": 687,
             },
             {
@@ -428,7 +428,7 @@ PARTNER_PROFILES = {
                 "name": "Eijsink Outdoor Bestelzuil (IP65)",
                 "prijs": 6450,
                 "image": "https://images.unsplash.com/photo-1551218372-a8789b81b253?w=800&h=600&fit=crop",
-                "reden": "Park-favoriet — werkt 24/7 buiten, verlaagt personeelsdruk",
+                "reden": "Park-favoriet - werkt 24/7 buiten, verlaagt personeelsdruk",
                 "configuraties": 289,
             },
         ],
@@ -437,14 +437,14 @@ PARTNER_PROFILES = {
             "Cloud-platform met realtime analytics",
             "Eigen 24/7 service-team in Nederland",
             "Integreert met alle pin-aanbieders",
-            "Bestelzuilen meertalig — perfect voor toeristen",
+            "Bestelzuilen meertalig - perfect voor toeristen",
             "Lease-constructies via RECRA mogelijk",
         ],
     },
     "bbs-systeembouw": {
         "id": "bbs-systeembouw",
         "name": "BBS Systeembouw",
-        "tagline": "Maatwerk systeembouw — van idee tot sleutelklare oplevering",
+        "tagline": "Maatwerk systeembouw - van idee tot sleutelklare oplevering",
         "description": "BBS Systeembouw uit Heinenoord ontwikkelt, produceert en plaatst hoogwaardige maatwerk woon- en werkoplossingen. Van vakantiewoningen en chalets tot bedrijfsruimtes. Met een 5.0 Google review score en meer dan 100 gerealiseerde projecten is BBS een betrouwbare partner voor recreatieparken die op zoek zijn naar kwaliteit en maatwerk.",
         "website": "https://www.bbssysteembouw.nl",
         "logo": "",
@@ -456,14 +456,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/bbs-systeembouw-maatwerk",
         "blog_titel": "Maatwerk systeembouw: de toekomst van vakantiewoningen",
         "podcast": {
-            "titel": "Leisure Talk #19 — Systeembouw als gamechanger",
+            "titel": "Leisure Talk #19 - Systeembouw als gamechanger",
             "beschrijving": "BBS Systeembouw over hun aanpak van maatwerk modulaire woningen voor recreatie. Hoe zij met een gestructureerde werkwijze van eerste gesprek tot sleutelklare oplevering ontzorgen, en waarom steeds meer parken kiezen voor kwaliteit boven kwantiteit.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-19",
             "duur": "31 min",
-            "gast": "BBS Systeembouw Team — Heinenoord",
+            "gast": "BBS Systeembouw Team - Heinenoord",
         },
         "trendwatcher_quote": {
-            "tekst": "De recreatiemarkt vraagt om meer dan een standaard chalet. BBS Systeembouw laat zien dat maatwerk niet duur hoeft te zijn als je slim bouwt. Hun 3-stappen aanpak — bespreken, uitwerken, leveren — is een voorbeeld voor de hele branche.",
+            "tekst": "De recreatiemarkt vraagt om meer dan een standaard chalet. BBS Systeembouw laat zien dat maatwerk niet duur hoeft te zijn als je slim bouwt. Hun 3-stappen aanpak - bespreken, uitwerken, leveren - is een voorbeeld voor de hele branche.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -484,7 +484,7 @@ PARTNER_PROFILES = {
                 "name": "BBS Comfort Vakantiewoning",
                 "prijs": 89950,
                 "image": "https://ucarecdn.com/16fbc617-c09f-4a02-a022-03d455ad438a/-/format/auto/-/resize/800x500/",
-                "reden": "Meest gekozen — Compleet maatwerk, premium afwerking",
+                "reden": "Meest gekozen - Compleet maatwerk, premium afwerking",
                 "configuraties": 67,
             },
             {
@@ -492,7 +492,7 @@ PARTNER_PROFILES = {
                 "name": "BBS Compact Chalet",
                 "prijs": 64950,
                 "image": "https://ucarecdn.com/76932055-baf1-402d-bedb-68e5b903160e/-/format/auto/-/resize/800x500/",
-                "reden": "Starter keuze — Betaalbaar maatwerk, snel leverbaar",
+                "reden": "Starter keuze - Betaalbaar maatwerk, snel leverbaar",
                 "configuraties": 54,
             },
             {
@@ -500,13 +500,13 @@ PARTNER_PROFILES = {
                 "name": "BBS Premium Woning",
                 "prijs": 124500,
                 "image": "https://ucarecdn.com/17ae1b5b-9eb9-4c0a-9507-b46fe3a05c33/-/format/auto/-/resize/800x500/",
-                "reden": "Luxe segment — Volledig uitgerust, duurzaam",
+                "reden": "Luxe segment - Volledig uitgerust, duurzaam",
                 "configuraties": 38,
             },
         ],
         "usps": [
             "5.0 Google review score (12 reviews)",
-            "Volledig maatwerk — geen standaard prefab",
+            "Volledig maatwerk - geen standaard prefab",
             "Van ontwerp tot sleutelklare oplevering",
             "3D presentatie van uw ontwerp",
             "Eigen werkplaats in Heinenoord",
@@ -517,7 +517,7 @@ PARTNER_PROFILES = {
         "id": "acsi-broker",
         "name": "ACSI Broker Services",
         "tagline": "Aan- en verkoop van campings, vakantieparken en recreatieobjecten",
-        "description": "ACSI Broker Services is ontstaan vanuit ACSI — het meest gerenommeerde camping-platform van Europa. Opgericht door Mochtar Velders en Stefan Thurau, helpen zij recreatieondernemers en investeerders bij het kopen en verkopen van campings, vakantieparken, glamping-locaties en gemengde recreatieobjecten. Met diepe markt-kennis, een groot netwerk en transparante waarderingsprocessen begeleidt ACSI Broker beide partijen van eerste contact tot transactiehandtekening. Een natuurlijke partner voor RECRA Solutions: ACSI heeft het object, RECRA heeft het potentie-verhaal.",
+        "description": "ACSI Broker Services is ontstaan vanuit ACSI - het meest gerenommeerde camping-platform van Europa. Opgericht door Mochtar Velders en Stefan Thurau, helpen zij recreatieondernemers en investeerders bij het kopen en verkopen van campings, vakantieparken, glamping-locaties en gemengde recreatieobjecten. Met diepe markt-kennis, een groot netwerk en transparante waarderingsprocessen begeleidt ACSI Broker beide partijen van eerste contact tot transactiehandtekening. Een natuurlijke partner voor RECRA Solutions: ACSI heeft het object, RECRA heeft het potentie-verhaal.",
         "website": "https://acsi-campingforsale.com",
         "logo": "",
         "hero_image": "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&h=600&fit=crop",
@@ -528,14 +528,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/acsi-broker-recreatie-mna",
         "blog_titel": "ACSI Broker × RECRA: van object naar potentie in één rapport",
         "podcast": {
-            "titel": "Leisure Talk #24 — De stille M&A-revolutie in de recreatie",
+            "titel": "Leisure Talk #24 - De stille M&A-revolutie in de recreatie",
             "beschrijving": "Mochtar Velders en Stefan Thurau van ACSI Broker Services bespreken de trends in aan- en verkoop van campings en vakantieparken. Over premiumisatie, generatie-overdracht, en hoe een data-gedreven potentie-rapport van RECRA de juiste koper sneller aan tafel krijgt.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-24",
             "duur": "47 min",
-            "gast": "Mochtar Velders & Stefan Thurau — ACSI Broker Services",
+            "gast": "Mochtar Velders & Stefan Thurau - ACSI Broker Services",
         },
         "trendwatcher_quote": {
-            "tekst": "De recreatiemarkt zit in een generatiewissel. Veel ondernemers van 55+ zoeken een opvolger of overname-kandidaat. Tegelijk staat er kapitaal te wachten dat zoekt naar yield én impact. ACSI Broker brengt die werelden bij elkaar — en met RECRA's potentie-analyses zien kopers binnen 24 uur of een object hun investment-thesis ondersteunt.",
+            "tekst": "De recreatiemarkt zit in een generatiewissel. Veel ondernemers van 55+ zoeken een opvolger of overname-kandidaat. Tegelijk staat er kapitaal te wachten dat zoekt naar yield én impact. ACSI Broker brengt die werelden bij elkaar - en met RECRA's potentie-analyses zien kopers binnen 24 uur of een object hun investment-thesis ondersteunt.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -578,7 +578,7 @@ PARTNER_PROFILES = {
             },
         ],
         "usps": [
-            "Ontstaan uit ACSI — Europa's #1 camping-platform",
+            "Ontstaan uit ACSI - Europa's #1 camping-platform",
             "Diepe markt-kennis: 500+ campings en parken in netwerk",
             "Transparant waarderings-proces",
             "Begeleiding aan beide kanten van de tafel",
@@ -590,7 +590,7 @@ PARTNER_PROFILES = {
         "id": "madino",
         "name": "Madino",
         "tagline": "Premium terras- en buitenmeubilair voor recreatie en hospitality",
-        "description": "Madino is dé specialist in premium terras- en buitenmeubilair voor de recreatie- en hospitality-sector. Van lounge-sets en dining-sets tot daybeds en firepit-loungers — elk product wordt ontworpen voor het Nederlandse buitenklimaat, met weerbestendige materialen (teak, RVS, gepoedercoat aluminium) en duurzame kussens. Voor parkeigenaren leveren we maatwerk per chalet of glamping-unit: van bistro-set bij een budget-chalet tot een complete firepit-lounge bij premium accommodatie. Inclusief installatie, opslag in winter en SLA-onderhoud.",
+        "description": "Madino is dé specialist in premium terras- en buitenmeubilair voor de recreatie- en hospitality-sector. Van lounge-sets en dining-sets tot daybeds en firepit-loungers - elk product wordt ontworpen voor het Nederlandse buitenklimaat, met weerbestendige materialen (teak, RVS, gepoedercoat aluminium) en duurzame kussens. Voor parkeigenaren leveren we maatwerk per chalet of glamping-unit: van bistro-set bij een budget-chalet tot een complete firepit-lounge bij premium accommodatie. Inclusief installatie, opslag in winter en SLA-onderhoud.",
         "website": "https://www.madino.nl",
         "logo": "",
         "hero_image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&h=600&fit=crop",
@@ -601,14 +601,14 @@ PARTNER_PROFILES = {
         "blog_url": "https://www.pleisureworld.nl/blog/madino-terras-meubilair-recreatie",
         "blog_titel": "Het terras maakt het verschil: zo verhoog je je reviewscore met premium buitenmeubilair",
         "podcast": {
-            "titel": "Leisure Talk #23 — Het terras als verdienmodel",
+            "titel": "Leisure Talk #23 - Het terras als verdienmodel",
             "beschrijving": "Madino in gesprek met Richard Otten over hoe parkeigenaren hun chalets en glamping-units onderscheiden met premium terras-meubilair. Over weerbestendigheid, kussenkwaliteit, winteropslag en de impact op gastreviews.",
             "url": "https://www.pleisureworld.nl/podcast/leisure-talk-23",
             "duur": "33 min",
             "gast": "Madino Team",
         },
         "trendwatcher_quote": {
-            "tekst": "Een chalet zonder een mooi terras is een gemiste kans. Gasten brengen 60% van hun verblijftijd buiten door — dat is waar de Instagram-foto's worden gemaakt en waar de review wordt geschreven. Madino snapt dat: hun firepit lounges zijn dé reden waarom parken in hun pakkettenniveau een stap omhoog kunnen.",
+            "tekst": "Een chalet zonder een mooi terras is een gemiste kans. Gasten brengen 60% van hun verblijftijd buiten door - dat is waar de Instagram-foto's worden gemaakt en waar de review wordt geschreven. Madino snapt dat: hun firepit lounges zijn dé reden waarom parken in hun pakkettenniveau een stap omhoog kunnen.",
             "auteur": "Richard Otten",
             "functie": "Trendwatcher Recreatie & Hospitality",
         },
@@ -630,7 +630,7 @@ PARTNER_PROFILES = {
                 "name": "Madino Premium Lounge Set",
                 "prijs": 3950,
                 "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&h=600&fit=crop",
-                "reden": "Meest gekozen — perfecte balans voor mid-range chalets",
+                "reden": "Meest gekozen - perfecte balans voor mid-range chalets",
                 "configuraties": 287,
             },
             {
@@ -638,7 +638,7 @@ PARTNER_PROFILES = {
                 "name": "Madino Firepit Lounge Set",
                 "prijs": 5450,
                 "image": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&h=600&fit=crop",
-                "reden": "Premium favoriet — verlengt het terras-seizoen tot november",
+                "reden": "Premium favoriet - verlengt het terras-seizoen tot november",
                 "configuraties": 134,
             },
             {
@@ -646,12 +646,12 @@ PARTNER_PROFILES = {
                 "name": "Madino Dining Set (8p)",
                 "prijs": 4750,
                 "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&h=600&fit=crop",
-                "reden": "Top voor familie-chalets — 8 personen, robuust teak",
+                "reden": "Top voor familie-chalets - 8 personen, robuust teak",
                 "configuraties": 198,
             },
         ],
         "usps": [
-            "Weerbestendig — ontworpen voor Nederlands klimaat",
+            "Weerbestendig - ontworpen voor Nederlands klimaat",
             "Maatwerk per chalet of glamping-unit mogelijk",
             "Inclusief professionele installatie",
             "Winter-opslag service (optioneel)",
@@ -749,7 +749,7 @@ async def get_all_profiles():
 
 @partner_router.get("/profiles/{partner_id}")
 async def get_partner_profile(partner_id: str):
-    """Gedetailleerd leveranciersprofiel — leest uit MongoDB met fallback naar seed-dict."""
+    """Gedetailleerd leveranciersprofiel - leest uit MongoDB met fallback naar seed-dict."""
     await _ensure_seeded()
     db = _get_db()
     profile = await db.partner_profiles.find_one({"id": partner_id}, {"_id": 0})

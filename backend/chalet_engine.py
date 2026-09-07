@@ -1,5 +1,5 @@
 """
-Chalet & Stay Engine — Accommodation Configurator matching projectadmin.nl reference.
+Chalet & Stay Engine - Accommodation Configurator matching projectadmin.nl reference.
 Real suppliers: Kunert Group, Arcabo, BBS Systeembouw, Campsolutions (Glamping).
 """
 import logging
@@ -235,7 +235,7 @@ SUPPLIER_IMAGES = {
 # ==================== CHALET MODELS ====================
 
 CHALET_MODELS = [
-    # ===== KUNERT GROUP — Chalets =====
+    # ===== KUNERT GROUP - Chalets =====
     {
         "id": "kunert-plat-12",
         "name": "Plat 12",
@@ -380,7 +380,7 @@ CHALET_MODELS = [
         "dimensions": {"width": 14, "height": 8},
         "description": "T-vormig design, aparte master suite, grote leefruimte, dubbel terras.",
     },
-    # ===== ARCABO — Premium Chalets =====
+    # ===== ARCABO - Premium Chalets =====
     {
         "id": "arcabo-zadel-12",
         "name": "Zadel 12",
@@ -489,7 +489,7 @@ CHALET_MODELS = [
         "dimensions": {"width": 12, "height": 8},
         "description": "Dubbele woning, ideaal voor twee gezinnen, gescheiden ingangen, gedeeld terras.",
     },
-    # ===== BBS SYSTEEMBOUW — Vakantiewoningen =====
+    # ===== BBS SYSTEEMBOUW - Vakantiewoningen =====
     {
         "id": "bbs-compact",
         "name": "Vakantiewoning Compact",
@@ -544,7 +544,7 @@ CHALET_MODELS = [
         "dimensions": {"width": 12, "height": 7},
         "description": "Premium L-vormige vakantiewoning, 3 slaapkamers, 2 badkamers. Volledig op maat, rendabel voor verhuur.",
     },
-    # ===== CAMPSOLUTIONS — Glamping =====
+    # ===== CAMPSOLUTIONS - Glamping =====
     {
         "id": "camp-wood-lodge-jr",
         "name": "Wood Lodge Junior",
@@ -865,7 +865,7 @@ INSPIRATIE_PAKKETTEN = [
     },
     {
         "id": "budget-starter-park",
-        "name": "Starter Park — Budget",
+        "name": "Starter Park - Budget",
         "subtitle": "Snel rendabel, laag instapniveau",
         "description": "Ideaal voor ondernemers die willen starten met recreatieverhuur. Mix van BBS vakantiewoningen en Kunert chalets met basis upgrades. Laagste investering per bed.",
         "badge": "Starter Concept",

@@ -1,5 +1,5 @@
 """
-Campings-for-sale catalog — inspired by ACSI Broker Services listings.
+Campings-for-sale catalog - inspired by ACSI Broker Services listings.
 10 fictieve maar realistische ACSI-stijl campings te koop.
 Gebruikt door: FlowSelector tile, Recreatie flow (step-0 nieuw/overname keuze),
 Acquisitie wizard (pre-fill knop).

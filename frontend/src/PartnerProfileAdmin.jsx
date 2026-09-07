@@ -121,7 +121,7 @@ export function PartnerProfileAdmin({ onBack, onPreview }) {
         <div className="flex items-end justify-between gap-4 flex-wrap mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-[#244628] tracking-tight">Partner profielen</h1>
-            <p className="text-sm text-[#777] mt-1">Beheer rijke partner-profielen — voeg een nieuwe partner toe of werk een bestaande bij.</p>
+            <p className="text-sm text-[#777] mt-1">Beheer rijke partner-profielen - voeg een nieuwe partner toe of werk een bestaande bij.</p>
           </div>
           <Button onClick={() => setEditing({ ...EMPTY_PROFILE })} className="bg-[#244628] hover:bg-[#244628]/90 text-white" data-testid="partner-admin-new">
             <Plus size={16} className="mr-2" /> Nieuwe partner

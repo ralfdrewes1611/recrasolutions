@@ -44,7 +44,7 @@ def calculate_score(intake: SubsidyIntake) -> dict:
         return {
             "score": 1.0,
             "kans": "laag",
-            "breakdown": {"hard_filter": "Investering < €10K — lage kans op subsidie"},
+            "breakdown": {"hard_filter": "Investering < €10K - lage kans op subsidie"},
             "subsidie_range": "€0 - €5.000",
             "advies": "lease",
             "filtered": True,
@@ -181,7 +181,7 @@ Geen garanties geven. Geef alleen valide JSON terug, geen markdown formatting.""
 
 @subsidy_router.post("/generate-document")
 async def generate_subsidy_document(intake: SubsidyIntake):
-    """Stap 3: AI document generator — volledige subsidie-aanvraag."""
+    """Stap 3: AI document generator - volledige subsidie-aanvraag."""
     llm_key = os.environ.get("EMERGENT_LLM_KEY")
     if not llm_key:
         return {"error": "AI niet geconfigureerd (EMERGENT_LLM_KEY ontbreekt)"}

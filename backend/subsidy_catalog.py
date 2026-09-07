@@ -1,5 +1,5 @@
 """
-Subsidy Catalog — Laag 3
+Subsidy Catalog - Laag 3
 Uitgebreide Nederlandse subsidie-database, matching-score per project,
 en AI-gedreven aanvraag-template generator.
 
@@ -49,17 +49,17 @@ SUBSIDIES: List[Dict[str, Any]] = [
      "doelgroep": "Bedrijven met grootschalige duurzame energie/CO2", "criteria": ["zonnepanelen >15 kWp", "warmtepomp", "groene waterstof"],
      "deadline_indicatie": "openstelling 2x per jaar (maart/sept)",
      "link": "https://www.rvo.nl/subsidies-financiering/sde"},
-    {"id": "eia", "naam": "EIA — Energie-investeringsaftrek", "bron": "RVO", "niveau": "NL", "thema": "verduurzaming",
+    {"id": "eia", "naam": "EIA - Energie-investeringsaftrek", "bron": "RVO", "niveau": "NL", "thema": "verduurzaming",
      "max_bedrag": "45.5% extra aftrek", "type": "fiscaal",
      "doelgroep": "Ondernemers (Vpb/IB)", "criteria": ["energiebesparende investering op EIA-lijst", "min. €2.500"],
      "deadline_indicatie": "binnen 3 maanden na opdracht",
      "link": "https://www.rvo.nl/subsidie-en-financieringswijzer/energie-investeringsaftrek-eia"},
-    {"id": "kia", "naam": "KIA — Kleinschaligheidsinvesteringsaftrek", "bron": "Belastingdienst", "niveau": "NL", "thema": "uitbreiding",
+    {"id": "kia", "naam": "KIA - Kleinschaligheidsinvesteringsaftrek", "bron": "Belastingdienst", "niveau": "NL", "thema": "uitbreiding",
      "max_bedrag": "Tot 28% van investering", "type": "fiscaal",
      "doelgroep": "MKB met investering €2.500 - €361.000/jaar", "criteria": ["investeringsgoederen >€450", "minimaal €2.500/jr"],
      "deadline_indicatie": "via belastingaangifte",
      "link": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/kia"},
-    {"id": "wbso", "naam": "WBSO — innovatie-aftrek", "bron": "RVO", "niveau": "NL", "thema": "innovatie",
+    {"id": "wbso", "naam": "WBSO - innovatie-aftrek", "bron": "RVO", "niveau": "NL", "thema": "innovatie",
      "max_bedrag": "32% loonkosten aftrek (40% starters)", "type": "fiscaal",
      "doelgroep": "Bedrijven met R&D-werk", "criteria": ["technologische ontwikkeling", "eigen R&D-personeel"],
      "deadline_indicatie": "minimaal 1 maand voor start project",
@@ -86,69 +86,69 @@ SUBSIDIES: List[Dict[str, Any]] = [
      "doelgroep": "Plattelandsgebieden, recreatieondernemers", "criteria": ["lokale meerwaarde", "samenwerking", "innovatie"],
      "deadline_indicatie": "per LAG (Lokale Actie Groep) verschillend",
      "link": "https://www.netwerkplatteland.nl/leader"},
-    {"id": "horizon-europe-tourism", "naam": "Horizon Europe — Sustainable Tourism", "bron": "Europese Unie", "niveau": "EU", "thema": "toerisme",
+    {"id": "horizon-europe-tourism", "naam": "Horizon Europe - Sustainable Tourism", "bron": "Europese Unie", "niveau": "EU", "thema": "toerisme",
      "max_bedrag": "tot € 5 mln per consortium", "type": "subsidie",
      "doelgroep": "Innovatieve toerisme-projecten", "criteria": ["EU-consortium ≥3 landen", "circulariteit/digitalisering"],
      "deadline_indicatie": "calls 1-2x per jaar",
      "link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/programmes/horizon"},
 
     # === PROVINCIAAL ===
-    {"id": "prov-gelderland-vitaal-platteland", "naam": "Gelderland — Vitaal Platteland", "bron": "Provincie Gelderland", "niveau": "provincie:gelderland", "thema": "toerisme",
+    {"id": "prov-gelderland-vitaal-platteland", "naam": "Gelderland - Vitaal Platteland", "bron": "Provincie Gelderland", "niveau": "provincie:gelderland", "thema": "toerisme",
      "max_bedrag": "€ 50.000 – € 250.000", "type": "subsidie",
      "doelgroep": "Recreatiebedrijven in Gelderland", "criteria": ["vitalisering", "duurzaam", "regio-impact"],
      "deadline_indicatie": "openstellingsrondes per jaar",
      "link": "https://www.gelderland.nl/subsidies"},
-    {"id": "prov-drenthe-recreatie", "naam": "Drenthe — Recreatie & Toerisme", "bron": "Provincie Drenthe", "niveau": "provincie:drenthe", "thema": "toerisme",
+    {"id": "prov-drenthe-recreatie", "naam": "Drenthe - Recreatie & Toerisme", "bron": "Provincie Drenthe", "niveau": "provincie:drenthe", "thema": "toerisme",
      "max_bedrag": "Tot € 100.000", "type": "subsidie",
      "doelgroep": "Recreatiebedrijven in Drenthe", "criteria": ["product-innovatie", "samenwerking marketing-organisaties"],
      "deadline_indicatie": "jaarlijks",
      "link": "https://www.provincie.drenthe.nl/subsidies"},
-    {"id": "prov-zeeland-recreatie", "naam": "Zeeland — Vitale Verblijfsrecreatie", "bron": "Provincie Zeeland", "niveau": "provincie:zeeland", "thema": "toerisme",
+    {"id": "prov-zeeland-recreatie", "naam": "Zeeland - Vitale Verblijfsrecreatie", "bron": "Provincie Zeeland", "niveau": "provincie:zeeland", "thema": "toerisme",
      "max_bedrag": "Tot € 75.000", "type": "subsidie",
      "doelgroep": "Verblijfsrecreatie-ondernemers Zeeland", "criteria": ["vitalisering verouderde locaties", "kwaliteitsverhoging"],
      "deadline_indicatie": "tweemaal per jaar",
      "link": "https://www.zeeland.nl/loket/subsidies"},
-    {"id": "prov-friesland-recreatie", "naam": "Friesland — Toeristische Vitalisering", "bron": "Provincie Fryslân", "niveau": "provincie:friesland", "thema": "toerisme",
+    {"id": "prov-friesland-recreatie", "naam": "Friesland - Toeristische Vitalisering", "bron": "Provincie Fryslân", "niveau": "provincie:friesland", "thema": "toerisme",
      "max_bedrag": "Tot € 100.000", "type": "subsidie",
      "doelgroep": "Friese recreatieondernemers", "criteria": ["unieke Friese identiteit", "duurzaamheid"],
      "deadline_indicatie": "rondes per jaar",
      "link": "https://www.fryslan.frl/subsidies"},
-    {"id": "prov-overijssel-recreatie", "naam": "Overijssel — Vitale Vakantieparken", "bron": "Provincie Overijssel", "niveau": "provincie:overijssel", "thema": "toerisme",
+    {"id": "prov-overijssel-recreatie", "naam": "Overijssel - Vitale Vakantieparken", "bron": "Provincie Overijssel", "niveau": "provincie:overijssel", "thema": "toerisme",
      "max_bedrag": "Tot € 200.000", "type": "subsidie",
      "doelgroep": "Vakantieparken Overijssel", "criteria": ["vitalisering verouderde parken", "veiligheid"],
      "deadline_indicatie": "jaarlijks",
      "link": "https://www.overijssel.nl/loket/subsidie"},
-    {"id": "prov-noord-brabant-vrijetijd", "naam": "Noord-Brabant — Vrijetijdseconomie", "bron": "Provincie Noord-Brabant", "niveau": "provincie:noord-brabant", "thema": "toerisme",
+    {"id": "prov-noord-brabant-vrijetijd", "naam": "Noord-Brabant - Vrijetijdseconomie", "bron": "Provincie Noord-Brabant", "niveau": "provincie:noord-brabant", "thema": "toerisme",
      "max_bedrag": "Tot € 125.000", "type": "subsidie",
      "doelgroep": "Vrijetijdsondernemers Brabant", "criteria": ["regionale samenwerking", "duurzame innovatie"],
      "deadline_indicatie": "kalenderjaar-rondes",
      "link": "https://www.brabant.nl/subsidies"},
-    {"id": "prov-noord-holland-recreatie", "naam": "Noord-Holland — Recreatie en Toerisme", "bron": "Provincie Noord-Holland", "niveau": "provincie:noord-holland", "thema": "toerisme",
+    {"id": "prov-noord-holland-recreatie", "naam": "Noord-Holland - Recreatie en Toerisme", "bron": "Provincie Noord-Holland", "niveau": "provincie:noord-holland", "thema": "toerisme",
      "max_bedrag": "Tot € 100.000", "type": "subsidie",
      "doelgroep": "Recreatieondernemers Noord-Holland", "criteria": ["kwaliteitsimpuls", "circulair"],
      "deadline_indicatie": "jaarlijks",
      "link": "https://www.noord-holland.nl/Loket/Subsidies"},
-    {"id": "prov-limburg-vitaal", "naam": "Limburg — Vitale Toeristische Sector", "bron": "Provincie Limburg", "niveau": "provincie:limburg", "thema": "toerisme",
+    {"id": "prov-limburg-vitaal", "naam": "Limburg - Vitale Toeristische Sector", "bron": "Provincie Limburg", "niveau": "provincie:limburg", "thema": "toerisme",
      "max_bedrag": "Tot € 150.000", "type": "subsidie",
      "doelgroep": "Limburgse recreatiebedrijven", "criteria": ["heuvellandschap", "duurzaamheid", "samenwerking"],
      "deadline_indicatie": "openstellingen per jaar",
      "link": "https://www.limburg.nl/subsidies"},
-    {"id": "prov-utrecht-recreatie", "naam": "Utrecht — Toerisme & Vrije Tijd", "bron": "Provincie Utrecht", "niveau": "provincie:utrecht", "thema": "toerisme",
+    {"id": "prov-utrecht-recreatie", "naam": "Utrecht - Toerisme & Vrije Tijd", "bron": "Provincie Utrecht", "niveau": "provincie:utrecht", "thema": "toerisme",
      "max_bedrag": "Tot € 50.000", "type": "subsidie",
      "doelgroep": "Recreatieondernemers Utrecht", "criteria": ["natuurinclusief", "kwaliteitsverhoging"],
      "deadline_indicatie": "jaarlijks",
      "link": "https://www.provincie-utrecht.nl/subsidies"},
-    {"id": "prov-zuid-holland-recreatie", "naam": "Zuid-Holland — Vitale Vakantieparken", "bron": "Provincie Zuid-Holland", "niveau": "provincie:zuid-holland", "thema": "toerisme",
+    {"id": "prov-zuid-holland-recreatie", "naam": "Zuid-Holland - Vitale Vakantieparken", "bron": "Provincie Zuid-Holland", "niveau": "provincie:zuid-holland", "thema": "toerisme",
      "max_bedrag": "Tot € 100.000", "type": "subsidie",
      "doelgroep": "Vakantieparken Zuid-Holland", "criteria": ["vitalisering", "veiligheid", "anti-criminaliteit"],
      "deadline_indicatie": "rondes per jaar",
      "link": "https://www.zuid-holland.nl/loket/subsidies"},
-    {"id": "prov-flevoland-recreatie", "naam": "Flevoland — Vrijetijdseconomie", "bron": "Provincie Flevoland", "niveau": "provincie:flevoland", "thema": "toerisme",
+    {"id": "prov-flevoland-recreatie", "naam": "Flevoland - Vrijetijdseconomie", "bron": "Provincie Flevoland", "niveau": "provincie:flevoland", "thema": "toerisme",
      "max_bedrag": "Tot € 75.000", "type": "subsidie",
      "doelgroep": "Recreatiebedrijven Flevoland", "criteria": ["jonge polder-identiteit", "watergebonden"],
      "deadline_indicatie": "jaarlijks",
      "link": "https://www.flevoland.nl/loket/subsidies"},
-    {"id": "prov-groningen-recreatie", "naam": "Groningen — Toerisme & Recreatie", "bron": "Provincie Groningen", "niveau": "provincie:groningen", "thema": "toerisme",
+    {"id": "prov-groningen-recreatie", "naam": "Groningen - Toerisme & Recreatie", "bron": "Provincie Groningen", "niveau": "provincie:groningen", "thema": "toerisme",
      "max_bedrag": "Tot € 80.000", "type": "subsidie",
      "doelgroep": "Groningse recreatieondernemers", "criteria": ["streek-identiteit", "samenwerking lokaal"],
      "deadline_indicatie": "rondes per jaar",
@@ -213,7 +213,7 @@ def _match_score(sub: Dict[str, Any], inp: MatchInput) -> tuple:
         else:
             score += 20
     else:
-        reasons.append(f"Thema '{sub['thema']}' niet expliciet gevraagd — bonus mogelijk")
+        reasons.append(f"Thema '{sub['thema']}' niet expliciet gevraagd - bonus mogelijk")
         score += 10
 
     # Provincie match (20 punten)
@@ -221,13 +221,13 @@ def _match_score(sub: Dict[str, Any], inp: MatchInput) -> tuple:
         prov = sub["niveau"].split(":")[1]
         if inp.provincie and prov.lower() == inp.provincie.lower():
             score += 20
-            reasons.append(f"Provinciale subsidie van {prov.title()} — exact match")
+            reasons.append(f"Provinciale subsidie van {prov.title()} - exact match")
         else:
             score -= 20
             reasons.append(f"Specifiek voor provincie {prov.title()}, niet voor jouw locatie")
     elif sub["niveau"] in ("NL", "EU"):
         score += 15
-        reasons.append("Landelijk/EU-niveau — geen provincie-eis")
+        reasons.append("Landelijk/EU-niveau - geen provincie-eis")
 
     # Sector fit (10 punten)
     if "recreatie" in sub.get("doelgroep", "").lower() or "horeca" in sub.get("doelgroep", "").lower():
@@ -235,7 +235,7 @@ def _match_score(sub: Dict[str, Any], inp: MatchInput) -> tuple:
         reasons.append("Doelgroep sluit aan op recreatie/horeca")
     elif "MKB" in sub.get("doelgroep", ""):
         score += 7
-        reasons.append("Doelgroep MKB — past bij ondernemers")
+        reasons.append("Doelgroep MKB - past bij ondernemers")
 
     # Investering size (15 punten)
     if "tot" in sub.get("max_bedrag", "").lower() or "€" in sub.get("max_bedrag", ""):
@@ -244,7 +244,7 @@ def _match_score(sub: Dict[str, Any], inp: MatchInput) -> tuple:
             reasons.append("Investering groot genoeg voor zinvolle aanvraag")
         elif inp.investering_eur > 10000:
             score += 8
-            reasons.append("Investering middel — kleinere subsidie mogelijk")
+            reasons.append("Investering middel - kleinere subsidie mogelijk")
         else:
             score += 3
 
@@ -252,10 +252,10 @@ def _match_score(sub: Dict[str, Any], inp: MatchInput) -> tuple:
     bonus = 0
     if inp.duurzaamheid and sub["thema"] in ("verduurzaming", "circulair"):
         bonus += 8
-        reasons.append("Duurzaamheid in project — sterke match")
+        reasons.append("Duurzaamheid in project - sterke match")
     if inp.innovatie and sub["thema"] == "innovatie":
         bonus += 8
-        reasons.append("Innovatie in project — sterke match")
+        reasons.append("Innovatie in project - sterke match")
     if inp.samenwerking and "samenwerking" in str(sub.get("criteria", "")).lower():
         bonus += 5
         reasons.append("Samenwerking gevraagd én aanwezig")
@@ -268,7 +268,7 @@ def _match_score(sub: Dict[str, Any], inp: MatchInput) -> tuple:
 
 @catalog_router.get("/list")
 async def list_subsidies(thema: Optional[str] = None, niveau: Optional[str] = None):
-    """Volledige catalog — gefilterd op thema/niveau."""
+    """Volledige catalog - gefilterd op thema/niveau."""
     out = SUBSIDIES
     if thema:
         out = [s for s in out if s["thema"] == thema]
@@ -325,9 +325,9 @@ async def generate_application(subsidy_id: str, inp: MatchInput):
 
 SUBSIDIE: thema {sub['thema']}, doelgroep {sub['doelgroep']}, max {sub['max_bedrag']}, type {sub['type']}, criteria: {', '.join(sub.get('criteria', []))}.
 
-PROJECT: {inp.sector}, {inp.rechtsvorm}, provincie {inp.provincie or 'n.v.t.'}, investering € {inp.investering_eur:,.0f} (eigen € {inp.eigen_investering_eur:,.0f}). Doel: {inp.doel or '—'}. Omschrijving: {inp.projectomschrijving or '—'}. Duurzaam={inp.duurzaamheid}, Innovatie={inp.innovatie}, Samenwerking={inp.samenwerking}.
+PROJECT: {inp.sector}, {inp.rechtsvorm}, provincie {inp.provincie or 'n.v.t.'}, investering € {inp.investering_eur:,.0f} (eigen € {inp.eigen_investering_eur:,.0f}). Doel: {inp.doel or '-'}. Omschrijving: {inp.projectomschrijving or '-'}. Duurzaam={inp.duurzaamheid}, Innovatie={inp.innovatie}, Samenwerking={inp.samenwerking}.
 
-Schrijf in Nederlands, formeel, beknopt. 6 secties (elk ~80 woorden): 1) Projectomschrijving, 2) Probleem & context, 3) Aanpak, 4) Impact & doelgroep, 5) Financiën, 6) Match met '{sub['naam']}'. Geen markdown, geen lijsten met streepjes lange uitleg — schrijf compacte lopende tekst per sectie."""
+Schrijf in Nederlands, formeel, beknopt. 6 secties (elk ~80 woorden): 1) Projectomschrijving, 2) Probleem & context, 3) Aanpak, 4) Impact & doelgroep, 5) Financiën, 6) Match met '{sub['naam']}'. Geen markdown, geen lijsten met streepjes lange uitleg - schrijf compacte lopende tekst per sectie."""
 
     chat = LlmChat(
         api_key=llm_key,

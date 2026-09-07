@@ -1,6 +1,6 @@
 """Gedeelde Lease-formule voor alle flows.
 
-Deterministisch — frontend toont alleen 'Vanaf €XXX per maand'.
+Deterministisch - frontend toont alleen 'Vanaf €XXX per maand'.
 Formule: monthly = (investment + max(investment * 0.10, 500)) * 0.0219
 """
 

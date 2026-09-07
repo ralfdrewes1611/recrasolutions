@@ -92,7 +92,7 @@ function DetailModal({ camping, onClose, onConfigure, onAnalyse }) {
   if (!camping) return null;
   const stateCfg = STATE_COLORS[camping.current_state] || STATE_COLORS.matig;
   const yearly_profit = (camping.yearly_revenue || 0) - (camping.yearly_costs || 0);
-  const roi_years = yearly_profit > 0 ? (camping.asking_price / yearly_profit).toFixed(1) : '—';
+  const roi_years = yearly_profit > 0 ? (camping.asking_price / yearly_profit).toFixed(1) : '-';
 
   return (
     <div
@@ -398,7 +398,7 @@ export default function CampingsForSale({ onBack, onConfigure, onAnalyse }) {
           </h1>
           <p className="text-[#555] max-w-2xl">
             Kies een object, bekijk de kerncijfers en start direct een configuratie of AI-analyse.
-            Geen makelaars-tour meer nodig — jij ziet wat het waard is.</p>
+            Geen makelaars-tour meer nodig - jij ziet wat het waard is.</p>
         </div>
 
         {/* Filters */}

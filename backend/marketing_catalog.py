@@ -1,4 +1,4 @@
-"""Marketing & Vindbaarheid module — ACSI marketingdiensten catalogus + AI marketingplan."""
+"""Marketing & Vindbaarheid module - ACSI marketingdiensten catalogus + AI marketingplan."""
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException
@@ -20,21 +20,21 @@ MARKETING_SERVICES = [
     {
         "id": "acsi-eurocampings", "category": "vermeldingen", "supplier": "ACSI",
         "name": "ACSI Eurocampings vermelding",
-        "description": "Uitgebreide vermelding op Eurocampings.eu met foto's, faciliteiten en directe doorklik — 30 miljoen bezoekers per jaar.",
+        "description": "Uitgebreide vermelding op Eurocampings.eu met foto's, faciliteiten en directe doorklik - 30 miljoen bezoekers per jaar.",
         "price_setup": 0, "price_annual": 425, "popular": True,
         "best_for": ["camping", "vakantiepark", "glamping"],
     },
     {
         "id": "acsi-campingcard", "category": "vermeldingen", "supplier": "ACSI",
         "name": "CampingCard ACSI deelname",
-        "description": "Laagseizoen-actietarief via CampingCard — bereik 750.000+ kaarthouders en verhoog de bezetting buiten het hoogseizoen.",
+        "description": "Laagseizoen-actietarief via CampingCard - bereik 750.000+ kaarthouders en verhoog de bezetting buiten het hoogseizoen.",
         "price_setup": 0, "price_annual": 595, "popular": True,
         "best_for": ["camping", "camperplaats"],
     },
     {
         "id": "acsi-campinggids", "category": "vermeldingen", "supplier": "ACSI",
         "name": "ACSI Campinggids print-vermelding",
-        "description": "Vermelding in de gedrukte ACSI Campinggids Europa — oplage 300.000+, inclusief inspectie door ACSI-inspecteur.",
+        "description": "Vermelding in de gedrukte ACSI Campinggids Europa - oplage 300.000+, inclusief inspectie door ACSI-inspecteur.",
         "price_setup": 0, "price_annual": 350, "popular": False,
         "best_for": ["camping"],
     },
@@ -62,7 +62,7 @@ MARKETING_SERVICES = [
     {
         "id": "channel-manager", "category": "boeken", "supplier": "RECRA Partners",
         "name": "Channel manager (Booking.com, Pitchup, ACSI)",
-        "description": "Eén kalender voor alle boekingskanalen — voorkom dubbelboekingen en beheer prijzen centraal.",
+        "description": "Eén kalender voor alle boekingskanalen - voorkom dubbelboekingen en beheer prijzen centraal.",
         "price_setup": 750, "price_annual": 900, "popular": False,
         "best_for": ["camping", "vakantiepark"],
     },
@@ -97,7 +97,7 @@ MARKETING_SERVICES = [
     {
         "id": "drone-content", "category": "online", "supplier": "RECRA Partners",
         "name": "Drone-film & fotografie",
-        "description": "Professionele luchtopnames en fotoshoot van het park — direct bruikbaar voor ACSI, website en social.",
+        "description": "Professionele luchtopnames en fotoshoot van het park - direct bruikbaar voor ACSI, website en social.",
         "price_setup": 1850, "price_annual": 0, "popular": True,
         "best_for": ["camping", "vakantiepark", "glamping"],
     },
@@ -111,7 +111,7 @@ MARKETING_SERVICES = [
     {
         "id": "review-campagne", "category": "reviews", "supplier": "RECRA Partners",
         "name": "Review-campagne (QR + e-mail flow)",
-        "description": "Eenmalige inrichting van geautomatiseerde review-verzoeken na vertrek — gemiddeld 3x meer beoordelingen.",
+        "description": "Eenmalige inrichting van geautomatiseerde review-verzoeken na vertrek - gemiddeld 3x meer beoordelingen.",
         "price_setup": 495, "price_annual": 0, "popular": False,
         "best_for": ["camping", "vakantiepark", "horeca"],
     },

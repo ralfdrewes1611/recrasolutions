@@ -43,7 +43,7 @@ export function ScenarioCompare({ flowType, projectDescription, investmentRange,
           <Sparkles className="text-[#f59e0b] mx-auto mb-3" size={28} />
           <h3 className="text-sm font-bold text-[#333] mb-1">3 Offerte Scenario's</h3>
           <p className="text-xs text-[#777] mb-4">
-            Budget, Standaard & Premium — vergelijk en kies de beste optie voor uw park.
+            Budget, Standaard & Premium - vergelijk en kies de beste optie voor uw park.
           </p>
           <button
             onClick={generate}

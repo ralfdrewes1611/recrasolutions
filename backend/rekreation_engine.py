@@ -1,4 +1,4 @@
-"""Rekreation Nederland — Totaalconcept & Revitalisering module.
+"""Rekreation Nederland - Totaalconcept & Revitalisering module.
 Conceptontwikkeling, revitalisering, visie & strategie en projectregie."""
 import logging
 from typing import List
@@ -27,7 +27,7 @@ REKREATION_SERVICES = [
     {
         "id": "conceptontwikkeling", "category": "concept",
         "name": "Conceptontwikkeling & Masterplan",
-        "description": "Volledig nieuw, commercieel kloppend recreatieconcept op 'blanco canvas' of bestaand terrein — inclusief masterplan, programma en beeldkwaliteit.",
+        "description": "Volledig nieuw, commercieel kloppend recreatieconcept op 'blanco canvas' of bestaand terrein - inclusief masterplan, programma en beeldkwaliteit.",
         "price_setup": 35000, "price_annual": 0, "popular": True,
         "duur": "3-5 maanden",
     },
@@ -118,7 +118,7 @@ async def generate_concept(request: ConceptRequest):
 
     chat = get_chat("""Je bent senior conceptontwikkelaar bij Rekreation Nederland, partner van RECRA Solutions. Rekreation ontwikkelt onderscheidende recreatieconcepten, revitaliseert bestaande vakantieparken en begeleidt van visie tot uitvoering.
 
-Ontwikkel voor dit park 2-3 onderscheidende conceptrichtingen. Wees creatief maar commercieel realistisch voor de Nederlandse recreatiemarkt. Geen generieke concepten — elk concept moet een duidelijk thema, doelgroep en verdienmodel hebben.
+Ontwikkel voor dit park 2-3 onderscheidende conceptrichtingen. Wees creatief maar commercieel realistisch voor de Nederlandse recreatiemarkt. Geen generieke concepten - elk concept moet een duidelijk thema, doelgroep en verdienmodel hebben.
 
 Antwoord als JSON:
 {
@@ -126,10 +126,10 @@ Antwoord als JSON:
     {"naam": "pakkende conceptnaam", "thema": "kernthema", "doelgroep": "primaire doelgroep", "beschrijving": "3-4 zinnen wat dit concept inhoudt en waarom het klopt voor dit park", "usps": ["3-4 onderscheidende punten"], "investering_indicatie": "€ 500.000 - € 1.200.000"}
   ],
   "fasering": [
-    {"fase": "Fase 1 — Visie & Analyse", "duur": "2-3 maanden", "activiteiten": ["..."]},
-    {"fase": "Fase 2 — Concept & Ontwerp", "duur": "3-4 maanden", "activiteiten": ["..."]},
-    {"fase": "Fase 3 — Realisatie", "duur": "6-12 maanden", "activiteiten": ["..."]},
-    {"fase": "Fase 4 — Exploitatie & Doorontwikkeling", "duur": "doorlopend", "activiteiten": ["..."]}
+    {"fase": "Fase 1 - Visie & Analyse", "duur": "2-3 maanden", "activiteiten": ["..."]},
+    {"fase": "Fase 2 - Concept & Ontwerp", "duur": "3-4 maanden", "activiteiten": ["..."]},
+    {"fase": "Fase 3 - Realisatie", "duur": "6-12 maanden", "activiteiten": ["..."]},
+    {"fase": "Fase 4 - Exploitatie & Doorontwikkeling", "duur": "doorlopend", "activiteiten": ["..."]}
   ],
   "rekreation_rol": "2-3 zinnen: welke rol Rekreation speelt in dit traject",
   "verwachte_impact": "2-3 zinnen over verwachte impact op bezetting, ADR en parkwaarde met indicatieve percentages",

@@ -116,7 +116,7 @@ export default function MarketingWizard({ onBack }) {
           </h1>
         </div>
 
-        {/* STAP 1 — PROFIEL */}
+        {/* STAP 1 - PROFIEL */}
         {step === 1 && (
           <div className="bg-white border border-[#e5e2d9] rounded-2xl p-6 max-w-3xl space-y-5">
             <div className="grid sm:grid-cols-2 gap-4">
@@ -193,7 +193,7 @@ export default function MarketingWizard({ onBack }) {
           </div>
         )}
 
-        {/* STAP 2 — DIENSTEN */}
+        {/* STAP 2 - DIENSTEN */}
         {step === 2 && (
           <div className="grid lg:grid-cols-[1fr_300px] gap-6 items-start">
             <div className="space-y-6">
@@ -271,7 +271,7 @@ export default function MarketingWizard({ onBack }) {
           </div>
         )}
 
-        {/* STAP 3 — AI PLAN */}
+        {/* STAP 3 - AI PLAN */}
         {step === 3 && (
           <div className="space-y-5 max-w-4xl">
             <div className="bg-white border border-[#e5e2d9] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">

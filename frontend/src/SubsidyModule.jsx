@@ -163,7 +163,7 @@ export function SubsidyModule({ onClose, projectContext }) {
         investering: form.investering,
       });
       setLeadSaved(true);
-      toast.success('Gegevens opgeslagen — wij nemen contact op');
+      toast.success('Gegevens opgeslagen - wij nemen contact op');
 
       // Generate follow-up email
       const fRes = await axios.post(`${API}/crm/follow-up/generate`, {
@@ -535,7 +535,7 @@ export function SubsidyModule({ onClose, projectContext }) {
                   </div>
                   <div className="text-[10px] text-[#555]">
                     Aan: {contact.email}<br />
-                    Onderwerp: Uw subsidie-check resultaat — {result?.kans} kans
+                    Onderwerp: Uw subsidie-check resultaat - {result?.kans} kans
                   </div>
                 </div>
               )}
@@ -580,7 +580,7 @@ export function SubsidyModule({ onClose, projectContext }) {
         </div>
         <div className="flex items-center gap-1.5 mt-2">
           {React.createElement(STEPS[step].icon, { size: 13, className: 'text-[#70C26C]' })}
-          <span className="text-[10px] text-white/60">Stap {step + 1}/5 — {STEPS[step].label}</span>
+          <span className="text-[10px] text-white/60">Stap {step + 1}/5 - {STEPS[step].label}</span>
         </div>
       </div>
 

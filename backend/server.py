@@ -1236,7 +1236,7 @@ async def analyze_floorplan(image_base64: str, project_type: str = "camping"):
         logger.error(f"Floor plan analysis error: {e}")
         return {"error": str(e), "zones": [], "estimated_spots": 0}
 
-# PDF Generation endpoint — Verbeterde Recreatie Business Case
+# PDF Generation endpoint - Verbeterde Recreatie Business Case
 @api_router.post("/quote/pdf")
 async def generate_quote_pdf(project_id: str):
     project = await db.projects.find_one({"id": project_id}, {"_id": 0})
@@ -1333,7 +1333,7 @@ async def generate_quote_pdf(project_id: str):
     <div class="header">
         <div class="logo">RECRA</div>
         <div class="subtitle">S O L U T I O N S</div>
-        <div class="badge">Recreatie Infra — Offerte & Business Case</div>
+        <div class="badge">Recreatie Infra - Offerte & Business Case</div>
     </div>
 
     <h1>{project_name}</h1>
@@ -1424,7 +1424,7 @@ async def generate_quote_pdf(project_id: str):
     </div>
 
     <div class="footer">
-        <p><strong>RECRA Solutions</strong> — Recreation Project Configurator & Partner Matching Platform</p>
+        <p><strong>RECRA Solutions</strong> - Recreation Project Configurator & Partner Matching Platform</p>
         <p>info@recrasolutions.com · +31 634200253 · www.recrasolutions.com</p>
         <p>Powered by Pleisureworld x RECRA Solutions</p>
     </div>

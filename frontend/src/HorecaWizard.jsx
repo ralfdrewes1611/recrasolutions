@@ -374,7 +374,7 @@ export default function HorecaWizard({ onBack, onOpenEijsinkPage }) {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-2xl font-bold text-[#244628]">Business Case</h2>
-                <p className="text-sm text-[#777]">{project.name} — {project.setting} — {selectedItems.length} producten</p>
+                <p className="text-sm text-[#777]">{project.name} - {project.setting} - {selectedItems.length} producten</p>
               </div>
               <Button variant="outline" onClick={() => setStep(2)} data-testid="horeca-edit-config">
                 <ChevronLeft size={16} className="mr-1" /> Aanpassen
@@ -420,7 +420,7 @@ export default function HorecaWizard({ onBack, onOpenEijsinkPage }) {
                     <div key={i} className="flex items-center justify-between p-3 bg-[#fafaf7] rounded-lg">
                       <div className="flex-1">
                         <div className="font-semibold text-sm">{tp.product_name}</div>
-                        <div className="text-xs text-[#777]">{tp.supplier} — ROI {tp.roi_months} mnd</div>
+                        <div className="text-xs text-[#777]">{tp.supplier} - ROI {tp.roi_months} mnd</div>
                       </div>
                       <div className="text-right">
                         <div className="font-bold text-[#10b981]">€ {tp.monthly_revenue.toLocaleString('nl-NL')}</div>

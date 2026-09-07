@@ -21,7 +21,7 @@ export const COMMUNITY = {
 };
 
 const COACH_SERVICES = [
-  { icon: MessageCircle, title: 'Community Q&A', desc: 'Dagelijks sparren met 900+ collega-campings en de coach in Circle — van prijsbeleid tot personeel.' },
+  { icon: MessageCircle, title: 'Community Q&A', desc: 'Dagelijks sparren met 900+ collega-campings en de coach in Circle - van prijsbeleid tot personeel.' },
   { icon: GraduationCap, title: 'Masterclasses & programma\'s', desc: 'Live sessies en trajecten over bezetting, gastbeleving en toekomstbestendig ondernemen.' },
   { icon: Heart, title: '1-op-1 coaching', desc: 'Persoonlijke begeleiding bij groeivragen, opvolging of professionalisering van je bedrijf.' },
 ];
@@ -41,7 +41,7 @@ export default function CommunityHub({ onBack, onNavigate }) {
   const shareBase = window.location.origin;
   const copyLink = (flow) => {
     navigator.clipboard.writeText(`${shareBase}/?flow=${flow}&via=community`);
-    toast.success('Deelbare link gekopieerd — plak hem in een Circle-post!');
+    toast.success('Deelbare link gekopieerd - plak hem in een Circle-post!');
   };
 
   const submitLead = async () => {
@@ -58,7 +58,7 @@ export default function CommunityHub({ onBack, onNavigate }) {
         notities: `COMMUNITY LEAD · via ${COMMUNITY.communityName} (${COMMUNITY.coachName})`,
       });
       setSent(true);
-      toast.success('Vraag verstuurd — de coach neemt contact met je op!');
+      toast.success('Vraag verstuurd - de coach neemt contact met je op!');
     } catch (e) {
       toast.error('Versturen mislukt: ' + (e.response?.data?.detail || e.message));
     } finally {

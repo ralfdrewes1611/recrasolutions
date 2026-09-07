@@ -1,5 +1,5 @@
 /**
- * Usage tracking utility — best-effort logging naar /api/usage/track.
+ * Usage tracking utility - best-effort logging naar /api/usage/track.
  * Stilletjes falen, blokkeert nooit de UI.
  */
 import axios from 'axios';

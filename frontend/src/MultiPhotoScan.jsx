@@ -197,7 +197,7 @@ export default function MultiPhotoScan({ onBack, onRekreation }) {
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <p className="text-[10px] text-[#aaa]">
-              Tip: fotografeer vanuit meerdere hoeken — entree, sanitair, standplaatsen, gebouwen — voor het beste advies.
+              Tip: fotografeer vanuit meerdere hoeken - entree, sanitair, standplaatsen, gebouwen - voor het beste advies.
             </p>
             <Button
               onClick={runScan}
@@ -315,7 +315,7 @@ export default function MultiPhotoScan({ onBack, onRekreation }) {
                     <div className="font-bold text-[#244628]">Revitalisering aanbevolen</div>
                     <p className="text-xs text-[#7c2d12] mt-0.5 max-w-md">
                       De scan wijst op een {result.overall_condition === 'slecht' ? 'verouderd park met achterstallig onderhoud' : 'gedateerd park'}.
-                      Partner <strong>Rekreation</strong> ontwikkelt totaalconcepten — van visie tot uitvoering.
+                      Partner <strong>Rekreation</strong> ontwikkelt totaalconcepten - van visie tot uitvoering.
                     </p>
                   </div>
                 </div>

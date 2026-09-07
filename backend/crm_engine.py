@@ -1,5 +1,5 @@
 """
-CRM Engine — Lead management, follow-up mails, scenario opslag.
+CRM Engine - Lead management, follow-up mails, scenario opslag.
 Leads worden warm na subsidie check of offerte-aanvraag.
 """
 import os
@@ -171,7 +171,7 @@ async def generate_follow_up(lead_id: str):
 
     return {
         "email_html": email_html,
-        "subject": f"Uw subsidie-check resultaat — {lead['subsidie_kans'] or 'analyse'} kans",
+        "subject": f"Uw subsidie-check resultaat - {lead['subsidie_kans'] or 'analyse'} kans",
         "to": lead["email"],
         "naam": lead["naam"],
     }
@@ -183,7 +183,7 @@ async def generate_follow_up_from_data(data: dict):
     email_html = _generate_follow_up_html(data)
     return {
         "email_html": email_html,
-        "subject": f"Uw subsidie-check resultaat — {data.get('subsidie_kans', 'analyse')} kans",
+        "subject": f"Uw subsidie-check resultaat - {data.get('subsidie_kans', 'analyse')} kans",
     }
 
 
@@ -259,7 +259,7 @@ def _generate_follow_up_html(lead_data: dict) -> str:
   </div>
 
   <div style="background:#244628;padding:20px 24px;text-align:center;">
-    <div style="color:white;font-size:11px;">RECRA Solutions — info@recrasolutions.com — +31 634200253</div>
+    <div style="color:white;font-size:11px;">RECRA Solutions - info@recrasolutions.com - +31 634200253</div>
     <div style="color:white;font-size:10px;opacity:0.5;margin-top:4px;">Powered by Pleisureworld x RECRA Solutions</div>
   </div>
 

@@ -1,5 +1,5 @@
 """
-Roadmap Engine — "Idee naar Realisatie" fasen-overzicht post-configuratie.
+Roadmap Engine - "Idee naar Realisatie" fasen-overzicht post-configuratie.
 Toont stapsgewijze fasen: Ontwerp → Vergunning → Bouw → Exploitatie.
 """
 from fastapi import APIRouter

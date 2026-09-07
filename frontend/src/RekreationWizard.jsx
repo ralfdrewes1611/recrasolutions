@@ -81,11 +81,11 @@ export default function RekreationWizard({ onBack, prefill }) {
         bedrijf: lead.bedrijf || profile.park_name,
         flow_type: profile.park_type,
         bron: 'rekreation',
-        project_beschrijving: `Totaalconcept ${profile.park_name || 'park'} (${profile.park_type}, ${profile.current_state}) — ${profile.ambition || 'revitalisering'}`,
+        project_beschrijving: `Totaalconcept ${profile.park_name || 'park'} (${profile.park_type}, ${profile.current_state}) - ${profile.ambition || 'revitalisering'}`,
         investering: eur(profile.budget),
         notities: `REKREATION LEAD · diensten: ${catalog.services.filter(s => selected.includes(s.id)).map(s => s.name).join(', ') || 'geen'}${concept?.concepten?.[0] ? ` · concept: ${concept.concepten[0].naam}` : ''}`,
       });
-      toast.success('Aanvraag verzonden — Rekreation neemt contact met je op!');
+      toast.success('Aanvraag verzonden - Rekreation neemt contact met je op!');
       setLeadOpen(false);
     } catch (e) {
       toast.error('Versturen mislukt: ' + (e.response?.data?.detail || e.message));
@@ -165,10 +165,10 @@ export default function RekreationWizard({ onBack, prefill }) {
                 <Select value={profile.current_state} onValueChange={v => setProfile(p => ({ ...p, current_state: v }))}>
                   <SelectTrigger className="mt-1 bg-[#fafaf7] border-[#e5e2d9]" data-testid="rek-state"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-white">
-                    <SelectItem value="slecht">Slecht — verouderd, achterstallig onderhoud</SelectItem>
-                    <SelectItem value="matig">Matig — gedateerd maar functioneel</SelectItem>
-                    <SelectItem value="goed">Goed — maar toe aan nieuw verhaal</SelectItem>
-                    <SelectItem value="uitstekend">Uitstekend — blanco canvas / nieuwbouw</SelectItem>
+                    <SelectItem value="slecht">Slecht - verouderd, achterstallig onderhoud</SelectItem>
+                    <SelectItem value="matig">Matig - gedateerd maar functioneel</SelectItem>
+                    <SelectItem value="goed">Goed - maar toe aan nieuw verhaal</SelectItem>
+                    <SelectItem value="uitstekend">Uitstekend - blanco canvas / nieuwbouw</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -257,7 +257,7 @@ export default function RekreationWizard({ onBack, prefill }) {
                 <div className="flex justify-between"><span className="text-[#777]">Eenmalig</span><strong data-testid="rek-total-setup">{eur(totals.setup)}</strong></div>
                 {totals.annual > 0 && <div className="flex justify-between"><span className="text-[#777]">Per jaar</span><strong data-testid="rek-total-annual">{eur(totals.annual)}</strong></div>}
               </div>
-              <p className="mt-3 text-[10px] text-[#aaa]">Indicatieve tarieven — definitieve scope in overleg met Rekreation.</p>
+              <p className="mt-3 text-[10px] text-[#aaa]">Indicatieve tarieven - definitieve scope in overleg met Rekreation.</p>
               <Button onClick={() => setStep(3)} className="w-full mt-4 bg-[#c2410c] hover:bg-[#9a3412] text-white font-bold" data-testid="rek-to-concept-btn">
                 Naar totaalconcept <ArrowRight size={15} className="ml-2" />
               </Button>

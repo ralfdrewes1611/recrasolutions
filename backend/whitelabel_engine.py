@@ -1,5 +1,5 @@
 """
-White-label Engine — Configureerbare branding voor Pleisureworld en partners.
+White-label Engine - Configureerbare branding voor Pleisureworld en partners.
 Stelt partners in staat om het platform te gebruiken onder eigen merk.
 """
 from fastapi import APIRouter

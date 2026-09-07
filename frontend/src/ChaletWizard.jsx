@@ -163,7 +163,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
         <InspiratieView onSelectModel={(model) => { setSelectedModel(model); setViewMode('configurator'); setActiveTab('plattegrond'); }} />
       ) : (
       <div className="flex-1 flex overflow-hidden">
-        {/* LEFT SIDEBAR — Filters */}
+        {/* LEFT SIDEBAR - Filters */}
         <div className="w-[270px] flex-shrink-0 border-r border-[#e5e2d9] bg-[#FFFEF8] overflow-y-auto" data-testid="chalet-filters">
           <div className="p-4 space-y-4">
             {/* CATEGORIE */}
@@ -329,7 +329,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
           </div>
         </div>
 
-        {/* CENTER — Main Content */}
+        {/* CENTER - Main Content */}
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           {selectedModel && (
             <div className="h-12 bg-white border-b border-[#e5e2d9] flex items-center justify-between px-5 flex-shrink-0">
@@ -384,7 +384,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
           </div>
         </div>
 
-        {/* RIGHT SIDEBAR — Pricing */}
+        {/* RIGHT SIDEBAR - Pricing */}
         {selectedModel && (
           <div className="w-72 flex-shrink-0 border-l border-[#e5e2d9] bg-[#FFFEF8] overflow-y-auto" data-testid="chalet-pricing">
             <div className="p-5 space-y-5">
@@ -457,7 +457,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2.5 text-sm">
                     {selectedModel.categorie === 'glamping' ? <Tent size={14} className="text-[#2D6A4F]" /> : <Building2 size={14} className="text-[#70C26C]" />}
-                    <span className="text-[#333]">{selectedModel.name} — {selectedModel.oppervlakte_m2} m²</span>
+                    <span className="text-[#333]">{selectedModel.name} - {selectedModel.oppervlakte_m2} m²</span>
                   </div>
                   <div className="flex items-center gap-2.5 text-sm">
                     <Factory size={14} className="text-[#70C26C]" />
@@ -603,7 +603,7 @@ function InspiratieView({ onSelectModel }) {
         <div>
           <h1 className="text-2xl font-bold text-[#244628]">Inspiratie Pakketten</h1>
           <p className="text-sm text-[#777] mt-1">
-            Samen met leveranciers samengestelde concepten — direct doorrekenen in de configurator.
+            Samen met leveranciers samengestelde concepten - direct doorrekenen in de configurator.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-4">
@@ -644,7 +644,7 @@ function DakIcon({ dakVorm, size = 16, className = '' }) {
   return <Icon size={size} className={className} />;
 }
 
-/* Glamping tent floor plan — open ruimte, canvas vorm, geen harde kamers */
+/* Glamping tent floor plan - open ruimte, canvas vorm, geen harde kamers */
 function GlampingFloorPlan({ model }) {
   const w = model.dimensions?.width || 8;
   const h = model.dimensions?.height || 5;
@@ -685,7 +685,7 @@ function GlampingFloorPlan({ model }) {
           open ruimte
         </text>
 
-        {/* Slaapruimtes — als gestippelde zones aan de zijkant */}
+        {/* Slaapruimtes - als gestippelde zones aan de zijkant */}
         {slk > 0 && Array.from({ length: slk }).map((_, i) => {
           const zoneW = innerW * 0.22;
           const zoneH = innerH * 0.35;
@@ -707,7 +707,7 @@ function GlampingFloorPlan({ model }) {
           );
         })}
 
-        {/* Sanitair zone — alleen als badkamers > 0 */}
+        {/* Sanitair zone - alleen als badkamers > 0 */}
         {hasWC && (
           <g>
             <rect x={svgW - pad - innerW * 0.18 - 8} y={svgH - pad - innerH * 0.3 - 8}
@@ -729,14 +729,14 @@ function GlampingFloorPlan({ model }) {
 
         {/* Afmetingen */}
         <text x={svgW / 2} y={svgH + 20} textAnchor="middle" fill="#aaa" fontSize="10">
-          {model.oppervlakte_m2} m² — {w}x{h}m
+          {model.oppervlakte_m2} m² - {w}x{h}m
         </text>
       </svg>
     </div>
   );
 }
 
-/* Chalet floor plan — traditionele kamer-indeling */
+/* Chalet floor plan - traditionele kamer-indeling */
 function ChaletFloorPlan({ model }) {
   const w = model.dimensions?.width || 12;
   const h = model.dimensions?.height || 4;
@@ -760,7 +760,7 @@ function ChaletFloorPlan({ model }) {
           ))}
         </div>
         <div className="absolute bottom-1 right-2 text-[9px] text-[#aaa]">
-          {model.oppervlakte_m2} m² — {w}x{h}m
+          {model.oppervlakte_m2} m² - {w}x{h}m
         </div>
       </div>
     </div>
@@ -859,7 +859,7 @@ function SpecificatieTab({ model }) {
   ];
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <h2 className="text-lg font-bold text-[#333]">Specificaties — {model.name}</h2>
+      <h2 className="text-lg font-bold text-[#333]">Specificaties - {model.name}</h2>
       <p className="text-sm text-[#777]">{model.description}</p>
       <div className="grid grid-cols-3 gap-3">
         {specs.map((s, i) => (
@@ -906,17 +906,17 @@ function SamenstellenTab({ model, selections, onSelect, onSupplierClick }) {
   };
 
   const categoryLabels = {
-    keuken: 'Keuken', badkamer: 'Badkamer', terras: 'Terras — Madino', interieur: 'Interieur',
+    keuken: 'Keuken', badkamer: 'Badkamer', terras: 'Terras - Madino', interieur: 'Interieur',
     klimaat: 'Klimaat', duurzaamheid: 'Duurzaamheid', sanitair: 'Sanitair',
     inrichting: 'Inrichting', vlonder: 'Vlonder / Fundament', verlichting: 'Verlichting',
-    wellness: 'Wellness — Ticra Outdoor',
+    wellness: 'Wellness - Ticra Outdoor',
   };
 
   const categoryIcons = { wellness: 'droplets' };
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <h2 className="text-lg font-bold text-[#333]">Samenstellen — {model.name}</h2>
+      <h2 className="text-lg font-bold text-[#333]">Samenstellen - {model.name}</h2>
       <p className="text-sm text-[#777]">
         Selecteer upgrades per categorie. De prijs wordt direct bijgewerkt in het overzicht rechts.
       </p>
