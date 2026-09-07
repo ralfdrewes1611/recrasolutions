@@ -198,7 +198,7 @@ export function FlowSelector({ onSelect }) {
             >
               <Sparkles size={12} className="text-[#fbbf24]" />
               <span className={`text-xs font-medium ${isDark ? 'text-white/80' : 'text-[#244628]'}`}>
-                AI-powered Recreatie Platform
+                AI Partner Recreatie Platform
               </span>
             </div>
 
