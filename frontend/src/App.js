@@ -19,6 +19,7 @@ import CampingsForSale from './CampingsForSale';
 import MultiPhotoScan from './MultiPhotoScan';
 import MarketingWizard from './MarketingWizard';
 import RekreationWizard from './RekreationWizard';
+import CommunityHub from './CommunityHub';
 import { Step1ProjectDetails } from './components/Step1ProjectDetails';
 import { Step2Terrain } from './components/Step2Terrain';
 import { Step3Products, categoryIcons, categoryColors } from './components/Step3Products';
@@ -125,6 +126,17 @@ function App() {
     setUser({ username: 'AdminRECRA', role: 'admin' });
     setUserTier('enterprise');
     setAuthChecking(false);
+    // Deep links voor Circle/community: ?flow=ai-scan&via=community
+    const params = new URLSearchParams(window.location.search);
+    const via = params.get('via');
+    if (via) localStorage.setItem('recra_referral', via);
+    if (via === 'community') {
+      setTimeout(() => toast.success('Welkom vanuit de community! Veel succes met de tools 🎉'), 800);
+    }
+    const flow = params.get('flow');
+    if (flow && ['recreatie', 'chalet', 'fec', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'campings-for-sale', 'dashboard'].includes(flow)) {
+      setActiveFlow(flow);
+    }
   }, []);
 
   const handleLogout = () => {
@@ -713,6 +725,16 @@ function App() {
     );
   }
 
+  // Community & Coaching hub
+  if (activeFlow === 'community') {
+    return (
+      <>
+        <CommunityHub onBack={() => setActiveFlow(null)} onNavigate={(flow) => setActiveFlow(flow)} />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
   // Totaalconcept & Revitalisering — Rekreation
   if (activeFlow === 'rekreation') {
     return (
@@ -796,7 +818,7 @@ function App() {
         <header className="h-16 bg-[#244628] flex items-center justify-between px-6 flex-shrink-0">
           <div className="flex items-center gap-4">
             <button onClick={() => setActiveFlow(null)} className="flex items-center gap-2 hover:opacity-80 transition-opacity" data-testid="header-logo">
-              <img src="/recra-logo-white.png" alt="RECRA Solutions" className="h-8" />
+              <img src="/recra-logo-white.png" alt="RECRA Connect" className="h-8" />
             </button>
             <span className="text-white/40 text-sm">|</span>
             <span className="text-[#70C26C] text-sm font-medium capitalize" data-testid="active-flow-label">

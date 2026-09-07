@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -52,6 +52,14 @@ const FLOWS = [
     icon: Home,
     color: '#0891b2',
     image: 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'community',
+    label: 'Community & Coaching',
+    description: 'Sluit je aan bij 900+ campings — coaching, masterclasses en de Circle-community',
+    icon: Users,
+    color: '#db2777',
+    image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&h=900&fit=crop',
   },
   {
     id: 'rekreation',
@@ -151,7 +159,7 @@ export function FlowSelector({ onSelect }) {
           <div className="flex items-center gap-2" data-testid="home-logo">
             <img
               src={isDark ? '/recra-logo-white.png' : '/recra-logo.png'}
-              alt="RECRA Solutions"
+              alt="RECRA Connect"
               className="h-9"
               onError={(e) => { e.target.style.display = 'none'; }}
             />

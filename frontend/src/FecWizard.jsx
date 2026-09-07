@@ -256,7 +256,7 @@ export function FecWizard({ onBack, userTier }) {
       <header className="h-16 bg-[#244628] flex items-center justify-between px-6 flex-shrink-0">
         <div className="flex items-center gap-4">
           <button onClick={onBack} className="flex items-center gap-2 hover:opacity-80" data-testid="fec-back-btn">
-            <img src="/recra-logo-white.png" alt="RECRA Solutions" className="h-8" />
+            <img src="/recra-logo-white.png" alt="RECRA Connect" className="h-8" />
           </button>
           <span className="text-white/40">|</span>
           <span className="text-[#f59e0b] text-sm font-medium">FEC & Experience</span>
