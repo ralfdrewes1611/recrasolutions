@@ -19,7 +19,7 @@ const FLOWS = [
     description: 'Sanitair units voor parken, prijs of premium, smart-opties en maatwerk',
     icon: ShowerHead,
     color: '#0891b2',
-    image: 'https://images.unsplash.com/photo-1730071243836-c58104d7e4ba?w=1600&h=900&fit=crop',
+    image: '/sanitair-twin.jpeg',
   },
   {
     id: 'chalet',

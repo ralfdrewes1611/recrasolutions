@@ -11,7 +11,8 @@ from fastapi import APIRouter
 sanitair_router = APIRouter(prefix="/sanitair", tags=["Sanitair"])
 
 # Foto's (Unsplash) - camping sanitair + premium badkamers + sauna
-IMG_PREMIUM_HERO = "https://images.unsplash.com/photo-1730071243836-c58104d7e4ba?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600"
+IMG_PREMIUM_HERO = "/sanitair-twin.jpeg"
+IMG_SANITAIR_DARK = "/sanitair-dark.jpeg"
 IMG_INSTAP_HERO = "https://images.unsplash.com/photo-1638432054327-5aa32abbff67?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600"
 IMG_BATH_1 = "https://images.unsplash.com/photo-1651951646668-46562cfb4518?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200"
 IMG_BATH_2 = "https://images.unsplash.com/photo-1733426107854-ee00a25d72a7?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200"
@@ -52,7 +53,7 @@ PROFILES = [
         "afmetingen": "Circa 6 x 3 m, 2 douches + 2 toiletten + wastafels",
         "levertijd": "10-14 weken",
         "hero_image": IMG_PREMIUM_HERO,
-        "fotos": [IMG_BATH_1, IMG_BATH_2, IMG_BATH_3],
+        "fotos": [IMG_SANITAIR_DARK, IMG_BATH_1, IMG_BATH_2, IMG_BATH_3],
         "usps": [
             "Hoogwaardige, duurzame afwerking",
             "Solar-ready dak, klaar voor eigen opwek",
