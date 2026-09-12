@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -12,6 +12,14 @@ const FLOWS = [
     icon: Tent,
     color: '#70C26C',
     image: 'https://images.unsplash.com/photo-1496080174650-637e3f22fa03?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'sanitair',
+    label: 'Sanitair',
+    description: 'Sanitair units voor parken, prijs of premium, smart-opties en maatwerk',
+    icon: ShowerHead,
+    color: '#0891b2',
+    image: 'https://images.unsplash.com/photo-1730071243836-c58104d7e4ba?w=1600&h=900&fit=crop',
   },
   {
     id: 'chalet',

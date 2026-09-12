@@ -98,3 +98,13 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Nummer-badges (01/02..) van homepage-tegels verwijderd (FlowSelector.jsx).
 - Hero-badge tekst: "AI Partner Recreatie Platform".
 - Alle lange gedachtestreepjes en losse scheidingsstreepjes uit ZICHTBARE tekst verwijderd (frontend + backend static strings), vervangen door komma/middot/herformulering. Rekenkundige minus-operatoren bewust intact gelaten en geverifieerd.
+
+## 2026-06 Module Sanitair (v1)
+- Nieuwe hoofdcategorie "Sanitair" (tegel id: sanitair, kleur #0891b2, icoon ShowerHead), tussen Recreatie Infra en Chalet.
+- Backend: /app/backend/sanitair_catalog.py -> GET /api/sanitair/catalog (statisch, geen AI). Router in server.py.
+- Frontend: /app/frontend/src/SanitairWizard.jsx. Routing + deeplink-whitelist (?flow=sanitair) in App.js.
+- 2-staps flow: filtervraag prijs vs kwaliteit -> bijpassend partnerprofiel.
+- Keuzes gebruiker: (1b) indicatieve prijs "vanaf EUR"; (2a) beide profielen, Instap = "Binnenkort beschikbaar" (geen prijs); (3b) Smart-optiepakket als vaste bundel maar data per optie los (5 opties) klaar voor latere split; (4a) PMS-toegang als badge (EUR10/mnd tier, geen nieuwe integratie); (5a) Maatwerk-showcase met 3 voorbeelden + approval-veld (alleen approved==true getoond).
+- Toekomstige modules benoemd: Sauna, Ligbad/bubbelbad.
+- CTA "Vraag aan" -> bestaande /api/crm/leads met bron="sanitair", flow_type="sanitair". Getest e2e (lead opgeslagen, score 55).
+- Open punt: Instap-partner nog te kiezen; leads staan in-memory (_leads_store, bestaand ontwerp).
