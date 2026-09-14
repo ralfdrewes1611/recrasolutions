@@ -108,3 +108,12 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Toekomstige modules benoemd: Sauna, Ligbad/bubbelbad.
 - CTA "Vraag aan" -> bestaande /api/crm/leads met bron="sanitair", flow_type="sanitair". Getest e2e (lead opgeslagen, score 55).
 - Open punt: Instap-partner nog te kiezen; leads staan in-memory (_leads_store, bestaand ontwerp).
+
+## 2026-06 Module Pleisureworld (kennisevents & groepsreizen)
+- Nieuwe homepage-tegel "Pleisureworld" (id: pleisureworld, kleur #e4572e, icoon CalendarHeart), boven Rekreation.
+- Backend: /app/backend/pleisureworld_catalog.py -> GET /api/pleisureworld/catalog (statisch). Router in server.py.
+- Frontend: /app/frontend/src/PleisureworldWizard.jsx. Routing + deeplink (?flow=pleisureworld) in App.js.
+- 3 echte events van pleisureworld.nl: Inspiratietour Puy du Fou (groepsreis, 6-10 okt 2026), Kennistafel #7 XL Mini-resorts (17 nov 2026, Hardenberg), Nationale Netwerklunch (8 dec 2026, Fun Village Rotterdam).
+- Per event: type-filter, datum/duur/locatie/vertrek, highlights, ingesloten Google Maps (output=embed, geen key), externe "Boek ticket" + "Meer info" links, en interesse-lead -> /api/crm/leads bron="pleisureworld" (getest e2e).
+- Foto: pw-puydufou.webp + pw-netwerklunch.jpeg lokaal in public; mini-resorts = stockfoto (origineel was 300x200). Word-lid CTA -> pleisureworld.nl/partner-worden.
+- Fix: bare except (E722) in server.py regel 1227 -> except Exception.

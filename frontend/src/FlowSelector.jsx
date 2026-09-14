@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead, CalendarHeart,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -68,6 +68,14 @@ const FLOWS = [
     icon: Users,
     color: '#db2777',
     image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'pleisureworld',
+    label: 'Pleisureworld',
+    description: 'Kennisevents, kennistafels en groepsreizen van de Pleisureworld community, direct boekbaar',
+    icon: CalendarHeart,
+    color: '#e4572e',
+    image: '/pw-netwerklunch.jpeg',
   },
   {
     id: 'rekreation',
