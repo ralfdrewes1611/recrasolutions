@@ -117,3 +117,11 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Per event: type-filter, datum/duur/locatie/vertrek, highlights, ingesloten Google Maps (output=embed, geen key), externe "Boek ticket" + "Meer info" links, en interesse-lead -> /api/crm/leads bron="pleisureworld" (getest e2e).
 - Foto: pw-puydufou.webp + pw-netwerklunch.jpeg lokaal in public; mini-resorts = stockfoto (origineel was 300x200). Word-lid CTA -> pleisureworld.nl/partner-worden.
 - Fix: bare except (E722) in server.py regel 1227 -> except Exception.
+
+## 2026-06 Pleisureworld v2: beheer + deelnemers + capaciteit
+- Pleisureworld nu MongoDB-backed (collection pleisureworld_events, deelnemers embedded). Seed van 3 events bij lege collectie. Data PERSISTENT (overleeft herstart).
+- Backend endpoints (pleisureworld_catalog.py): GET /catalog (enriched met counts), POST /events, PUT /events/{id}, DELETE /events/{id}, POST /events/{id}/participants (capaciteit per type gecheckt -> 409 bij vol), DELETE /events/{id}/participants/{pid}.
+- Capaciteit per event: max_leveranciers + max_eigenaren; response geeft leveranciers_count/eigenaren_count/beschikbaar per type + bezet/plekken_totaal.
+- Frontend PleisureworldWizard.jsx: plekken-badge op kaart + avatar-stack; detail toont 2 capaciteitsbalken (Leveranciers / Camping-resort eigenaren), deelnemerslijst "Wie gaan er mee" met klikbare profielkaart -> LinkedIn + Community links; publieke aanmelding per type (POST participant + CRM-lead bron pleisureworld), disabled als vol.
+- Beheer: PleisureworldAdmin.jsx (zij-paneel via "Beheer"-knop in header): event CRUD + per event deelnemers toevoegen/verwijderen.
+- Getest: alle CRUD + 409-capaciteitslimiet via curl; detail/capaciteit/deelnemers/profiel/aanmelden/beheer via screenshots, geen JS-fouten.
