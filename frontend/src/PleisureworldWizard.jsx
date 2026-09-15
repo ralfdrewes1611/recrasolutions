@@ -3,8 +3,8 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import {
   ArrowLeft, Calendar, MapPin, Clock, Loader2, ExternalLink, Ticket, Send,
-  Sparkles, Users, Bus, GraduationCap, PartyPopper, ChevronRight, Globe, Heart,
-  Linkedin, Building2, UserPlus, Settings, Truck, Tent,
+  Users, Bus, GraduationCap, PartyPopper, ChevronRight, Globe, Heart,
+  Linkedin, Building2, UserPlus, Settings, Truck, Tent, Utensils, BedDouble, Coffee, CheckCircle2, Flag,
 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
@@ -81,9 +81,7 @@ export default function PleisureworldWizard({ onBack }) {
           <button onClick={onBack} className="flex items-center gap-2 text-sm text-[#3a2a20] hover:opacity-70" data-testid="pw-back-btn">
             <ArrowLeft size={16} /> Terug
           </button>
-          <div className="flex items-center gap-2 font-bold text-[#3a2a20]">
-            <Sparkles size={16} style={{ color: ACCENT }} /> Pleisureworld
-          </div>
+          <img src="/pleisureworld-logo.png" alt="Pleisureworld" className="h-7" />
           <button onClick={() => setShowAdmin(true)} className="text-xs text-[#8a7568] hover:text-[#3a2a20] flex items-center gap-1.5" data-testid="pw-admin-open">
             <Settings size={14} /> Beheer
           </button>
@@ -216,6 +214,17 @@ export default function PleisureworldWizard({ onBack }) {
                   )}
                 </div>
 
+                {/* Reisprogramma */}
+                {active.itinerary?.length > 0 && (
+                  <div className="mb-5" data-testid="pw-itinerary">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Bus size={15} style={{ color: ACCENT }} />
+                      <h3 className="text-sm font-bold text-[#3a2a20]">Reisprogramma</h3>
+                    </div>
+                    <Itinerary stops={active.itinerary} />
+                  </div>
+                )}
+
                 {/* Aanmelden */}
                 <div className="flex flex-col sm:flex-row gap-2 mb-3">
                   <Button onClick={() => setRegType('eigenaar')} disabled={active.beschikbaar_eigenaren <= 0} className="flex-1 text-white font-semibold disabled:opacity-40" style={{ background: ACCENT }} data-testid="pw-reg-eigenaar">
@@ -305,6 +314,52 @@ export default function PleisureworldWizard({ onBack }) {
       {showAdmin && (
         <PleisureworldAdmin events={data.events} onClose={() => setShowAdmin(false)} onChanged={load} />
       )}
+    </div>
+  );
+}
+
+const STOP_ICON = { verzamelen: Flag, reis: Bus, eten: Utensils, bezoek: MapPin, overnachting: BedDouble, vrij: Coffee };
+
+function Itinerary({ stops = [] }) {
+  const days = [];
+  stops.forEach(s => {
+    const d = days.find(x => x.day === s.day);
+    if (d) d.items.push(s); else days.push({ day: s.day, items: [s] });
+  });
+  return (
+    <div className="space-y-4">
+      {days.map((d, di) => (
+        <div key={di}>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#3a2a20] mb-2">{d.day}</div>
+          <div className="relative pl-5 space-y-3 border-l-2 border-[#eadfd8]">
+            {d.items.map((s, i) => {
+              const Icon = STOP_ICON[s.type] || MapPin;
+              return (
+                <div key={i} className="relative" data-testid="pw-itinerary-stop">
+                  <span className="absolute -left-[27px] top-0 w-5 h-5 rounded-full flex items-center justify-center bg-white border-2" style={{ borderColor: ACCENT }}>
+                    <Icon size={10} style={{ color: ACCENT }} />
+                  </span>
+                  <div className="flex items-baseline gap-2">
+                    {s.time && <span className="text-xs font-bold text-[#3a2a20] tabular-nums">{s.time}</span>}
+                    <span className="text-sm font-semibold text-[#3a2a20]">{s.title}</span>
+                  </div>
+                  {s.location && (
+                    <a
+                      href={s.maps_query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.maps_query)}` : undefined}
+                      target={s.maps_query ? '_blank' : undefined}
+                      rel="noreferrer"
+                      className={`inline-flex items-center gap-1 text-[11px] ${s.maps_query ? 'text-[#0a66c2] hover:underline' : 'text-[#8a7568]'}`}
+                    >
+                      <MapPin size={11} /> {s.location}
+                    </a>
+                  )}
+                  {s.description && <p className="text-[11px] text-[#6a564a] leading-snug mt-0.5">{s.description}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

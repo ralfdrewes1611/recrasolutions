@@ -53,6 +53,17 @@ class Participant(BaseModel):
     community_url: str = ""
 
 
+class ItineraryStop(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    day: str = ""           # bv. "Dag 1 · di 6 okt"
+    time: str = ""          # bv. "07:00"
+    type: str = "bezoek"    # verzamelen | reis | eten | bezoek | overnachting | vrij
+    title: str = ""
+    location: str = ""
+    maps_query: str = ""
+    description: str = ""
+
+
 class EventBase(BaseModel):
     model_config = ConfigDict(extra="ignore")
     type: str = "kennistafel"          # kennistafel | groepsreis | netwerk
@@ -74,6 +85,7 @@ class EventBase(BaseModel):
     featured: bool = False
     max_leveranciers: int = 10
     max_eigenaren: int = 30
+    itinerary: List[ItineraryStop] = []
 
 
 INTRO = {
@@ -98,6 +110,73 @@ TYPES = [
 IMG_PUYDUFOU = "/pw-puydufou.webp"
 IMG_MINIRESORTS = "https://images.unsplash.com/photo-1759150594926-69079830088f?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600"
 IMG_NETWERKLUNCH = "/pw-netwerklunch.jpeg"
+
+ITINERARY_PUYDUFOU = [
+    {"day": "Dag 1 · di 6 okt", "time": "07:00", "type": "verzamelen", "title": "Verzamelen & ontvangst",
+     "location": "Rotterdam Centraal", "maps_query": "Rotterdam Centraal Station",
+     "description": "Verzamelpunt bij de hoofdingang, ontvangst met koffie en een korte kennismaking met de groep."},
+    {"day": "Dag 1 · di 6 okt", "time": "07:30", "type": "reis", "title": "Vertrek per luxe touringcar",
+     "location": "Rotterdam CS → Frankrijk", "maps_query": "",
+     "description": "Comfortabele heenreis met onderweg toelichting op het programma."},
+    {"day": "Dag 1 · di 6 okt", "time": "12:30", "type": "eten", "title": "Lunchstop onderweg",
+     "location": "Noord-Frankrijk", "maps_query": "",
+     "description": "Gezamenlijke lunch tijdens een tussenstop om de benen te strekken."},
+    {"day": "Dag 1 · di 6 okt", "time": "18:00", "type": "overnachting", "title": "Aankomst & inchecken hotel",
+     "location": "Hotel nabij Puy du Fou", "maps_query": "Puy du Fou hotels",
+     "description": "Inchecken en even bijkomen voor het diner."},
+    {"day": "Dag 1 · di 6 okt", "time": "19:30", "type": "eten", "title": "Welkomstdiner",
+     "location": "Hotelrestaurant", "maps_query": "",
+     "description": "Gezamenlijk diner en informeel netwerken met de groep."},
+
+    {"day": "Dag 2 · wo 7 okt", "time": "08:00", "type": "eten", "title": "Ontbijt", "location": "Hotel", "maps_query": "",
+     "description": "Uitgebreid ontbijt voor een volle dag inspiratie."},
+    {"day": "Dag 2 · wo 7 okt", "time": "09:30", "type": "bezoek", "title": "VIP-tour Puy du Fou",
+     "location": "Puy du Fou, Les Epesses", "maps_query": "Puy du Fou, Les Epesses, France",
+     "description": "Exclusieve tour achter de schermen: storytelling, theming en gastbeleving van wereldklasse."},
+    {"day": "Dag 2 · wo 7 okt", "time": "13:00", "type": "eten", "title": "Lunch in het park",
+     "location": "Puy du Fou", "maps_query": "",
+     "description": "Lunch tussen de shows door."},
+    {"day": "Dag 2 · wo 7 okt", "time": "20:00", "type": "bezoek", "title": "Avondshow Cinéscénie",
+     "location": "Puy du Fou", "maps_query": "",
+     "description": "De legendarische avondvoorstelling, een van de grootste ter wereld."},
+
+    {"day": "Dag 3 · do 8 okt", "time": "08:00", "type": "eten", "title": "Ontbijt & uitchecken", "location": "Hotel", "maps_query": "",
+     "description": "Ontbijt en koffers in de bus."},
+    {"day": "Dag 3 · do 8 okt", "time": "10:00", "type": "reis", "title": "Transfer naar Salon Atlantica",
+     "location": "Richting Nantes", "maps_query": "Nantes, France",
+     "description": "Reis naar de internationale vakbeurs."},
+    {"day": "Dag 3 · do 8 okt", "time": "13:00", "type": "eten", "title": "Lunch", "location": "Nantes", "maps_query": "",
+     "description": "Lunch voor aanvang van de beurs."},
+    {"day": "Dag 3 · do 8 okt", "time": "14:00", "type": "bezoek", "title": "Vakbeurs Salon Atlantica",
+     "location": "Salon Atlantica", "maps_query": "Salon Atlantica",
+     "description": "Nieuwste trends, leveranciers en concepten voor leisure en verblijfsrecreatie."},
+    {"day": "Dag 3 · do 8 okt", "time": "19:30", "type": "eten", "title": "Netwerkdiner",
+     "location": "Nantes", "maps_query": "",
+     "description": "Diner met de groep en ruimte om ideeen uit te wisselen."},
+
+    {"day": "Dag 4 · vr 9 okt", "time": "09:00", "type": "bezoek", "title": "Vervolg beurs & inspiratiebezoeken",
+     "location": "Salon Atlantica e.o.", "maps_query": "",
+     "description": "Verdiepende gesprekken en best-practice bezoeken in de omgeving."},
+    {"day": "Dag 4 · vr 9 okt", "time": "13:00", "type": "eten", "title": "Lunch", "location": "Onderweg", "maps_query": "",
+     "description": "Gezamenlijke lunch."},
+    {"day": "Dag 4 · vr 9 okt", "time": "15:00", "type": "bezoek", "title": "Bezoek voorbeeldpark",
+     "location": "Regio Frankrijk", "maps_query": "",
+     "description": "Rondleiding bij een toonaangevend recreatiebedrijf."},
+    {"day": "Dag 4 · vr 9 okt", "time": "19:00", "type": "vrij", "title": "Avond ter vrije invulling",
+     "location": "Hotel / centrum", "maps_query": "",
+     "description": "Tijd voor eigen invulling en informeel netwerken."},
+
+    {"day": "Dag 5 · za 10 okt", "time": "08:00", "type": "eten", "title": "Ontbijt & uitchecken", "location": "Hotel", "maps_query": "",
+     "description": "Laatste ontbijt voordat we terugreizen."},
+    {"day": "Dag 5 · za 10 okt", "time": "09:00", "type": "reis", "title": "Terugreis naar Nederland",
+     "location": "Frankrijk → Rotterdam", "maps_query": "",
+     "description": "Terugreis per touringcar."},
+    {"day": "Dag 5 · za 10 okt", "time": "13:00", "type": "eten", "title": "Lunchstop onderweg", "location": "Onderweg", "maps_query": "",
+     "description": "Laatste gezamenlijke lunch."},
+    {"day": "Dag 5 · za 10 okt", "time": "19:00", "type": "verzamelen", "title": "Aankomst",
+     "location": "Rotterdam Centraal", "maps_query": "Rotterdam Centraal Station",
+     "description": "Einde van een inspirerende reis, tot de volgende keer!"},
+]
 
 
 def _p(naam, deelnemer_type, organisatie, functie, linkedin_url="", community_url=""):
@@ -133,6 +212,7 @@ SEED_EVENTS = [
         "book_url": "https://pleisureworld.nl/product/inspiratietour-salon-atlantica-vip-tour-puy-du-fou-6-t-m-10-oktober-2026/",
         "info_url": "https://pleisureworld.nl/event/6-t-m-10-oktober-2026-inspiratietour-salon-atlantica-vip-tour-puy-du-fou/",
         "featured": True, "max_leveranciers": 8, "max_eigenaren": 20,
+        "itinerary": ITINERARY_PUYDUFOU,
         "participants": [
             _p("Richard Otten", "leverancier", "Pleisureworld", "Host & adviseur", "https://www.linkedin.com/in/richardotten/"),
             _p("Sanne de Vries", "eigenaar", "Vakantiepark De Veluwe", "Eigenaar", "https://www.linkedin.com/"),
@@ -200,6 +280,17 @@ async def _seed_if_empty():
         logger.info(f"Seeded {len(SEED_EVENTS)} Pleisureworld events")
 
 
+async def _ensure_itinerary():
+    """Patch bestaand groepsreis-event met reisprogramma als het nog ontbreekt."""
+    db = get_db()
+    ev = await db.pleisureworld_events.find_one({"id": "inspiratietour-puy-du-fou-2026"})
+    if ev is not None and not ev.get("itinerary"):
+        await db.pleisureworld_events.update_one(
+            {"id": "inspiratietour-puy-du-fou-2026"},
+            {"$set": {"itinerary": ITINERARY_PUYDUFOU}},
+        )
+
+
 def _enrich(ev: dict) -> dict:
     parts = ev.get("participants", []) or []
     lev = [p for p in parts if p.get("deelnemer_type") == "leverancier"]
@@ -220,6 +311,7 @@ def _enrich(ev: dict) -> dict:
 @pleisureworld_router.get("/catalog")
 async def get_catalog():
     await _seed_if_empty()
+    await _ensure_itinerary()
     db = get_db()
     events = await db.pleisureworld_events.find({}, {"_id": 0}).sort("date_start", 1).to_list(200)
     events = [_enrich(e) for e in events]
@@ -273,6 +365,8 @@ async def update_event(event_id: str, event: EventBase):
     if not existing:
         raise HTTPException(status_code=404, detail="Event niet gevonden")
     update = {**event.model_dump(), "updated_at": _now()}
+    if not update.get("itinerary"):
+        update.pop("itinerary", None)  # bewaar bestaand programma bij beheer-edits
     await db.pleisureworld_events.update_one({"id": event_id}, {"$set": update})
     doc = await db.pleisureworld_events.find_one({"id": event_id}, {"_id": 0})
     return _enrich(doc)

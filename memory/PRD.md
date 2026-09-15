@@ -125,3 +125,8 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Frontend PleisureworldWizard.jsx: plekken-badge op kaart + avatar-stack; detail toont 2 capaciteitsbalken (Leveranciers / Camping-resort eigenaren), deelnemerslijst "Wie gaan er mee" met klikbare profielkaart -> LinkedIn + Community links; publieke aanmelding per type (POST participant + CRM-lead bron pleisureworld), disabled als vol.
 - Beheer: PleisureworldAdmin.jsx (zij-paneel via "Beheer"-knop in header): event CRUD + per event deelnemers toevoegen/verwijderen.
 - Getest: alle CRUD + 409-capaciteitslimiet via curl; detail/capaciteit/deelnemers/profiel/aanmelden/beheer via screenshots, geen JS-fouten.
+
+## 2026-06 Pleisureworld v3: reisprogramma + eigen logo
+- Eigen Pleisureworld-logo in header (public/pleisureworld-logo.png + -white.png van hun site); AI-sterretje (Sparkles) verwijderd, import opgeschoond.
+- Reisprogramma/itinerary: ItineraryStop model + itinerary-veld op events. 22-stops programma voor de Puy du Fou-groepsreis geseed. Types: verzamelen/reis/eten/bezoek/overnachting/vrij. _ensure_itinerary() patcht bestaand Mongo-event; update_event bewaart itinerary bij lege payload (beheer-edits wissen het niet).
+- Frontend: Itinerary timeline component in detail-modal (dag-headers, tijd, type-icoon, klikbare Google Maps-locatie, beschrijving). Getest: 22 stops renderen, logo zichtbaar, geen JS-fouten.
