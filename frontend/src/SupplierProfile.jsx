@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { X, ExternalLink, Award, Mic, BookOpen, Star, Users, Clock, Package, ChevronRight, Trophy, Heart } from 'lucide-react';
+import { X, ExternalLink, Award, Mic, BookOpen, Star, Users, Clock, Package, ChevronRight, Trophy, Heart, Box, Maximize2 } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -17,6 +17,7 @@ export default function SupplierProfile({ partnerId, onClose }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dynamicTop3, setDynamicTop3] = useState(null);
+  const [lightbox, setLightbox] = useState(null);
 
   useEffect(() => {
     if (!partnerId) return;
@@ -198,6 +199,40 @@ export default function SupplierProfile({ partnerId, onClose }) {
                 </div>
               )}
 
+              {/* 3D Renders galerij (3D Warehouse) */}
+              {profile.renders_3d?.length > 0 && (
+                <div data-testid="renders-3d-section">
+                  <h3 className="text-sm font-bold text-[#333] flex items-center gap-1.5 mb-1">
+                    <Box size={14} className="text-[#244628]" />
+                    3D-renders & modellen
+                  </h3>
+                  <p className="text-[11px] text-[#999] mb-3">
+                    Officiele Madino SketchUp-modellen. Klik om te vergroten of open het 3D-model{profile.renders_bron ? ` via ${profile.renders_bron}` : ''}.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2" data-testid="renders-3d-grid">
+                    {profile.renders_3d.map((r, i) => (
+                      <div key={i} className="group relative rounded-xl overflow-hidden border border-[#e5e2d9] bg-white" data-testid={`render-3d-${i}`}>
+                        <div className="relative aspect-video bg-[#f0ede6] overflow-hidden">
+                          <img src={r.image} alt={r.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                          <button onClick={() => setLightbox(r)} className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 backdrop-blur flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition" title="Vergroten" data-testid={`render-3d-zoom-${i}`}>
+                            <Maximize2 size={13} />
+                          </button>
+                          {r.categorie && <span className="absolute bottom-2 left-2 text-[9px] font-bold uppercase tracking-wider bg-white/90 text-[#244628] px-1.5 py-0.5 rounded">{r.categorie}</span>}
+                        </div>
+                        <div className="p-2.5">
+                          <div className="text-[11px] font-semibold text-[#333] leading-snug line-clamp-1">{r.title}</div>
+                          {r.model_url && (
+                            <a href={r.model_url} target="_blank" rel="noreferrer" onClick={() => trackClick(partnerId, profile.name, 'render_3d_click')} className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#244628] hover:underline" data-testid={`render-3d-link-${i}`}>
+                              <Box size={11} /> Bekijk 3D-model <ExternalLink size={9} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Events */}
               {profile.deelname?.length > 0 && (
                 <div data-testid="events-section">
@@ -238,6 +273,26 @@ export default function SupplierProfile({ partnerId, onClose }) {
           </>
         )}
       </div>
+
+      {/* Lightbox voor 3D-renders */}
+      {lightbox && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4" onClick={(e) => { e.stopPropagation(); setLightbox(null); }} data-testid="render-3d-lightbox">
+          <div className="max-w-3xl w-full" onClick={e => e.stopPropagation()}>
+            <img src={lightbox.image} alt={lightbox.title} className="w-full h-auto rounded-xl" />
+            <div className="flex items-center justify-between mt-3">
+              <div className="text-white text-sm font-semibold">{lightbox.title}</div>
+              <div className="flex items-center gap-2">
+                {lightbox.model_url && (
+                  <a href={lightbox.model_url} target="_blank" rel="noreferrer" className="text-xs font-semibold bg-[#70C26C] text-[#244628] px-3 py-1.5 rounded-lg flex items-center gap-1" data-testid="lightbox-model-link">
+                    <Box size={13} /> Open 3D-model
+                  </a>
+                )}
+                <button onClick={() => setLightbox(null)} className="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center" data-testid="lightbox-close"><X size={16} /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

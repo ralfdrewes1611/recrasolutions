@@ -130,3 +130,10 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Eigen Pleisureworld-logo in header (public/pleisureworld-logo.png + -white.png van hun site); AI-sterretje (Sparkles) verwijderd, import opgeschoond.
 - Reisprogramma/itinerary: ItineraryStop model + itinerary-veld op events. 22-stops programma voor de Puy du Fou-groepsreis geseed. Types: verzamelen/reis/eten/bezoek/overnachting/vrij. _ensure_itinerary() patcht bestaand Mongo-event; update_event bewaart itinerary bij lege payload (beheer-edits wissen het niet).
 - Frontend: Itinerary timeline component in detail-modal (dag-headers, tijd, type-icoon, klikbare Google Maps-locatie, beschrijving). Getest: 22 stops renderen, logo zichtbaar, geen JS-fouten.
+
+## 2026-06 Madino 3D-renders (3D Warehouse)
+- 8 echte Madino studio-renders (910x512) opgehaald via 3D Warehouse binaries (bot_lt_wp_ao studioviewstyle) -> /app/frontend/public/madino/*.jpg.
+- Backend partner_profiles.py: MADINO_RENDERS (8) + MADINO_TOP_PRODUCTEN (3 echte modellen) + _ensure_madino_renders() migratie die Madino Mongo-doc patcht (renders_3d, top_producten, hero) als renders_3d ontbreekt; hook in GET /partners/profiles/{id}.
+- Frontend SupplierProfile.jsx: generieke "3D-renders & modellen" galerij (alleen als profile.renders_3d bestaat) met categorie-badge, lightbox (Maximize2) en "Bekijk 3D-model" link-out naar 3dwarehouse.sketchup.com/model/{id}. Top-3 producten kregen model_url.
+- Getest: API (8 renders, images 200) + visueel via Partner-beheer > Madino > Bekijk. Geen JS-fouten.
+- Vervolg: hi-res eigen renders van Madino kunnen de 3DW-thumbs vervangen; evt. GLB/USDZ (beschikbaar op 3DW) voor interactieve <model-viewer> 3D.

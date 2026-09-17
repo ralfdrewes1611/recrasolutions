@@ -703,6 +703,44 @@ async def _ensure_seeded():
     _seeded = True
 
 
+_MODEL_BASE = "https://3dwarehouse.sketchup.com/model/"
+MADINO_RENDERS = [
+    {"title": "Boavista Outdoor Lounge Set", "image": "/madino/boavista-lounge.jpg", "model_url": _MODEL_BASE + "a53485d6-14eb-44a1-a0d6-3d119c0b331a", "categorie": "Lounge"},
+    {"title": "Colma / Premium Dining Set 6-persoons", "image": "/madino/colma-dining-6p.jpg", "model_url": _MODEL_BASE + "f4465332-7e69-4af9-831f-9dd87e1c265b", "categorie": "Dining"},
+    {"title": "Mexico Double Daybed", "image": "/madino/mexico-daybed.jpg", "model_url": _MODEL_BASE + "b514895b-0419-4286-b1a8-01759792c0c3", "categorie": "Daybed"},
+    {"title": "Move Deluxe Louvered Pergola (zand)", "image": "/madino/move-pergola-sand.jpg", "model_url": _MODEL_BASE + "f67c4cef-e9ac-44da-b121-4ca186a3f08a", "categorie": "Pergola"},
+    {"title": "Advance Louvered Pergola (antraciet)", "image": "/madino/advance-pergola.jpg", "model_url": _MODEL_BASE + "e904a482-e328-48b6-b3d4-8974163d81fa", "categorie": "Pergola"},
+    {"title": "Boavista Sectional Sofa (grijs)", "image": "/madino/boavista-sofa-grey.jpg", "model_url": _MODEL_BASE + "6bc9dbd3-07ae-4ae8-96be-76ee501d7035", "categorie": "Lounge"},
+    {"title": "Stripe / Dublin Dining Set 4-persoons", "image": "/madino/stripe-dublin-4p.jpg", "model_url": _MODEL_BASE + "ad61070e-2e66-48dc-949b-7b8951217902", "categorie": "Dining"},
+    {"title": "Premium Parasol Ø300", "image": "/madino/premium-parasol.jpg", "model_url": _MODEL_BASE + "726d9f9c-635b-459d-b03e-0f596d7ae8d8", "categorie": "Parasol"},
+]
+MADINO_TOP_PRODUCTEN = [
+    {"id": "madino-boavista-lounge", "name": "Boavista Outdoor Lounge Set", "prijs": 4850, "image": "/madino/boavista-lounge.jpg",
+     "model_url": _MODEL_BASE + "a53485d6-14eb-44a1-a0d6-3d119c0b331a", "reden": "Premium favoriet, modulaire loungebank met Sunbrella", "configuraties": 210},
+    {"id": "madino-colma-dining-6p", "name": "Colma / Premium Dining Set (6p)", "prijs": 3750, "image": "/madino/colma-dining-6p.jpg",
+     "model_url": _MODEL_BASE + "f4465332-7e69-4af9-831f-9dd87e1c265b", "reden": "Robuuste 6-persoons dining set voor familie-chalets", "configuraties": 168},
+    {"id": "madino-mexico-daybed", "name": "Mexico Double Daybed", "prijs": 2950, "image": "/madino/mexico-daybed.jpg",
+     "model_url": _MODEL_BASE + "b514895b-0419-4286-b1a8-01759792c0c3", "reden": "Wow-factor bij premium accommodatie", "configuraties": 96},
+]
+
+
+async def _ensure_madino_renders():
+    """Voeg echte Madino 3D Warehouse renders + producten toe als ze nog ontbreken."""
+    db = _get_db()
+    doc = await db.partner_profiles.find_one({"id": "madino"})
+    if doc is not None and not doc.get("renders_3d"):
+        await db.partner_profiles.update_one(
+            {"id": "madino"},
+            {"$set": {
+                "renders_3d": MADINO_RENDERS,
+                "top_producten": MADINO_TOP_PRODUCTEN,
+                "hero_image": "/madino/boavista-lounge.jpg",
+                "renders_bron": "3D Warehouse (SketchUp)",
+                "renders_bron_url": "https://3dwarehouse.sketchup.com/by/madino",
+            }},
+        )
+
+
 def _clean(doc: dict) -> dict:
     """Strip MongoDB _id from response."""
     if not doc:
@@ -751,6 +789,7 @@ async def get_all_profiles():
 async def get_partner_profile(partner_id: str):
     """Gedetailleerd leveranciersprofiel - leest uit MongoDB met fallback naar seed-dict."""
     await _ensure_seeded()
+    await _ensure_madino_renders()
     db = _get_db()
     profile = await db.partner_profiles.find_one({"id": partner_id}, {"_id": 0})
     if not profile:
