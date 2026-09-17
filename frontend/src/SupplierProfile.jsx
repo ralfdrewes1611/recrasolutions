@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { X, ExternalLink, Award, Mic, BookOpen, Star, Users, Clock, Package, ChevronRight, Trophy, Heart, Box, Maximize2 } from 'lucide-react';
+import { X, ExternalLink, Award, Mic, BookOpen, Star, Users, Clock, Package, ChevronRight, Trophy, Heart, Box, Maximize2, Rotate3d } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -18,6 +18,7 @@ export default function SupplierProfile({ partnerId, onClose }) {
   const [loading, setLoading] = useState(true);
   const [dynamicTop3, setDynamicTop3] = useState(null);
   const [lightbox, setLightbox] = useState(null);
+  const [view3d, setView3d] = useState(null);
 
   useEffect(() => {
     if (!partnerId) return;
@@ -191,6 +192,11 @@ export default function SupplierProfile({ partnerId, onClose }) {
                           <div className="flex items-center gap-2 mt-1">
                             {prod.prijs && <span className="text-xs font-bold text-[#70C26C]">€ {prod.prijs.toLocaleString('nl-NL')}</span>}
                             <span className="text-[10px] text-[#777] bg-[#FDF9ED] px-1.5 py-0.5 rounded">{(prod.configuraties || 0).toLocaleString('nl-NL')}x gekozen</span>
+                            {prod.model_glb && (
+                              <button onClick={() => setView3d(prod)} className="text-[10px] font-bold text-white bg-[#244628] px-2 py-0.5 rounded inline-flex items-center gap-1 hover:bg-[#1a3420]" data-testid={`top-product-3d-${i}`}>
+                                <Rotate3d size={11} /> 3D &amp; AR
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -221,11 +227,18 @@ export default function SupplierProfile({ partnerId, onClose }) {
                         </div>
                         <div className="p-2.5">
                           <div className="text-[11px] font-semibold text-[#333] leading-snug line-clamp-1">{r.title}</div>
-                          {r.model_url && (
-                            <a href={r.model_url} target="_blank" rel="noreferrer" onClick={() => trackClick(partnerId, profile.name, 'render_3d_click')} className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#244628] hover:underline" data-testid={`render-3d-link-${i}`}>
-                              <Box size={11} /> Bekijk 3D-model <ExternalLink size={9} />
-                            </a>
-                          )}
+                          <div className="flex items-center gap-2 mt-1">
+                            {r.model_glb && (
+                              <button onClick={() => setView3d(r)} className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-[#244628] px-2 py-0.5 rounded hover:bg-[#1a3420]" data-testid={`render-3d-view-${i}`}>
+                                <Rotate3d size={11} /> 3D &amp; AR
+                              </button>
+                            )}
+                            {r.model_url && (
+                              <a href={r.model_url} target="_blank" rel="noreferrer" onClick={() => trackClick(partnerId, profile.name, 'render_3d_click')} className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#777] hover:text-[#244628]" data-testid={`render-3d-link-${i}`}>
+                                3D Warehouse <ExternalLink size={9} />
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -290,6 +303,35 @@ export default function SupplierProfile({ partnerId, onClose }) {
                 <button onClick={() => setLightbox(null)} className="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center" data-testid="lightbox-close"><X size={16} /></button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Interactieve 3D / AR viewer */}
+      {view3d && (
+        <div className="fixed inset-0 z-[70] bg-black/95 flex flex-col" data-testid="model-viewer-modal">
+          <div className="flex items-center justify-between px-4 py-3 text-white flex-shrink-0">
+            <div className="text-sm font-semibold flex items-center gap-2"><Rotate3d size={16} className="text-[#70C26C]" /> {view3d.title || view3d.name} <span className="text-white/40 text-xs font-normal">· Madino 3D</span></div>
+            <div className="flex items-center gap-2">
+              {view3d.model_url && (
+                <a href={view3d.model_url} target="_blank" rel="noreferrer" className="text-xs text-white/70 hover:text-white flex items-center gap-1">3D Warehouse <ExternalLink size={11} /></a>
+              )}
+              <button onClick={() => setView3d(null)} className="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25" data-testid="model-viewer-close"><X size={16} /></button>
+            </div>
+          </div>
+          <model-viewer
+            src={view3d.model_glb}
+            poster={view3d.image}
+            camera-controls={true}
+            auto-rotate={true}
+            ar={true}
+            ar-modes="webxr scene-viewer quick-look"
+            shadow-intensity="1"
+            exposure="1.1"
+            camera-orbit="45deg 65deg auto"
+            style={{ width: '100%', flex: 1, background: 'radial-gradient(circle at 50% 40%, #2a2a2a, #0d0d0d)' }}
+          />
+          <div className="px-4 py-3 text-center text-white/60 text-xs flex-shrink-0">
+            Sleep om te draaien · scroll om te zoomen · op mobiel tik je op de AR-knop om het meubel in jouw eigen ruimte te plaatsen
           </div>
         </div>
       )}

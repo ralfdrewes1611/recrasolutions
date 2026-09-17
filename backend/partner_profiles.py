@@ -705,10 +705,10 @@ async def _ensure_seeded():
 
 _MODEL_BASE = "https://3dwarehouse.sketchup.com/model/"
 MADINO_RENDERS = [
-    {"title": "Boavista Outdoor Lounge Set", "image": "/madino/boavista-lounge.jpg", "model_url": _MODEL_BASE + "a53485d6-14eb-44a1-a0d6-3d119c0b331a", "categorie": "Lounge"},
-    {"title": "Colma / Premium Dining Set 6-persoons", "image": "/madino/colma-dining-6p.jpg", "model_url": _MODEL_BASE + "f4465332-7e69-4af9-831f-9dd87e1c265b", "categorie": "Dining"},
-    {"title": "Mexico Double Daybed", "image": "/madino/mexico-daybed.jpg", "model_url": _MODEL_BASE + "b514895b-0419-4286-b1a8-01759792c0c3", "categorie": "Daybed"},
-    {"title": "Move Deluxe Louvered Pergola (zand)", "image": "/madino/move-pergola-sand.jpg", "model_url": _MODEL_BASE + "f67c4cef-e9ac-44da-b121-4ca186a3f08a", "categorie": "Pergola"},
+    {"title": "Boavista Outdoor Lounge Set", "image": "/madino/boavista-lounge.jpg", "model_url": _MODEL_BASE + "a53485d6-14eb-44a1-a0d6-3d119c0b331a", "model_glb": "/madino/boavista-lounge.glb", "categorie": "Lounge"},
+    {"title": "Colma / Premium Dining Set 6-persoons", "image": "/madino/colma-dining-6p.jpg", "model_url": _MODEL_BASE + "f4465332-7e69-4af9-831f-9dd87e1c265b", "model_glb": "/madino/colma-dining-6p.glb", "categorie": "Dining"},
+    {"title": "Mexico Double Daybed", "image": "/madino/mexico-daybed.jpg", "model_url": _MODEL_BASE + "b514895b-0419-4286-b1a8-01759792c0c3", "model_glb": "/madino/mexico-daybed.glb", "categorie": "Daybed"},
+    {"title": "Move Deluxe Louvered Pergola (zand)", "image": "/madino/move-pergola-sand.jpg", "model_url": _MODEL_BASE + "f67c4cef-e9ac-44da-b121-4ca186a3f08a", "model_glb": "/madino/move-pergola-sand.glb", "categorie": "Pergola"},
     {"title": "Advance Louvered Pergola (antraciet)", "image": "/madino/advance-pergola.jpg", "model_url": _MODEL_BASE + "e904a482-e328-48b6-b3d4-8974163d81fa", "categorie": "Pergola"},
     {"title": "Boavista Sectional Sofa (grijs)", "image": "/madino/boavista-sofa-grey.jpg", "model_url": _MODEL_BASE + "6bc9dbd3-07ae-4ae8-96be-76ee501d7035", "categorie": "Lounge"},
     {"title": "Stripe / Dublin Dining Set 4-persoons", "image": "/madino/stripe-dublin-4p.jpg", "model_url": _MODEL_BASE + "ad61070e-2e66-48dc-949b-7b8951217902", "categorie": "Dining"},
@@ -716,19 +716,19 @@ MADINO_RENDERS = [
 ]
 MADINO_TOP_PRODUCTEN = [
     {"id": "madino-boavista-lounge", "name": "Boavista Outdoor Lounge Set", "prijs": 4850, "image": "/madino/boavista-lounge.jpg",
-     "model_url": _MODEL_BASE + "a53485d6-14eb-44a1-a0d6-3d119c0b331a", "reden": "Premium favoriet, modulaire loungebank met Sunbrella", "configuraties": 210},
+     "model_url": _MODEL_BASE + "a53485d6-14eb-44a1-a0d6-3d119c0b331a", "model_glb": "/madino/boavista-lounge.glb", "reden": "Premium favoriet, modulaire loungebank met Sunbrella", "configuraties": 210},
     {"id": "madino-colma-dining-6p", "name": "Colma / Premium Dining Set (6p)", "prijs": 3750, "image": "/madino/colma-dining-6p.jpg",
-     "model_url": _MODEL_BASE + "f4465332-7e69-4af9-831f-9dd87e1c265b", "reden": "Robuuste 6-persoons dining set voor familie-chalets", "configuraties": 168},
+     "model_url": _MODEL_BASE + "f4465332-7e69-4af9-831f-9dd87e1c265b", "model_glb": "/madino/colma-dining-6p.glb", "reden": "Robuuste 6-persoons dining set voor familie-chalets", "configuraties": 168},
     {"id": "madino-mexico-daybed", "name": "Mexico Double Daybed", "prijs": 2950, "image": "/madino/mexico-daybed.jpg",
-     "model_url": _MODEL_BASE + "b514895b-0419-4286-b1a8-01759792c0c3", "reden": "Wow-factor bij premium accommodatie", "configuraties": 96},
+     "model_url": _MODEL_BASE + "b514895b-0419-4286-b1a8-01759792c0c3", "model_glb": "/madino/mexico-daybed.glb", "reden": "Wow-factor bij premium accommodatie", "configuraties": 96},
 ]
 
 
 async def _ensure_madino_renders():
-    """Voeg echte Madino 3D Warehouse renders + producten toe als ze nog ontbreken."""
+    """Voeg echte Madino 3D Warehouse renders/GLB's + producten toe (versie-gestuurd)."""
     db = _get_db()
     doc = await db.partner_profiles.find_one({"id": "madino"})
-    if doc is not None and not doc.get("renders_3d"):
+    if doc is not None and doc.get("renders_v") != 2:
         await db.partner_profiles.update_one(
             {"id": "madino"},
             {"$set": {
@@ -737,6 +737,7 @@ async def _ensure_madino_renders():
                 "hero_image": "/madino/boavista-lounge.jpg",
                 "renders_bron": "3D Warehouse (SketchUp)",
                 "renders_bron_url": "https://3dwarehouse.sketchup.com/by/madino",
+                "renders_v": 2,
             }},
         )
 

@@ -137,3 +137,11 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Frontend SupplierProfile.jsx: generieke "3D-renders & modellen" galerij (alleen als profile.renders_3d bestaat) met categorie-badge, lightbox (Maximize2) en "Bekijk 3D-model" link-out naar 3dwarehouse.sketchup.com/model/{id}. Top-3 producten kregen model_url.
 - Getest: API (8 renders, images 200) + visueel via Partner-beheer > Madino > Bekijk. Geen JS-fouten.
 - Vervolg: hi-res eigen renders van Madino kunnen de 3DW-thumbs vervangen; evt. GLB/USDZ (beschikbaar op 3DW) voor interactieve <model-viewer> 3D.
+
+## 2026-06 Madino interactief 3D + AR (model-viewer)
+- GLB-modellen (6-17MB) opgehaald van 3D Warehouse -> /app/frontend/public/madino/*.glb (boavista-lounge, colma-dining-6p, mexico-daybed, move-pergola-sand).
+- model-viewer 3.5.0 via CDN in public/index.html.
+- Backend partner_profiles.py: model_glb toegevoegd aan 4 renders + 3 top_producten; migratie versie-gestuurd (renders_v=2) zodat GLB-paden re-applied worden.
+- SupplierProfile.jsx: "3D & AR"-knop op top-producten en renders -> fullscreen <model-viewer> (camera-controls, auto-rotate, ar webxr/scene-viewer/quick-look, poster=render). GLB laadt on-demand (klik), niet bij page load.
+- Getest: dining GLB laadt en rendert (loaded=true, modelIsVisible=true), geen JS-fouten. Bereikbaar via Partnerprofiel (opent ook vanuit Chalet-configurator terras-stap).
+- Vervolg optie: volledige multi-object 3D-scene composer (chalet + meerdere Madino-items slepen) vergt asset-optimalisatie (Draco/meshopt) ivm 17MB modellen.
