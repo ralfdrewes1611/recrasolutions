@@ -164,3 +164,10 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - FlowSelector.jsx: park-builder tegel verwijderd.
 - Getest (iteration_42.json): 100% backend + frontend. Tab-switch, seed-element, palette, 3D-toggle, custom product, eigenschappen bewerken, en CRM-lead-aanmaak (bron chalet + recreatie) allemaal groen. Geen bugs.
 - Bekend/backlog: CRM-leads nog in-memory (verdwijnen bij backendrestart) -> migreren naar MongoDB; three.js dubbele-import console warning (non-blocking).
+
+## 2026-06 Park Builder uitbreidingen: leverancier-matching, 3D slepen/draaien, GLB-producten, DXF
+- Leverancier-matching (regel-gebaseerd): backend GET /api/park-builder/supplier-suggestions?type_key=&categorie= met SUPPLIER_MATCH_TYPE/CAT. Frontend property-panel toont 'Passende leveranciers'-chips (pb-supplier-suggestions/pb-suggest-i) bij elementen zonder/gezochte leverancier; klik vult leverancier -> meegenomen in aanvraag.
+- Echte 3D-producten: 4 Madino GLB-modellen (boavista-lounge, colma-dining-6p, mexico-daybed, move-pergola-sand) in palet met model_glb; '3D'-badge. Element-model kreeg model_glb veld. Extra techniek: LED lichtmast + Sfeerverlichting.
+- 3D slepen & draaien: ParkBuilder 3D herschreven naar imperatieve scene (deps [view, elemSig, base_image, scale, canvas]). GLTFLoader + module-cache (gltfCache/loadGLB), placeholder-box tot GLB geladen. Raycasting-drag op grondvlak (OrbitControls uit tijdens drag), selectie-highlight (emissive), rotate3d() via overlay 'pb-3d-controls' (rot-left/right/delete). Commit naar state op pointerup zonder scene-rebuild.
+- DXF-upload (fix op gebruikersklacht 'ik kan een dxf niet uploaden'): yarn add dxf. uploadFile() routeert .dxf -> uploadDxf(): DxfHelper(text).toSVG() -> viewBox -> raster naar PNG data-url (canvas) -> base_image + canvas_w/h + scale_m_per_px (1/disp, aanname DXF-eenheid = meter, gebruiker kan schaal bijstellen). Input accept='.dxf,image/*'. Sample: /app/backend/tests/fixtures/test_rect.dxf.
+- Getest: iteration_43 (matching/3D/GLB, 100%) en iteration_44 (DXF-upload Chalet+Recreatie, 100%). Geen JS-errors.

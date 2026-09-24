@@ -1,0 +1,22 @@
+{
+  "summary": "Focused frontend test of DXF-upload fix in ParkBuilder (Chalet embed + Recreatie overlay). All acceptance criteria met: pb-canvas gets url(data:image/png) background, canvas resized to 1200x750, pb-scale=0.033 m/px, success toast 'DXF geladen als ondergrond, controleer de schaal (m/px)' appears, and no JS/console/pageerror errors occur.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ParkBuilder (all)", "issues": ["Console warning: 'Multiple instances of Three.js being imported.' - not blocking, but worth deduping three imports"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["Consider deduplicating Three.js imports to remove the 'Multiple instances of Three.js' warning."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "test_credentials": "auto-admin, no login needed",
+  "seed_data_creation": "None; used existing /app/backend/tests/fixtures/test_rect.dxf",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "DXF client-side parsing via 'dxf' lib works in both Chalet (?flow=chalet -> tab-terrein) and Recreatie (?flow=recreatie -> open-park-builder -> park-builder-overlay). Verified via Playwright: backgroundImage begins with url(\"data:image/png;base64,...), canvas 1200x750, pb-scale=0.033. Toast text: 'DXF geladen als ondergrond, controleer de schaal (m/px)'. No page errors.",
+  "rca of the issue": "Fix (adding client-side DXF parsing with dxf.Helper.toSVG -> rasterize to PNG -> set as base_image) confirmed working end-to-end."
+}
