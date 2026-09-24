@@ -152,3 +152,15 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Frontend ParkBuilder.jsx: 2D-editor met plattegrond/luchtfoto upload (client-side downscaled naar 1600px jpeg data-url), schaal (m/px), elementen uit palet plaatsen, verslepen, roteren (15deg), afmetingen/hoogte/kleur, verwijderen, eigenschappenpaneel. 2D/3D-toggle. 3D-preview via three.js (0.160) + OrbitControls: ondergrond (getextuurd met plattegrond), grid, opgetrokken footprints per element met hoogte. Opslaan/openen/nieuw projecten.
 - Getest: palette + project CRUD via curl; 2D plaatsing (3 elementen), eigenschappenpaneel en 3D-render via screenshots. Geen JS-fouten. yarn add three@0.160.
 - Fase 2 (later): DXF-import, muren/deuren tekenen, meerdere verdiepingen, echte techniek-/sensorlaag met live status (Kilo-twin). Positionering: vooral waardevol na verkoop park.
+
+## 2026-06 Park Builder geïntegreerd in builders (losse tegel verwijderd)
+- Gebruikerswens: geen losse module, maar terrein-/plaatsingsfunctie mét echte leveranciersproducten IN de Recreatie Infra builder én de Chalet & Stay configurator.
+- ParkBuilder.jsx omgebouwd tot herbruikbaar embeddable component: props {onBack, embedded, seedElements, bron, contextLabel}.
+  - Eigenschappenpaneel: naam (pb-prop-label) en leverancier (pb-prop-supplier) nu bewerkbaar per element.
+  - "In aanvraag"-knop (pb-request-quote) -> modal (pb-quote-modal) -> POST /api/crm/leads met bron + samenvatting van geplaatste producten (incl. 'Leverancier gezocht'-items).
+- Backend park_builder.py palette uitgebreid: leveranciers nu 7 items incl. 'Speeltoestel' en 'Eigen product' (custom, leverancier gezocht).
+- ChaletWizard.jsx: nieuwe tab 'Terrein & 3D' (tab-terrein) rendert embedded ParkBuilder; het geselecteerde chalet wordt automatisch als seed-element op het terrein geplaatst (afmetingen afgeleid van oppervlakte_m2). bron='chalet'.
+- App.js (Recreatie Infra): canvas-toolbar knop 'Park Builder 3D' (open-park-builder) opent overlay (park-builder-overlay) met embedded ParkBuilder, bron='recreatie'. Losse route + deep-link ?flow=park-builder verwijderd.
+- FlowSelector.jsx: park-builder tegel verwijderd.
+- Getest (iteration_42.json): 100% backend + frontend. Tab-switch, seed-element, palette, 3D-toggle, custom product, eigenschappen bewerken, en CRM-lead-aanmaak (bron chalet + recreatie) allemaal groen. Geen bugs.
+- Bekend/backlog: CRM-leads nog in-memory (verdwijnen bij backendrestart) -> migreren naar MongoDB; three.js dubbele-import console warning (non-blocking).

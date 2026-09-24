@@ -1,0 +1,28 @@
+{
+  "summary": "Iteration 42: End-to-end verification of embedded ParkBuilder in Chalet & Recreatie flows. All 7 requested feature areas pass. Backend palette (7 gebouwen / 8 techniek / 7 leveranciers incl. 'Eigen product') correct. CRM leads correctly created with bron='chalet' and bron='recreatie' and project_beschrijving mentions 'Terreinindeling' + placed products. FlowSelector no longer contains a park-builder tile and deep-link ?flow=park-builder correctly falls back to FlowSelector (no standalone page). All 15 Playwright UI checks in the Chalet embedded ParkBuilder passed (tab-terrein, park-builder-page, pb-canvas, seed pb-el, palette tabs gebouwen/techniek/leveranciers, pb-add-custom, add product -> element count increased, pb-view-3d switches to pb-3d without JS errors, pb-view-2d switches back, pb-prop-label & pb-prop-supplier editable, pb-quote modal open+submit success toast 'Aanvraag verstuurd', modal closes). Recreatie overlay: open-park-builder button, park-builder-overlay opens, quote submits successfully, pb-back closes overlay.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration42_park_builder_embedded.py",
+    "/app/test_reports/pytest/iteration42.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Three.js multiple-import console warning observed on every page load ('WARNING: Multiple instances of Three.js being imported'). Non-blocking but should be consolidated to a single import path (e.g., dedupe in webpack/react-three-fiber vs. direct three import) to avoid subtle renderer/state issues.",
+    "POST /api/crm/leads returns only {id,status,lead_score,message}. Frontend cannot verify persisted values from POST response - consider echoing the created lead for better client-side confirmation and easier testing.",
+    "CRM leads are in-memory (documented) - not a blocker for this iteration but any deploy/restart wipes them; consider MongoDB persistence."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration42_park_builder_embedded.py"
+  ],
+  "success_rate": { "backend": "100%", "frontend": "100%" },
+  "test_credentials": "None required (auth disabled, auto-admin).",
+  "seed_data_creation": "Created 2 CRM leads via UI submit (bron=chalet, bron=recreatie) with TEST_ prefix in naam. Two additional leads created via pytest with TEST_ prefix.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Embedded ParkBuilder integration is stable. If revisiting: chalet flow auto-selects first model on load; tab data-testid='tab-terrein' shows embedded PB with 1 seeded pb-el- for the selected chalet. Recreatie flow toolbar exposes data-testid='open-park-builder' -> overlay 'park-builder-overlay'. Quote submission POSTs to /api/crm/leads and returns lightweight ack; verify persistence via GET /api/crm/leads."
+}
