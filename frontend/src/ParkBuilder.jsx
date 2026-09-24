@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   ArrowLeft, Upload, Save, FolderOpen, Plus, Trash2, RotateCw, Box as BoxIcon,
   Building2, Cpu, Sofa, Grid3x3, Loader2, Layers, X, Ruler, Send, ClipboardList,
@@ -13,6 +14,15 @@ import { Input } from './components/ui/input';
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const ACCENT = '#244628';
 const uid = () => Math.random().toString(36).slice(2, 10);
+
+const gltfCache = new Map();
+const loadGLB = (url) => {
+  if (!gltfCache.has(url)) {
+    const loader = new GLTFLoader();
+    gltfCache.set(url, new Promise((res, rej) => loader.load(url, res, undefined, rej)));
+  }
+  return gltfCache.get(url);
+};
 
 const emptyProject = (name) => ({
   id: null, name: name || 'Nieuw park', base_image: '', scale_m_per_px: 0.1,
@@ -27,7 +37,7 @@ const normalizeSeed = (list, canvasW, canvasH, scale) => {
     x: s.x != null ? s.x : canvasW / 2 - toPx(s.w_m || 6) / 2 + i * 20,
     y: s.y != null ? s.y : canvasH / 2 - toPx(s.h_m || 4) / 2 + i * 20,
     w_m: s.w_m || 6, h_m: s.h_m || 4, height_m: s.height_m || 3,
-    rotation: s.rotation || 0, color: s.color || '#8B5E3C', locked_seed: !!s.locked_seed,
+    rotation: s.rotation || 0, color: s.color || '#8B5E3C', model_glb: s.model_glb || '', locked_seed: !!s.locked_seed,
   }));
 };
 
@@ -47,9 +57,19 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
   const [showQuote, setShowQuote] = useState(false);
   const [quoteForm, setQuoteForm] = useState({ naam: '', email: '', telefoon: '', bedrijf: '', notities: '' });
   const [sendingQuote, setSendingQuote] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
   const canvasRef = useRef(null);
   const drag = useRef(null);
   const mount3d = useRef(null);
+  const meshMap = useRef({});
+  const controlsRef = useRef(null);
+  const dragRef = useRef(null);
+  const projectRef = useRef(project);
+  const selRef = useRef(null);
+  const highlightRef = useRef(null);
+
+  useEffect(() => { projectRef.current = project; }, [project]);
+  useEffect(() => { selRef.current = selId; if (highlightRef.current) highlightRef.current(); }, [selId]);
 
   useEffect(() => {
     axios.get(`${API}/park-builder/palette`).then(r => setPalette(r.data)).catch(() => toast.error('Palet laden mislukt'));
@@ -64,7 +84,7 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
       id: uid(), type_key: item.key, label: item.label, categorie: item.categorie,
       leverancier: item.leverancier || '', x: project.canvas_w / 2 - toPx(item.w_m) / 2,
       y: project.canvas_h / 2 - toPx(item.h_m) / 2, w_m: item.w_m, h_m: item.h_m,
-      height_m: item.height_m, rotation: 0, color: item.color,
+      height_m: item.height_m, rotation: 0, color: item.color, model_glb: item.model_glb || '',
     };
     setProject(p => ({ ...p, elements: [...p.elements, el] }));
     setSelId(el.id);
@@ -148,53 +168,158 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
     } catch (e) { toast.error('Versturen mislukt'); } finally { setSendingQuote(false); }
   };
 
-  // ── 3D scene ──
-  const build3d = useCallback(() => {
-    const el = mount3d.current; if (!el) return () => {};
+  // ── 3D scene: bouw per element-set/view; verplaats & draai imperatief ──
+  const elemSig = project.elements.map(e => e.id).join(',');
+  useEffect(() => {
+    if (view !== '3d') return;
+    const el = mount3d.current; if (!el) return;
+    let disposed = false;
     const W = el.clientWidth, H = el.clientHeight;
+    const p = projectRef.current;
+    const sc = p.scale_m_per_px || 0.1;
+    const gw = p.canvas_w * sc, gh = p.canvas_h * sc;
     const scene = new THREE.Scene(); scene.background = new THREE.Color('#e8eef0');
-    const cam = new THREE.PerspectiveCamera(50, W / H, 0.1, 5000);
-    const gw = project.canvas_w * scale, gh = project.canvas_h * scale;
+    const cam = new THREE.PerspectiveCamera(50, W / H, 0.1, 8000);
     cam.position.set(gw * 0.6, Math.max(gw, gh) * 0.7, gh * 0.9);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(W, H); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     renderer.shadowMap.enabled = true; el.appendChild(renderer.domElement);
     const controls = new OrbitControls(cam, renderer.domElement); controls.target.set(0, 0, 0); controls.update();
-    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-    const dir = new THREE.DirectionalLight(0xffffff, 1.1); dir.position.set(gw, Math.max(gw, gh), gh); dir.castShadow = true; scene.add(dir);
-    // ground
-    const gmat = project.base_image
-      ? new THREE.MeshStandardMaterial({ map: new THREE.TextureLoader().load(project.base_image) })
+    controlsRef.current = controls;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.0); dir.position.set(gw, Math.max(gw, gh), gh); dir.castShadow = true; scene.add(dir);
+    const gmat = p.base_image
+      ? new THREE.MeshStandardMaterial({ map: new THREE.TextureLoader().load(p.base_image) })
       : new THREE.MeshStandardMaterial({ color: '#cdd6cf' });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), gmat);
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-    const grid = new THREE.GridHelper(Math.max(gw, gh), Math.max(gw, gh) / 5, 0x88a088, 0xbccabc);
+    const grid = new THREE.GridHelper(Math.max(gw, gh), Math.max(2, Math.round(Math.max(gw, gh) / 5)), 0x88a088, 0xbccabc);
     grid.position.y = 0.02; scene.add(grid);
-    // elements
-    project.elements.forEach(e => {
-      const w = e.w_m, d = e.h_m, ht = Math.max(0.1, e.height_m);
-      const geo = new THREE.BoxGeometry(w, ht, d);
+
+    const worldX = (e) => e.x * sc + e.w_m / 2 - gw / 2;
+    const worldZ = (e) => e.y * sc + e.h_m / 2 - gh / 2;
+    const makeBox = (e) => {
+      const ht = Math.max(0.1, e.height_m);
+      const geo = new THREE.BoxGeometry(e.w_m, ht, e.h_m);
       const mat = new THREE.MeshStandardMaterial({ color: e.color, transparent: true, opacity: e.categorie === 'gebouw' ? 0.92 : 1 });
-      const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true;
-      const cx = (e.x + toPx(e.w_m) / 2) * scale - gw / 2;
-      const cz = (e.y + toPx(e.h_m) / 2) * scale - gh / 2;
-      mesh.position.set(cx, ht / 2, cz);
-      mesh.rotation.y = -(e.rotation || 0) * Math.PI / 180;
-      scene.add(mesh);
+      const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.position.y = ht / 2;
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.25 }));
-      edges.position.copy(mesh.position); edges.rotation.copy(mesh.rotation); scene.add(edges);
+      edges.position.y = ht / 2;
+      const g = new THREE.Group(); g.add(mesh); g.add(edges); return g;
+    };
+
+    const map = {}; meshMap.current = map;
+    p.elements.forEach(e => {
+      const group = new THREE.Group();
+      group.position.set(worldX(e), 0, worldZ(e));
+      group.rotation.y = -(e.rotation || 0) * Math.PI / 180;
+      group.userData.elId = e.id;
+      const ph = makeBox(e); group.add(ph); group.userData.placeholder = ph;
+      scene.add(group); map[e.id] = group;
+      if (e.model_glb) {
+        loadGLB(e.model_glb).then(gltf => {
+          if (disposed || !map[e.id]) return;
+          const model = gltf.scene.clone(true);
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3(); box.getSize(size);
+          const s = Math.min(e.w_m / (size.x || 1), e.h_m / (size.z || 1));
+          model.scale.setScalar(s);
+          const box2 = new THREE.Box3().setFromObject(model);
+          model.position.y = -box2.min.y;
+          model.traverse(o => { if (o.isMesh) o.castShadow = true; });
+          if (group.userData.placeholder) { group.remove(group.userData.placeholder); group.userData.placeholder = null; }
+          group.add(model);
+        }).catch(() => {});
+      }
     });
+
+    const applyHighlight = () => {
+      Object.entries(map).forEach(([id, g]) => {
+        const on = id === selRef.current;
+        g.traverse(o => { if (o.isMesh && o.material && 'emissive' in o.material) { o.material.emissive = new THREE.Color(on ? 0x244628 : 0x000000); o.material.emissiveIntensity = on ? 0.45 : 0; } });
+      });
+    };
+    highlightRef.current = applyHighlight; applyHighlight();
+
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    const setNdc = (ev) => { const r = renderer.domElement.getBoundingClientRect(); ndc.x = ((ev.clientX - r.left) / r.width) * 2 - 1; ndc.y = -((ev.clientY - r.top) / r.height) * 2 + 1; };
+    let offX = 0, offZ = 0;
+    const onDown = (ev) => {
+      setNdc(ev); ray.setFromCamera(ndc, cam);
+      const inter = ray.intersectObjects(Object.values(map), true);
+      if (inter.length) {
+        let obj = inter[0].object; while (obj && obj.userData.elId == null) obj = obj.parent;
+        if (obj) {
+          const id = obj.userData.elId;
+          setSelId(id); selRef.current = id; applyHighlight();
+          ray.ray.intersectPlane(plane, hit);
+          offX = hit.x - obj.position.x; offZ = hit.z - obj.position.z;
+          dragRef.current = { id, group: obj }; controls.enabled = false;
+        }
+      } else { setSelId(null); selRef.current = null; applyHighlight(); }
+    };
+    const onMove = (ev) => {
+      if (!dragRef.current) return;
+      setNdc(ev); ray.setFromCamera(ndc, cam);
+      if (ray.ray.intersectPlane(plane, hit)) {
+        dragRef.current.group.position.x = hit.x - offX;
+        dragRef.current.group.position.z = hit.z - offZ;
+      }
+    };
+    const onUp = () => {
+      if (dragRef.current) {
+        const g = dragRef.current.group, id = dragRef.current.id;
+        const e = projectRef.current.elements.find(x => x.id === id);
+        if (e) {
+          const nx = (g.position.x + gw / 2 - e.w_m / 2) / sc;
+          const ny = (g.position.z + gh / 2 - e.h_m / 2) / sc;
+          updateEl(id, { x: Math.round(nx), y: Math.round(ny) });
+        }
+      }
+      dragRef.current = null; controls.enabled = true;
+    };
+    renderer.domElement.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
     let raf;
     const loop = () => { controls.update(); renderer.render(scene, cam); raf = requestAnimationFrame(loop); };
     loop();
-    return () => { cancelAnimationFrame(raf); controls.dispose(); renderer.dispose(); if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); };
-  }, [project, scale]);
+    const onResize = () => { const w2 = el.clientWidth, h2 = el.clientHeight; if (!w2 || !h2) return; cam.aspect = w2 / h2; cam.updateProjectionMatrix(); renderer.setSize(w2, h2); };
+    window.addEventListener('resize', onResize);
 
+    return () => {
+      disposed = true; cancelAnimationFrame(raf);
+      renderer.domElement.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('resize', onResize);
+      controls.dispose(); renderer.dispose();
+      if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+      meshMap.current = {}; controlsRef.current = null; highlightRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, elemSig, project.base_image, scale, project.canvas_w, project.canvas_h]);
+
+  const rotate3d = (deg) => {
+    if (!sel) return;
+    const nr = (((sel.rotation || 0) + deg) % 360 + 360) % 360;
+    const g = meshMap.current[sel.id]; if (g) g.rotation.y = -nr * Math.PI / 180;
+    updateEl(sel.id, { rotation: nr });
+  };
+
+  // Leverancier-suggesties bij element zonder (vaste) leverancier
   useEffect(() => {
-    if (view !== '3d') return;
-    const cleanup = build3d();
-    return cleanup;
-  }, [view, build3d]);
+    if (!sel) { setSuggestions([]); return; }
+    const needs = !sel.leverancier || /gezocht/i.test(sel.leverancier);
+    if (!needs) { setSuggestions([]); return; }
+    axios.get(`${API}/park-builder/supplier-suggestions`, { params: { type_key: sel.type_key, categorie: sel.categorie } })
+      .then(r => setSuggestions(r.data.suggestions || [])).catch(() => setSuggestions([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selId, sel?.leverancier]);
 
   const paletteItems = palette ? (tab === 'gebouwen' ? palette.gebouwen : tab === 'techniek' ? palette.techniek : palette.leveranciers) : [];
 
@@ -244,6 +369,7 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
                   <div className="text-xs font-medium text-[#333] truncate">{item.label}</div>
                   <div className="text-[10px] text-[#9aa89a]">{item.w_m}×{item.h_m}m{item.leverancier ? ` · ${item.leverancier}` : ''}</div>
                 </div>
+                {item.model_glb && <span className="ml-auto text-[9px] font-bold text-[#0f766e] bg-[#0f766e]/10 rounded px-1.5 py-0.5 flex-shrink-0" title="Echt 3D-model">3D</span>}
               </button>
             ))}
           </div>
@@ -284,7 +410,18 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
               })}
             </div>
           ) : (
-            <div ref={mount3d} className="w-full h-[70vh] rounded-lg overflow-hidden border border-[#dfe4dc] bg-[#e8eef0]" data-testid="pb-3d" />
+            <div className="relative w-full">
+              <div ref={mount3d} className="w-full h-[70vh] rounded-lg overflow-hidden border border-[#dfe4dc] bg-[#e8eef0]" data-testid="pb-3d" />
+              {sel && (
+                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur rounded-xl shadow-lg border border-[#dfe4dc] p-2 flex items-center gap-1.5" data-testid="pb-3d-controls">
+                  <span className="text-xs font-semibold text-[#333] max-w-[150px] truncate mr-1">{sel.label}</span>
+                  <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => rotate3d(-15)} data-testid="pb-3d-rot-left"><RotateCw size={14} className="scale-x-[-1]" /></Button>
+                  <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => rotate3d(15)} data-testid="pb-3d-rot-right"><RotateCw size={14} /></Button>
+                  <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-red-500 border-red-200" onClick={() => removeEl(sel.id)} data-testid="pb-3d-delete"><Trash2 size={14} /></Button>
+                </div>
+              )}
+              <div className="absolute bottom-3 left-3 text-[11px] text-[#5a6b57] bg-white/85 rounded-md px-2 py-1 pointer-events-none">Klik een object om te selecteren · sleep om te verplaatsen · draai met de knoppen</div>
+            </div>
           )}
         </main>
 
@@ -297,6 +434,16 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
             </div>
             <Prop label="Naam"><Input value={sel.label} onChange={e => updateEl(sel.id, { label: e.target.value })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-label" /></Prop>
             <Prop label="Leverancier"><Input value={sel.leverancier} placeholder="Leverancier gezocht" onChange={e => updateEl(sel.id, { leverancier: e.target.value })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-supplier" /></Prop>
+            {suggestions.length > 0 && (
+              <div data-testid="pb-supplier-suggestions">
+                <div className="text-[10px] uppercase tracking-wide text-[#8a978a] font-semibold mb-1">Passende leveranciers</div>
+                <div className="flex flex-wrap gap-1">
+                  {suggestions.map((s, i) => (
+                    <button key={i} onClick={() => updateEl(sel.id, { leverancier: s.naam })} className="text-[11px] px-2 py-1 rounded-full border border-[#cddccb] bg-[#f0f6ee] text-[#244628] hover:bg-[#e2efe0]" data-testid={`pb-suggest-${i}`}>+ {s.naam}</button>
+                  ))}
+                </div>
+              </div>
+            )}
             <Prop label="Breedte (m)"><Input type="number" step="0.5" value={sel.w_m} onChange={e => updateEl(sel.id, { w_m: parseFloat(e.target.value) || 1 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-w" /></Prop>
             <Prop label="Diepte (m)"><Input type="number" step="0.5" value={sel.h_m} onChange={e => updateEl(sel.id, { h_m: parseFloat(e.target.value) || 1 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-h" /></Prop>
             <Prop label="Hoogte (m)"><Input type="number" step="0.5" value={sel.height_m} onChange={e => updateEl(sel.id, { height_m: parseFloat(e.target.value) || 0.5 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" /></Prop>

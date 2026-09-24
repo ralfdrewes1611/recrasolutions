@@ -49,18 +49,56 @@ TECHNIEK_TYPES = [
     {"key": "wifi_ap", "label": "WiFi access point", "categorie": "techniek", "w_m": 0.4, "h_m": 0.4, "height_m": 3.0, "color": "#8b5cf6", "leverancier": "UniFi"},
     {"key": "laadpaal", "label": "Laadpaal", "categorie": "techniek", "w_m": 0.6, "h_m": 0.4, "height_m": 1.3, "color": "#10b981", "leverancier": "Alfen"},
     {"key": "slagboom", "label": "Slagboom", "categorie": "techniek", "w_m": 4, "h_m": 0.4, "height_m": 1.0, "color": "#eab308", "leverancier": "Nedap"},
+    {"key": "lichtmast", "label": "LED lichtmast", "categorie": "techniek", "w_m": 0.3, "h_m": 0.3, "height_m": 4.5, "color": "#fbbf24", "leverancier": ""},
+    {"key": "sfeerlicht", "label": "Sfeerverlichting", "categorie": "techniek", "w_m": 0.3, "h_m": 0.3, "height_m": 0.6, "color": "#f59e0b", "leverancier": ""},
     {"key": "afvalpunt", "label": "Afvalpunt", "categorie": "techniek", "w_m": 2, "h_m": 1.5, "height_m": 1.2, "color": "#78716c", "leverancier": "Bammens"},
 ]
 
 LEVERANCIER_TYPES = [
-    {"key": "madino_lounge", "label": "Madino Lounge Set", "categorie": "meubilair", "w_m": 3, "h_m": 3, "height_m": 0.8, "color": "#475569", "leverancier": "Madino"},
-    {"key": "madino_dining", "label": "Madino Dining Set", "categorie": "meubilair", "w_m": 2.5, "h_m": 1.2, "height_m": 0.9, "color": "#6b7280", "leverancier": "Madino"},
-    {"key": "madino_pergola", "label": "Madino Pergola", "categorie": "meubilair", "w_m": 4, "h_m": 3, "height_m": 2.5, "color": "#94a3b8", "leverancier": "Madino"},
+    {"key": "madino_lounge", "label": "Madino Lounge Set", "categorie": "meubilair", "w_m": 3, "h_m": 3, "height_m": 0.8, "color": "#475569", "leverancier": "Madino", "model_glb": "/madino/boavista-lounge.glb"},
+    {"key": "madino_dining", "label": "Madino Dining Set", "categorie": "meubilair", "w_m": 2.5, "h_m": 1.2, "height_m": 0.9, "color": "#6b7280", "leverancier": "Madino", "model_glb": "/madino/colma-dining-6p.glb"},
+    {"key": "madino_daybed", "label": "Madino Daybed", "categorie": "meubilair", "w_m": 2.4, "h_m": 2.4, "height_m": 1.0, "color": "#64748b", "leverancier": "Madino", "model_glb": "/madino/mexico-daybed.glb"},
+    {"key": "madino_pergola", "label": "Madino Pergola", "categorie": "meubilair", "w_m": 4, "h_m": 3, "height_m": 2.5, "color": "#94a3b8", "leverancier": "Madino", "model_glb": "/madino/move-pergola-sand.glb"},
     {"key": "hottub", "label": "Hottub (Ticra)", "categorie": "meubilair", "w_m": 2.2, "h_m": 2.2, "height_m": 0.9, "color": "#0d9488", "leverancier": "Ticra Outdoor"},
     {"key": "speeltoestel", "label": "Speeltoestel", "categorie": "meubilair", "w_m": 4, "h_m": 4, "height_m": 3, "color": "#f97316", "leverancier": ""},
     {"key": "boom", "label": "Boom / groen", "categorie": "groen", "w_m": 2, "h_m": 2, "height_m": 4, "color": "#16a34a"},
     {"key": "custom", "label": "Eigen product", "categorie": "custom", "w_m": 3, "h_m": 3, "height_m": 2, "color": "#9ca3af", "leverancier": "Leverancier gezocht"},
 ]
+
+
+# ─── Leverancier-matching (regel-gebaseerd) ─────────────────────
+_P = lambda pid, naam: {"partner_id": pid, "naam": naam}
+SUPPLIER_MATCH_TYPE = {
+    "chalet": [_P("kunert-group", "Kunert Group"), _P("arcabo", "Arcabo"), _P("bbs-systeembouw", "BBS Systeembouw"), _P("campsolutions", "Campsolutions")],
+    "sanitair": [_P(None, "RECRA Sanitair"), _P("bbs-systeembouw", "BBS Systeembouw")],
+    "horeca": [_P("eijsink", "Eijsink")],
+    "receptie": [_P("bbs-systeembouw", "BBS Systeembouw"), _P("kunert-group", "Kunert Group")],
+    "zwembad": [_P(None, "Aquavia"), _P("ticra-outdoor", "Ticra Outdoor")],
+    "camera": [_P(None, "UniFi"), _P(None, "Nedap")],
+    "wifi_ap": [_P(None, "UniFi")],
+    "sensor_temp": [_P(None, "Kilo IoT")],
+    "sensor_energie": [_P(None, "Kilo IoT")],
+    "sensor_water": [_P(None, "Kilo IoT")],
+    "laadpaal": [_P(None, "Alfen"), _P(None, "EVBox")],
+    "slagboom": [_P(None, "Nedap"), _P(None, "BFT")],
+    "lichtmast": [_P(None, "Signify"), _P(None, "In-Lite")],
+    "sfeerlicht": [_P(None, "In-Lite"), _P(None, "Signify")],
+    "afvalpunt": [_P(None, "Bammens")],
+    "madino_lounge": [_P("madino", "Madino")],
+    "madino_dining": [_P("madino", "Madino")],
+    "madino_daybed": [_P("madino", "Madino")],
+    "madino_pergola": [_P("madino", "Madino")],
+    "hottub": [_P("ticra-outdoor", "Ticra Outdoor")],
+    "speeltoestel": [_P(None, "Yalp"), _P(None, "Kompan")],
+    "boom": [_P(None, "Boomkwekerij Ebben")],
+}
+SUPPLIER_MATCH_CAT = {
+    "gebouw": [_P("kunert-group", "Kunert Group"), _P("arcabo", "Arcabo"), _P("bbs-systeembouw", "BBS Systeembouw")],
+    "meubilair": [_P("madino", "Madino"), _P("ticra-outdoor", "Ticra Outdoor")],
+    "techniek": [_P(None, "UniFi"), _P(None, "Kilo IoT")],
+    "groen": [_P(None, "Boomkwekerij Ebben")],
+    "custom": [_P("madino", "Madino"), _P("ticra-outdoor", "Ticra Outdoor"), _P("kunert-group", "Kunert Group")],
+}
 
 
 # ─── Models ─────────────────────────────────────────────────────
@@ -78,6 +116,7 @@ class Element(BaseModel):
     height_m: float = 3
     rotation: float = 0
     color: str = "#8B5E3C"
+    model_glb: str = ""
 
 
 class Project(BaseModel):
@@ -93,6 +132,15 @@ class Project(BaseModel):
 @park_router.get("/palette")
 async def get_palette():
     return {"gebouwen": BUILDING_TYPES, "techniek": TECHNIEK_TYPES, "leveranciers": LEVERANCIER_TYPES}
+
+
+@park_router.get("/supplier-suggestions")
+async def supplier_suggestions(type_key: str = "", categorie: str = ""):
+    """Regel-gebaseerde leverancier-suggesties voor een product."""
+    hits = SUPPLIER_MATCH_TYPE.get(type_key)
+    if not hits:
+        hits = SUPPLIER_MATCH_CAT.get(categorie, [])
+    return {"suggestions": hits}
 
 
 @park_router.get("/projects")
