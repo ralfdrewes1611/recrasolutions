@@ -33,7 +33,7 @@ import {
   Plus, Trash2, MapPin, FolderOpen, Save, Settings,
   HelpCircle, Phone, Mail, PenTool, MousePointer, Eye, EyeOff,
   BatteryCharging, Square, Check, X, Loader2, Zap, AlertTriangle, Download, RotateCw, Lock, Crown,
-  TrendingUp, Moon, Video,
+  TrendingUp, Moon, Video, Box,
 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { ScrollArea } from './components/ui/scroll-area';
@@ -121,6 +121,7 @@ function App() {
   const [showSubsidy, setShowSubsidy] = useState(false);
   const [acquisitionPrefill, setAcquisitionPrefill] = useState(null);
   const [rekreationPrefill, setRekreationPrefill] = useState(null);
+  const [showParkBuilder, setShowParkBuilder] = useState(false);
 
   const canvasRef = useRef(null);
 
@@ -137,7 +138,7 @@ function App() {
       setTimeout(() => toast.success('Welkom vanuit de community! Veel succes met de tools 🎉'), 800);
     }
     const flow = params.get('flow');
-    if (flow && ['recreatie', 'chalet', 'fec', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'park-builder', 'campings-for-sale', 'dashboard'].includes(flow)) {
+    if (flow && ['recreatie', 'chalet', 'fec', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard'].includes(flow)) {
       setActiveFlow(flow);
     }
   }, []);
@@ -738,16 +739,6 @@ function App() {
     );
   }
 
-  // Park Builder - 2D/3D park editor
-  if (activeFlow === 'park-builder') {
-    return (
-      <>
-        <ParkBuilder onBack={() => setActiveFlow(null)} />
-        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #dfe4dc', color: '#333333' } }} />
-      </>
-    );
-  }
-
   // Pleisureworld - kennisevents & groepsreizen
   if (activeFlow === 'pleisureworld') {
     return (
@@ -1028,6 +1019,9 @@ function App() {
                     <Square size={14} className="mr-1" /> 2D
                   </Button>
                 </div>
+                <Button variant="ghost" size="sm" onClick={() => setShowParkBuilder(true)} className="text-xs px-2 h-7 text-[#244628] border border-[#dfe4dc] bg-white hover:bg-[#f4f6f3]" data-testid="open-park-builder">
+                  <Box size={14} className="mr-1" /> Park Builder 3D
+                </Button>
                 <span>{project.name} · {project.placed_products.length} producten</span>
                 <Tooltip><TooltipTrigger asChild>
                   <Button variant="ghost" size="sm" onClick={() => setShowCoverage(!showCoverage)} className={showCoverage ? 'text-[#70C26C]' : ''} data-testid="eye-coverage-toggle">
@@ -1445,6 +1439,11 @@ function App() {
       </div>
       {supplierProfileId && (
         <SupplierProfile partnerId={supplierProfileId} onClose={() => setSupplierProfileId(null)} />
+      )}
+      {showParkBuilder && (
+        <div className="fixed inset-0 z-[60] bg-white" data-testid="park-builder-overlay">
+          <ParkBuilder onBack={() => setShowParkBuilder(false)} bron="recreatie" contextLabel={project.name} />
+        </div>
       )}
     </TooltipProvider>
   );

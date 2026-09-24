@@ -57,7 +57,9 @@ LEVERANCIER_TYPES = [
     {"key": "madino_dining", "label": "Madino Dining Set", "categorie": "meubilair", "w_m": 2.5, "h_m": 1.2, "height_m": 0.9, "color": "#6b7280", "leverancier": "Madino"},
     {"key": "madino_pergola", "label": "Madino Pergola", "categorie": "meubilair", "w_m": 4, "h_m": 3, "height_m": 2.5, "color": "#94a3b8", "leverancier": "Madino"},
     {"key": "hottub", "label": "Hottub (Ticra)", "categorie": "meubilair", "w_m": 2.2, "h_m": 2.2, "height_m": 0.9, "color": "#0d9488", "leverancier": "Ticra Outdoor"},
+    {"key": "speeltoestel", "label": "Speeltoestel", "categorie": "meubilair", "w_m": 4, "h_m": 4, "height_m": 3, "color": "#f97316", "leverancier": ""},
     {"key": "boom", "label": "Boom / groen", "categorie": "groen", "w_m": 2, "h_m": 2, "height_m": 4, "color": "#16a34a"},
+    {"key": "custom", "label": "Eigen product", "categorie": "custom", "w_m": 3, "h_m": 3, "height_m": 2, "color": "#9ca3af", "leverancier": "Leverancier gezocht"},
 ]
 
 

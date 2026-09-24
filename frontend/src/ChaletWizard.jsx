@@ -11,6 +11,7 @@ import { Slider } from './components/ui/slider';
 import SupplierProfile from './SupplierProfile';
 import { SubsidyModule } from './SubsidyModule';
 import { LocationMap } from './LocationMap';
+import ParkBuilder from './ParkBuilder';
 
 import { trackPartnerClick } from './usage';
 
@@ -349,6 +350,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
                   { id: 'plattegrond', label: 'Plattegrond en 3D', icon: Eye },
                   { id: 'specificatie', label: 'Specificatie', icon: FileText },
                   { id: 'samenstellen', label: 'Samenstellen', icon: Settings },
+                  { id: 'terrein', label: 'Terrein & 3D', icon: Map },
                 ].map(tab => (
                   <button key={tab.id} onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full transition-all whitespace-nowrap ${activeTab === tab.id ? 'bg-[#244628] text-white' : 'text-[#777] hover:bg-[#FDF9ED]'}`}
@@ -361,7 +363,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className={`flex-1 overflow-y-auto ${activeTab === 'terrein' ? '' : 'p-6'}`}>
             {selectedModel ? (
               <>
                 {activeTab === 'plattegrond' && (
@@ -371,6 +373,17 @@ export function ChaletWizard({ onBack, onRoadmap }) {
                 )}
                 {activeTab === 'specificatie' && <SpecificatieTab model={selectedModel} />}
                 {activeTab === 'samenstellen' && <SamenstellenTab model={selectedModel} selections={upgradeSelections} onSelect={setUpgradeSelections} onSupplierClick={openSupplierProfile} />}
+                {activeTab === 'terrein' && (() => {
+                  const opp = selectedModel.oppervlakte_m2 || 40;
+                  const w = Math.max(3, Math.min(20, Math.round(Math.sqrt(opp * 1.7))));
+                  const h = Math.max(2, Math.round(opp / w));
+                  const seed = [{ type_key: 'chalet', label: selectedModel.name, categorie: 'gebouw', leverancier: selectedModel.supplier_name || '', w_m: w, h_m: h, height_m: 3.2, color: '#8B5E3C', locked_seed: true }];
+                  return (
+                    <div className="h-full min-h-[75vh]">
+                      <ParkBuilder embedded seedElements={seed} bron="chalet" contextLabel={selectedModel.name} key={selectedModel.id} />
+                    </div>
+                  );
+                })()}
               </>
             ) : (
               <div className="flex items-center justify-center h-full">

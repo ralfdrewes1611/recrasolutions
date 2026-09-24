@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   ArrowLeft, Upload, Save, FolderOpen, Plus, Trash2, RotateCw, Box as BoxIcon,
-  Building2, Cpu, Sofa, Grid3x3, Loader2, Layers, X, Ruler,
+  Building2, Cpu, Sofa, Grid3x3, Loader2, Layers, X, Ruler, Send, ClipboardList,
 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
@@ -14,20 +14,39 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const ACCENT = '#244628';
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-const emptyProject = () => ({
-  id: null, name: 'Nieuw park', base_image: '', scale_m_per_px: 0.1,
+const emptyProject = (name) => ({
+  id: null, name: name || 'Nieuw park', base_image: '', scale_m_per_px: 0.1,
   canvas_w: 1200, canvas_h: 700, elements: [],
 });
 
-export default function ParkBuilder({ onBack }) {
+const normalizeSeed = (list, canvasW, canvasH, scale) => {
+  const toPx = (m) => m / (scale || 0.1);
+  return (list || []).map((s, i) => ({
+    id: uid(), type_key: s.type_key || 'seed', label: s.label || 'Element',
+    categorie: s.categorie || 'gebouw', leverancier: s.leverancier || '',
+    x: s.x != null ? s.x : canvasW / 2 - toPx(s.w_m || 6) / 2 + i * 20,
+    y: s.y != null ? s.y : canvasH / 2 - toPx(s.h_m || 4) / 2 + i * 20,
+    w_m: s.w_m || 6, h_m: s.h_m || 4, height_m: s.height_m || 3,
+    rotation: s.rotation || 0, color: s.color || '#8B5E3C', locked_seed: !!s.locked_seed,
+  }));
+};
+
+export default function ParkBuilder({ onBack, embedded = false, seedElements = null, bron = 'park-builder', contextLabel = '' }) {
   const [palette, setPalette] = useState(null);
   const [tab, setTab] = useState('gebouwen');
-  const [project, setProject] = useState(emptyProject());
+  const [project, setProject] = useState(() => {
+    const p = emptyProject(contextLabel ? `Terrein ${contextLabel}` : undefined);
+    if (seedElements && seedElements.length) p.elements = normalizeSeed(seedElements, p.canvas_w, p.canvas_h, p.scale_m_per_px);
+    return p;
+  });
   const [selId, setSelId] = useState(null);
   const [view, setView] = useState('2d');
   const [projects, setProjects] = useState([]);
   const [showLoad, setShowLoad] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showQuote, setShowQuote] = useState(false);
+  const [quoteForm, setQuoteForm] = useState({ naam: '', email: '', telefoon: '', bedrijf: '', notities: '' });
+  const [sendingQuote, setSendingQuote] = useState(false);
   const canvasRef = useRef(null);
   const drag = useRef(null);
   const mount3d = useRef(null);
@@ -110,6 +129,25 @@ export default function ParkBuilder({ onBack }) {
     setProject(r.data); setShowLoad(false); setSelId(null); toast.success('Project geladen');
   };
 
+  const productSummary = () => project.elements.map(e => `${e.label}${e.leverancier ? ` (${e.leverancier})` : ''} ${e.w_m}×${e.h_m}m`).join('; ');
+  const submitQuote = async () => {
+    if (!quoteForm.naam || !quoteForm.email) { toast.error('Naam en e-mail zijn verplicht'); return; }
+    setSendingQuote(true);
+    try {
+      const items = project.elements;
+      const gezocht = items.filter(e => !e.leverancier || /gezocht/i.test(e.leverancier)).map(e => e.label);
+      const beschrijving = `Terreinindeling "${project.name}"${contextLabel ? ` · ${contextLabel}` : ''} (${items.length} elementen). Producten: ${productSummary() || 'geen'}.` + (gezocht.length ? ` Leverancier gezocht voor: ${gezocht.join(', ')}.` : '');
+      await axios.post(`${API}/crm/leads`, {
+        naam: quoteForm.naam, email: quoteForm.email, telefoon: quoteForm.telefoon,
+        bedrijf: quoteForm.bedrijf, flow_type: bron, bron,
+        project_beschrijving: beschrijving, notities: quoteForm.notities,
+      });
+      toast.success('Aanvraag verstuurd, RECRA neemt contact op');
+      setShowQuote(false);
+      setQuoteForm({ naam: '', email: '', telefoon: '', bedrijf: '', notities: '' });
+    } catch (e) { toast.error('Versturen mislukt'); } finally { setSendingQuote(false); }
+  };
+
   // ── 3D scene ──
   const build3d = useCallback(() => {
     const el = mount3d.current; if (!el) return () => {};
@@ -161,11 +199,11 @@ export default function ParkBuilder({ onBack }) {
   const paletteItems = palette ? (tab === 'gebouwen' ? palette.gebouwen : tab === 'techniek' ? palette.techniek : palette.leveranciers) : [];
 
   return (
-    <div className="min-h-screen bg-[#f4f6f3] flex flex-col" data-testid="park-builder-page">
+    <div className={`${embedded ? 'h-full min-h-[70vh]' : 'min-h-screen'} bg-[#f4f6f3] flex flex-col`} data-testid="park-builder-page">
       {/* Toolbar */}
       <header className="bg-white border-b border-[#dfe4dc] px-4 py-2.5 flex items-center gap-3 flex-wrap">
-        <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-[#244628] hover:opacity-70" data-testid="pb-back"><ArrowLeft size={16} /> Terug</button>
-        <div className="h-5 w-px bg-[#dfe4dc]" />
+        {onBack && <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-[#244628] hover:opacity-70" data-testid="pb-back"><ArrowLeft size={16} /> Terug</button>}
+        {onBack && <div className="h-5 w-px bg-[#dfe4dc]" />}
         <BoxIcon size={16} style={{ color: ACCENT }} />
         <Input value={project.name} onChange={e => setProject(p => ({ ...p, name: e.target.value }))} className="h-8 w-44 text-sm bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-name" />
         <div className="flex items-center gap-1.5 text-xs text-[#5a6b57]" title="Schaal">
@@ -185,6 +223,7 @@ export default function ParkBuilder({ onBack }) {
         <Button variant="outline" size="sm" onClick={() => { setProject(emptyProject()); setSelId(null); }} data-testid="pb-new"><Plus size={14} className="mr-1" />Nieuw</Button>
         <Button variant="outline" size="sm" onClick={openLoad} data-testid="pb-load"><FolderOpen size={14} className="mr-1" />Openen</Button>
         <Button size="sm" onClick={save} disabled={saving} className="text-white" style={{ background: ACCENT }} data-testid="pb-save">{saving ? <Loader2 size={14} className="animate-spin" /> : <><Save size={14} className="mr-1" />Opslaan</>}</Button>
+        <Button size="sm" onClick={() => setShowQuote(true)} disabled={project.elements.length === 0} className="text-white bg-[#70C26C] hover:bg-[#5fb35b]" data-testid="pb-request-quote"><Send size={14} className="mr-1" />In aanvraag</Button>
       </header>
 
       <div className="flex flex-1 min-h-0">
@@ -253,10 +292,11 @@ export default function ParkBuilder({ onBack }) {
         {sel && view === '2d' && (
           <aside className="w-56 bg-white border-l border-[#dfe4dc] p-3 space-y-3" data-testid="pb-props">
             <div className="flex items-center justify-between">
-              <div className="text-sm font-bold text-[#333]">{sel.label}</div>
+              <div className="text-sm font-bold text-[#333]">Element</div>
               <button onClick={() => setSelId(null)} className="text-[#9aa89a]"><X size={15} /></button>
             </div>
-            {sel.leverancier && <div className="text-[11px] text-[#5a6b57]">Leverancier: {sel.leverancier}</div>}
+            <Prop label="Naam"><Input value={sel.label} onChange={e => updateEl(sel.id, { label: e.target.value })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-label" /></Prop>
+            <Prop label="Leverancier"><Input value={sel.leverancier} placeholder="Leverancier gezocht" onChange={e => updateEl(sel.id, { leverancier: e.target.value })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-supplier" /></Prop>
             <Prop label="Breedte (m)"><Input type="number" step="0.5" value={sel.w_m} onChange={e => updateEl(sel.id, { w_m: parseFloat(e.target.value) || 1 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-w" /></Prop>
             <Prop label="Diepte (m)"><Input type="number" step="0.5" value={sel.h_m} onChange={e => updateEl(sel.id, { h_m: parseFloat(e.target.value) || 1 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-h" /></Prop>
             <Prop label="Hoogte (m)"><Input type="number" step="0.5" value={sel.height_m} onChange={e => updateEl(sel.id, { height_m: parseFloat(e.target.value) || 0.5 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" /></Prop>
@@ -284,6 +324,37 @@ export default function ParkBuilder({ onBack }) {
                 <button onClick={async () => { await axios.delete(`${API}/park-builder/projects/${p.id}`); openLoad(); }} className="text-red-400 hover:text-red-600 p-1"><Trash2 size={14} /></button>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Quote / aanvraag dialog */}
+      {showQuote && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setShowQuote(false)} data-testid="pb-quote-modal">
+          <div className="bg-white rounded-2xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-bold text-[#333] flex items-center gap-2"><ClipboardList size={18} style={{ color: ACCENT }} /> Neem indeling mee in aanvraag</h3>
+              <button onClick={() => setShowQuote(false)}><X size={18} /></button>
+            </div>
+            <div className="bg-[#f4f6f3] rounded-lg p-3 mb-4 text-xs text-[#5a6b57] max-h-32 overflow-y-auto">
+              <div className="font-semibold text-[#333] mb-1">{project.elements.length} geplaatste producten</div>
+              {project.elements.map(e => (
+                <div key={e.id} className="flex justify-between gap-2 py-0.5">
+                  <span className="truncate">{e.label}</span>
+                  <span className="text-[#9aa89a] flex-shrink-0">{e.leverancier || 'leverancier gezocht'}</span>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2.5">
+              <Input placeholder="Naam *" value={quoteForm.naam} onChange={e => setQuoteForm(f => ({ ...f, naam: e.target.value }))} className="bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-quote-naam" />
+              <Input placeholder="E-mail *" type="email" value={quoteForm.email} onChange={e => setQuoteForm(f => ({ ...f, email: e.target.value }))} className="bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-quote-email" />
+              <Input placeholder="Telefoon" value={quoteForm.telefoon} onChange={e => setQuoteForm(f => ({ ...f, telefoon: e.target.value }))} className="bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-quote-telefoon" />
+              <Input placeholder="Bedrijf / park" value={quoteForm.bedrijf} onChange={e => setQuoteForm(f => ({ ...f, bedrijf: e.target.value }))} className="bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-quote-bedrijf" />
+              <textarea placeholder="Toelichting (optioneel)" value={quoteForm.notities} onChange={e => setQuoteForm(f => ({ ...f, notities: e.target.value }))} rows={2} className="w-full text-sm rounded-md bg-[#f4f6f3] border border-[#dfe4dc] p-2" data-testid="pb-quote-notities" />
+            </div>
+            <Button onClick={submitQuote} disabled={sendingQuote} className="w-full mt-4 text-white bg-[#70C26C] hover:bg-[#5fb35b]" data-testid="pb-quote-submit">
+              {sendingQuote ? <Loader2 size={16} className="animate-spin" /> : <><Send size={15} className="mr-1.5" />Aanvraag versturen</>}
+            </Button>
           </div>
         </div>
       )}

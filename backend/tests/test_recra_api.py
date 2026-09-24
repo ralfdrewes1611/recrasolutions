@@ -279,5 +279,5 @@ def cleanup_test_data():
                 if project['name'].startswith('TEST_'):
                     requests.delete(f"{BASE_URL}/api/projects/{project['id']}")
                     print(f"Cleaned up test project: {project['name']}")
-    except:
+    except Exception:
         pass
