@@ -145,3 +145,10 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - SupplierProfile.jsx: "3D & AR"-knop op top-producten en renders -> fullscreen <model-viewer> (camera-controls, auto-rotate, ar webxr/scene-viewer/quick-look, poster=render). GLB laadt on-demand (klik), niet bij page load.
 - Getest: dining GLB laadt en rendert (loaded=true, modelIsVisible=true), geen JS-fouten. Bereikbaar via Partnerprofiel (opent ook vanuit Chalet-configurator terras-stap).
 - Vervolg optie: volledige multi-object 3D-scene composer (chalet + meerdere Madino-items slepen) vergt asset-optimalisatie (Draco/meshopt) ivm 17MB modellen.
+
+## 2026-06 Park Builder (Fase 1)
+- Nieuwe module "Park Builder" (tegel id: park-builder, kleur #0f766e, icoon Box).
+- Backend park_builder.py: GET /palette (7 gebouwen, 8 techniek, 5 leveranciers), CRUD /projects (MongoDB collection park_projects, persistent). Router in server.py.
+- Frontend ParkBuilder.jsx: 2D-editor met plattegrond/luchtfoto upload (client-side downscaled naar 1600px jpeg data-url), schaal (m/px), elementen uit palet plaatsen, verslepen, roteren (15deg), afmetingen/hoogte/kleur, verwijderen, eigenschappenpaneel. 2D/3D-toggle. 3D-preview via three.js (0.160) + OrbitControls: ondergrond (getextuurd met plattegrond), grid, opgetrokken footprints per element met hoogte. Opslaan/openen/nieuw projecten.
+- Getest: palette + project CRUD via curl; 2D plaatsing (3 elementen), eigenschappenpaneel en 3D-render via screenshots. Geen JS-fouten. yarn add three@0.160.
+- Fase 2 (later): DXF-import, muren/deuren tekenen, meerdere verdiepingen, echte techniek-/sensorlaag met live status (Kilo-twin). Positionering: vooral waardevol na verkoop park.

@@ -38,6 +38,7 @@ from marketing_catalog import marketing_router
 from rekreation_engine import rekreation_router
 from sanitair_catalog import sanitair_router
 from pleisureworld_catalog import pleisureworld_router
+from park_builder import park_router
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -1478,6 +1479,7 @@ app.include_router(marketing_router, prefix="/api")
 app.include_router(rekreation_router, prefix="/api")
 app.include_router(sanitair_router, prefix="/api")
 app.include_router(pleisureworld_router, prefix="/api")
+app.include_router(park_router, prefix="/api")
 
 app.add_middleware(
     CORSMiddleware,

@@ -21,6 +21,7 @@ import MarketingWizard from './MarketingWizard';
 import RekreationWizard from './RekreationWizard';
 import SanitairWizard from './SanitairWizard';
 import PleisureworldWizard from './PleisureworldWizard';
+import ParkBuilder from './ParkBuilder';
 import CommunityHub from './CommunityHub';
 import { Step1ProjectDetails } from './components/Step1ProjectDetails';
 import { Step2Terrain } from './components/Step2Terrain';
@@ -136,7 +137,7 @@ function App() {
       setTimeout(() => toast.success('Welkom vanuit de community! Veel succes met de tools 🎉'), 800);
     }
     const flow = params.get('flow');
-    if (flow && ['recreatie', 'chalet', 'fec', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard'].includes(flow)) {
+    if (flow && ['recreatie', 'chalet', 'fec', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'park-builder', 'campings-for-sale', 'dashboard'].includes(flow)) {
       setActiveFlow(flow);
     }
   }, []);
@@ -733,6 +734,16 @@ function App() {
       <>
         <CommunityHub onBack={() => setActiveFlow(null)} onNavigate={(flow) => setActiveFlow(flow)} />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
+  // Park Builder - 2D/3D park editor
+  if (activeFlow === 'park-builder') {
+    return (
+      <>
+        <ParkBuilder onBack={() => setActiveFlow(null)} />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #dfe4dc', color: '#333333' } }} />
       </>
     );
   }

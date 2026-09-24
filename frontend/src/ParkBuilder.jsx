@@ -1,0 +1,296 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import axios from 'axios';
+import { toast } from 'sonner';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import {
+  ArrowLeft, Upload, Save, FolderOpen, Plus, Trash2, RotateCw, Box as BoxIcon,
+  Building2, Cpu, Sofa, Grid3x3, Loader2, Layers, X, Ruler,
+} from 'lucide-react';
+import { Button } from './components/ui/button';
+import { Input } from './components/ui/input';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const ACCENT = '#244628';
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+const emptyProject = () => ({
+  id: null, name: 'Nieuw park', base_image: '', scale_m_per_px: 0.1,
+  canvas_w: 1200, canvas_h: 700, elements: [],
+});
+
+export default function ParkBuilder({ onBack }) {
+  const [palette, setPalette] = useState(null);
+  const [tab, setTab] = useState('gebouwen');
+  const [project, setProject] = useState(emptyProject());
+  const [selId, setSelId] = useState(null);
+  const [view, setView] = useState('2d');
+  const [projects, setProjects] = useState([]);
+  const [showLoad, setShowLoad] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const canvasRef = useRef(null);
+  const drag = useRef(null);
+  const mount3d = useRef(null);
+
+  useEffect(() => {
+    axios.get(`${API}/park-builder/palette`).then(r => setPalette(r.data)).catch(() => toast.error('Palet laden mislukt'));
+  }, []);
+
+  const scale = project.scale_m_per_px || 0.1;
+  const toPx = (m) => m / scale;
+  const sel = project.elements.find(e => e.id === selId);
+
+  const addElement = (item) => {
+    const el = {
+      id: uid(), type_key: item.key, label: item.label, categorie: item.categorie,
+      leverancier: item.leverancier || '', x: project.canvas_w / 2 - toPx(item.w_m) / 2,
+      y: project.canvas_h / 2 - toPx(item.h_m) / 2, w_m: item.w_m, h_m: item.h_m,
+      height_m: item.height_m, rotation: 0, color: item.color,
+    };
+    setProject(p => ({ ...p, elements: [...p.elements, el] }));
+    setSelId(el.id);
+  };
+
+  const updateEl = (id, patch) => setProject(p => ({ ...p, elements: p.elements.map(e => e.id === id ? { ...e, ...patch } : e) }));
+  const removeEl = (id) => { setProject(p => ({ ...p, elements: p.elements.filter(e => e.id !== id) })); setSelId(null); };
+
+  // ── drag ──
+  const onPointerDownEl = (e, el) => {
+    e.stopPropagation();
+    setSelId(el.id);
+    const rect = canvasRef.current.getBoundingClientRect();
+    drag.current = { id: el.id, offx: e.clientX - rect.left - el.x, offy: e.clientY - rect.top - el.y };
+  };
+  const onCanvasMove = (e) => {
+    if (!drag.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = Math.round(e.clientX - rect.left - drag.current.offx);
+    const y = Math.round(e.clientY - rect.top - drag.current.offy);
+    updateEl(drag.current.id, { x, y });
+  };
+  const onCanvasUp = () => { drag.current = null; };
+
+  const uploadImage = (file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600;
+        const ratio = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.round(img.width * ratio), h = Math.round(img.height * ratio);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const durl = c.toDataURL('image/jpeg', 0.82);
+        setProject(p => ({ ...p, base_image: durl, canvas_w: Math.max(900, w), canvas_h: Math.max(560, h) }));
+        toast.success('Plattegrond geladen');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const payload = { ...project }; delete payload.id;
+      let res;
+      if (project.id) res = await axios.put(`${API}/park-builder/projects/${project.id}`, payload);
+      else res = await axios.post(`${API}/park-builder/projects`, payload);
+      setProject(res.data);
+      toast.success('Project opgeslagen');
+    } catch (e) { toast.error('Opslaan mislukt'); } finally { setSaving(false); }
+  };
+
+  const openLoad = async () => {
+    try { const r = await axios.get(`${API}/park-builder/projects`); setProjects(r.data); setShowLoad(true); }
+    catch { toast.error('Projecten laden mislukt'); }
+  };
+  const loadProject = async (id) => {
+    const r = await axios.get(`${API}/park-builder/projects/${id}`);
+    setProject(r.data); setShowLoad(false); setSelId(null); toast.success('Project geladen');
+  };
+
+  // ── 3D scene ──
+  const build3d = useCallback(() => {
+    const el = mount3d.current; if (!el) return () => {};
+    const W = el.clientWidth, H = el.clientHeight;
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#e8eef0');
+    const cam = new THREE.PerspectiveCamera(50, W / H, 0.1, 5000);
+    const gw = project.canvas_w * scale, gh = project.canvas_h * scale;
+    cam.position.set(gw * 0.6, Math.max(gw, gh) * 0.7, gh * 0.9);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(W, H); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+    renderer.shadowMap.enabled = true; el.appendChild(renderer.domElement);
+    const controls = new OrbitControls(cam, renderer.domElement); controls.target.set(0, 0, 0); controls.update();
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.1); dir.position.set(gw, Math.max(gw, gh), gh); dir.castShadow = true; scene.add(dir);
+    // ground
+    const gmat = project.base_image
+      ? new THREE.MeshStandardMaterial({ map: new THREE.TextureLoader().load(project.base_image) })
+      : new THREE.MeshStandardMaterial({ color: '#cdd6cf' });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), gmat);
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    const grid = new THREE.GridHelper(Math.max(gw, gh), Math.max(gw, gh) / 5, 0x88a088, 0xbccabc);
+    grid.position.y = 0.02; scene.add(grid);
+    // elements
+    project.elements.forEach(e => {
+      const w = e.w_m, d = e.h_m, ht = Math.max(0.1, e.height_m);
+      const geo = new THREE.BoxGeometry(w, ht, d);
+      const mat = new THREE.MeshStandardMaterial({ color: e.color, transparent: true, opacity: e.categorie === 'gebouw' ? 0.92 : 1 });
+      const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true;
+      const cx = (e.x + toPx(e.w_m) / 2) * scale - gw / 2;
+      const cz = (e.y + toPx(e.h_m) / 2) * scale - gh / 2;
+      mesh.position.set(cx, ht / 2, cz);
+      mesh.rotation.y = -(e.rotation || 0) * Math.PI / 180;
+      scene.add(mesh);
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.25 }));
+      edges.position.copy(mesh.position); edges.rotation.copy(mesh.rotation); scene.add(edges);
+    });
+    let raf;
+    const loop = () => { controls.update(); renderer.render(scene, cam); raf = requestAnimationFrame(loop); };
+    loop();
+    return () => { cancelAnimationFrame(raf); controls.dispose(); renderer.dispose(); if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); };
+  }, [project, scale]);
+
+  useEffect(() => {
+    if (view !== '3d') return;
+    const cleanup = build3d();
+    return cleanup;
+  }, [view, build3d]);
+
+  const paletteItems = palette ? (tab === 'gebouwen' ? palette.gebouwen : tab === 'techniek' ? palette.techniek : palette.leveranciers) : [];
+
+  return (
+    <div className="min-h-screen bg-[#f4f6f3] flex flex-col" data-testid="park-builder-page">
+      {/* Toolbar */}
+      <header className="bg-white border-b border-[#dfe4dc] px-4 py-2.5 flex items-center gap-3 flex-wrap">
+        <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-[#244628] hover:opacity-70" data-testid="pb-back"><ArrowLeft size={16} /> Terug</button>
+        <div className="h-5 w-px bg-[#dfe4dc]" />
+        <BoxIcon size={16} style={{ color: ACCENT }} />
+        <Input value={project.name} onChange={e => setProject(p => ({ ...p, name: e.target.value }))} className="h-8 w-44 text-sm bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-name" />
+        <div className="flex items-center gap-1.5 text-xs text-[#5a6b57]" title="Schaal">
+          <Ruler size={13} /> 1px =
+          <Input type="number" step="0.01" value={scale} onChange={e => setProject(p => ({ ...p, scale_m_per_px: parseFloat(e.target.value) || 0.1 }))} className="h-7 w-16 text-xs bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-scale" /> m
+          <span className="text-[#9aa89a]">· terrein ≈ {Math.round(project.canvas_w * scale)}×{Math.round(project.canvas_h * scale)}m</span>
+        </div>
+        <div className="flex-1" />
+        <label className="cursor-pointer" data-testid="pb-upload-label">
+          <input type="file" accept="image/*" className="hidden" onChange={e => e.target.files[0] && uploadImage(e.target.files[0])} data-testid="pb-upload" />
+          <span className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border border-[#dfe4dc] hover:bg-[#f4f6f3]"><Upload size={14} /> Plattegrond</span>
+        </label>
+        <div className="flex items-center rounded-lg border border-[#dfe4dc] overflow-hidden" data-testid="pb-view-toggle">
+          <button onClick={() => setView('2d')} className={`px-3 py-1.5 text-sm ${view === '2d' ? 'text-white' : 'text-[#5a6b57]'}`} style={view === '2d' ? { background: ACCENT } : {}} data-testid="pb-view-2d"><Grid3x3 size={14} className="inline mr-1" />2D</button>
+          <button onClick={() => setView('3d')} className={`px-3 py-1.5 text-sm ${view === '3d' ? 'text-white' : 'text-[#5a6b57]'}`} style={view === '3d' ? { background: ACCENT } : {}} data-testid="pb-view-3d"><Layers size={14} className="inline mr-1" />3D</button>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => { setProject(emptyProject()); setSelId(null); }} data-testid="pb-new"><Plus size={14} className="mr-1" />Nieuw</Button>
+        <Button variant="outline" size="sm" onClick={openLoad} data-testid="pb-load"><FolderOpen size={14} className="mr-1" />Openen</Button>
+        <Button size="sm" onClick={save} disabled={saving} className="text-white" style={{ background: ACCENT }} data-testid="pb-save">{saving ? <Loader2 size={14} className="animate-spin" /> : <><Save size={14} className="mr-1" />Opslaan</>}</Button>
+      </header>
+
+      <div className="flex flex-1 min-h-0">
+        {/* Palette */}
+        <aside className="w-56 bg-white border-r border-[#dfe4dc] flex flex-col" data-testid="pb-palette">
+          <div className="flex border-b border-[#dfe4dc] text-xs">
+            {[['gebouwen', Building2], ['techniek', Cpu], ['leveranciers', Sofa]].map(([k, Ic]) => (
+              <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 flex flex-col items-center gap-0.5 ${tab === k ? 'text-[#244628] border-b-2 border-[#244628] font-semibold' : 'text-[#8a978a]'}`} data-testid={`pb-tab-${k}`}>
+                <Ic size={15} /> {k === 'gebouwen' ? 'Gebouw' : k === 'techniek' ? 'Techniek' : 'Leverancier'}
+              </button>
+            ))}
+          </div>
+          <div className="p-2 space-y-1.5 overflow-y-auto flex-1">
+            {paletteItems.map(item => (
+              <button key={item.key} onClick={() => addElement(item)} className="w-full flex items-center gap-2.5 p-2 rounded-lg border border-[#e5e9e2] hover:border-[#244628] hover:bg-[#f4f6f3] text-left" data-testid={`pb-add-${item.key}`}>
+                <span className="w-6 h-6 rounded flex-shrink-0" style={{ background: item.color }} />
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-[#333] truncate">{item.label}</div>
+                  <div className="text-[10px] text-[#9aa89a]">{item.w_m}×{item.h_m}m{item.leverancier ? ` · ${item.leverancier}` : ''}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        {/* Stage */}
+        <main className="flex-1 overflow-auto p-6 flex items-start justify-center">
+          {view === '2d' ? (
+            <div
+              ref={canvasRef}
+              onPointerMove={onCanvasMove}
+              onPointerUp={onCanvasUp}
+              onPointerLeave={onCanvasUp}
+              onPointerDown={() => setSelId(null)}
+              className="relative shadow-lg border border-[#dfe4dc] flex-shrink-0"
+              style={{ width: project.canvas_w, height: project.canvas_h, backgroundColor: '#dfe6df', backgroundImage: project.base_image ? `url(${project.base_image})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }}
+              data-testid="pb-canvas"
+            >
+              {!project.base_image && (
+                <div className="absolute inset-0 flex items-center justify-center text-[#9aa89a] text-sm pointer-events-none" style={{ backgroundImage: 'linear-gradient(#c9d3c9 1px,transparent 1px),linear-gradient(90deg,#c9d3c9 1px,transparent 1px)', backgroundSize: '24px 24px' }}>
+                  Upload een plattegrond of luchtfoto en sleep elementen uit het palet
+                </div>
+              )}
+              {project.elements.map(e => {
+                const wpx = toPx(e.w_m), hpx = toPx(e.h_m);
+                const isSel = e.id === selId;
+                return (
+                  <div
+                    key={e.id}
+                    onPointerDown={(ev) => onPointerDownEl(ev, e)}
+                    className="absolute flex items-center justify-center cursor-move select-none"
+                    style={{ left: e.x, top: e.y, width: wpx, height: hpx, transform: `rotate(${e.rotation}deg)`, background: e.color + 'cc', border: isSel ? '2px solid #111' : '1px solid rgba(0,0,0,0.35)', borderRadius: 3, boxShadow: isSel ? '0 0 0 3px rgba(36,70,40,0.25)' : 'none' }}
+                    data-testid={`pb-el-${e.id}`}
+                  >
+                    <span className="text-[9px] font-semibold text-white/95 px-1 text-center leading-tight pointer-events-none" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>{e.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div ref={mount3d} className="w-full h-[70vh] rounded-lg overflow-hidden border border-[#dfe4dc] bg-[#e8eef0]" data-testid="pb-3d" />
+          )}
+        </main>
+
+        {/* Property panel */}
+        {sel && view === '2d' && (
+          <aside className="w-56 bg-white border-l border-[#dfe4dc] p-3 space-y-3" data-testid="pb-props">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-[#333]">{sel.label}</div>
+              <button onClick={() => setSelId(null)} className="text-[#9aa89a]"><X size={15} /></button>
+            </div>
+            {sel.leverancier && <div className="text-[11px] text-[#5a6b57]">Leverancier: {sel.leverancier}</div>}
+            <Prop label="Breedte (m)"><Input type="number" step="0.5" value={sel.w_m} onChange={e => updateEl(sel.id, { w_m: parseFloat(e.target.value) || 1 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-w" /></Prop>
+            <Prop label="Diepte (m)"><Input type="number" step="0.5" value={sel.h_m} onChange={e => updateEl(sel.id, { h_m: parseFloat(e.target.value) || 1 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-prop-h" /></Prop>
+            <Prop label="Hoogte (m)"><Input type="number" step="0.5" value={sel.height_m} onChange={e => updateEl(sel.id, { height_m: parseFloat(e.target.value) || 0.5 })} className="h-8 bg-[#f4f6f3] border-[#dfe4dc]" /></Prop>
+            <Prop label={`Rotatie: ${sel.rotation}°`}>
+              <input type="range" min="0" max="345" step="15" value={sel.rotation} onChange={e => updateEl(sel.id, { rotation: parseInt(e.target.value) })} className="w-full" data-testid="pb-prop-rot" />
+            </Prop>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={() => updateEl(sel.id, { rotation: (sel.rotation + 15) % 360 })} data-testid="pb-rotate"><RotateCw size={14} /></Button>
+              <input type="color" value={sel.color} onChange={e => updateEl(sel.id, { color: e.target.value })} className="w-8 h-8 rounded border border-[#dfe4dc]" data-testid="pb-color" />
+              <Button size="sm" variant="outline" className="text-red-500 border-red-200 flex-1" onClick={() => removeEl(sel.id)} data-testid="pb-delete"><Trash2 size={14} className="mr-1" />Verwijder</Button>
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {/* Load dialog */}
+      {showLoad && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setShowLoad(false)} data-testid="pb-load-modal">
+          <div className="bg-white rounded-2xl w-full max-w-md max-h-[70vh] overflow-y-auto p-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3"><h3 className="font-bold text-[#333]">Projecten</h3><button onClick={() => setShowLoad(false)}><X size={18} /></button></div>
+            {projects.length === 0 && <div className="text-sm text-[#9aa89a] py-6 text-center">Nog geen opgeslagen projecten.</div>}
+            {projects.map(p => (
+              <div key={p.id} className="flex items-center justify-between border border-[#e5e9e2] rounded-lg px-3 py-2 mb-1.5" data-testid={`pb-project-${p.id}`}>
+                <button onClick={() => loadProject(p.id)} className="text-left flex-1"><div className="text-sm font-medium text-[#333]">{p.name}</div><div className="text-[10px] text-[#9aa89a]">{(p.updated_at || '').slice(0, 10)}</div></button>
+                <button onClick={async () => { await axios.delete(`${API}/park-builder/projects/${p.id}`); openLoad(); }} className="text-red-400 hover:text-red-600 p-1"><Trash2 size={14} /></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Prop({ label, children }) {
+  return <div><label className="text-[10px] uppercase tracking-wide text-[#8a978a] font-semibold">{label}</label><div className="mt-1">{children}</div></div>;
+}

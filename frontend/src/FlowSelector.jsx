@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead, CalendarHeart,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead, CalendarHeart, Box,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -68,6 +68,14 @@ const FLOWS = [
     icon: Users,
     color: '#db2777',
     image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'park-builder',
+    label: 'Park Builder',
+    description: 'Plattegrond of luchtfoto inladen, gebouwen plaatsen en techniek toevoegen in 2D en 3D',
+    icon: Box,
+    color: '#0f766e',
+    image: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1600&h=900&fit=crop',
   },
   {
     id: 'pleisureworld',
