@@ -5,6 +5,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Helper as DxfHelper } from 'dxf';
+import dxfDenormalise from 'dxf/lib/denormalise';
+import entityToPolyline from 'dxf/lib/entityToPolyline';
+import applyTransforms from 'dxf/lib/applyTransforms';
 import {
   ArrowLeft, Upload, Save, FolderOpen, Plus, Trash2, RotateCw, Box as BoxIcon,
   Building2, Cpu, Sofa, Grid3x3, Loader2, Layers, X, Ruler, Send, ClipboardList,
@@ -28,7 +31,30 @@ const loadGLB = (url) => {
 const emptyProject = (name) => ({
   id: null, name: name || 'Nieuw park', base_image: '', scale_m_per_px: 0.1,
   canvas_w: 1200, canvas_h: 700, elements: [],
+  dxf: null, dxf_layers: {}, dxf_walls: true, dxf_wall_height: 2.6,
 });
+
+const drawDxfCanvas = (dxf, layers) => {
+  const { bbox, disp } = dxf;
+  const w = Math.max(10, Math.round((bbox.maxX - bbox.minX) * disp));
+  const h = Math.max(10, Math.round((bbox.maxY - bbox.minY) * disp));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+  ctx.lineWidth = 1; ctx.strokeStyle = '#1a1a1a';
+  (dxf.polylines || []).forEach(p => {
+    if (layers && layers[p.layer || '0'] === false) return;
+    const vs = p.vertices || []; if (vs.length < 2) return;
+    ctx.beginPath();
+    vs.forEach((v, i) => {
+      const x = (v[0] - bbox.minX) * disp;
+      const y = (bbox.maxY - v[1]) * disp;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+  return c.toDataURL('image/png');
+};
 
 const normalizeSeed = (list, canvasW, canvasH, scale) => {
   const toPx = (m) => m / (scale || 0.1);
@@ -59,6 +85,9 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
   const [quoteForm, setQuoteForm] = useState({ naam: '', email: '', telefoon: '', bedrijf: '', notities: '' });
   const [sendingQuote, setSendingQuote] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
+  const [calib, setCalib] = useState({ active: false, p1: null, p2: null });
+  const [calibMeters, setCalibMeters] = useState('');
+  const [showDxfPanel, setShowDxfPanel] = useState(false);
   const canvasRef = useRef(null);
   const drag = useRef(null);
   const mount3d = useRef(null);
@@ -121,30 +150,51 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
     reader.onload = () => {
       try {
         const helper = new DxfHelper(reader.result);
-        let svg = helper.toSVG();
-        const vb = /viewBox=["']\s*([-\d.eE]+)[ ,]+([-\d.eE]+)[ ,]+([-\d.eE]+)[ ,]+([-\d.eE]+)/.exec(svg);
-        if (!vb) { toast.error('DXF bevat geen tekenbare geometrie'); return; }
-        const dxfW = Math.abs(parseFloat(vb[3])), dxfH = Math.abs(parseFloat(vb[4]));
-        if (!dxfW || !dxfH) { toast.error('DXF-afmetingen konden niet bepaald worden'); return; }
+        const entities = dxfDenormalise(helper.parsed);
+        const polys = entities
+          .map(e => ({ layer: e.layer || '0', vertices: applyTransforms(entityToPolyline(e), e.transforms) }))
+          .filter(p => p.vertices && p.vertices.length >= 2);
+        if (!polys.length) { toast.error('DXF bevat geen tekenbare geometrie'); return; }
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        polys.forEach(p => p.vertices.forEach(v => {
+          if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
+          if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
+        }));
+        const dxfW = maxX - minX, dxfH = maxY - minY;
+        if (!dxfW || !dxfH || !isFinite(dxfW) || !isFinite(dxfH)) { toast.error('DXF-afmetingen konden niet bepaald worden'); return; }
         const disp = 1200 / Math.max(dxfW, dxfH);
         const cw = Math.max(120, Math.round(dxfW * disp)), ch = Math.max(120, Math.round(dxfH * disp));
-        svg = svg.replace(/(<svg[^>]*?)\s+width="[^"]*"/i, '$1').replace(/(<svg[^>]*?)\s+height="[^"]*"/i, '$1');
-        svg = svg.replace('<svg', `<svg width="${cw}" height="${ch}"`);
-        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas'); c.width = cw; c.height = ch;
-          const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
-          ctx.drawImage(img, 0, 0, cw, ch);
-          URL.revokeObjectURL(url);
-          setProject(p => ({ ...p, base_image: c.toDataURL('image/png'), canvas_w: cw, canvas_h: ch, scale_m_per_px: Math.round((1 / disp) * 1000) / 1000 }));
-          toast.success('DXF geladen als ondergrond, controleer de schaal (m/px)');
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); toast.error('DXF renderen mislukt'); };
-        img.src = url;
+        const dxf = { bbox: { minX, minY, maxX, maxY }, disp, polylines: polys };
+        const layers = {}; [...new Set(polys.map(p => p.layer))].forEach(l => { layers[l] = true; });
+        const base_image = drawDxfCanvas(dxf, layers);
+        setProject(p => ({ ...p, base_image, canvas_w: cw, canvas_h: ch, scale_m_per_px: Math.round((1 / disp) * 1000) / 1000, dxf, dxf_layers: layers, dxf_walls: true, dxf_wall_height: 2.6 }));
+        toast.success('DXF geladen, bekijk de 3D-weergave en ijk zo nodig de schaal');
       } catch (err) { toast.error('DXF kon niet gelezen worden'); }
     };
     reader.readAsText(file);
+  };
+
+  const toggleLayer = (name) => {
+    setProject(p => {
+      const layers = { ...p.dxf_layers, [name]: p.dxf_layers[name] === false };
+      return { ...p, dxf_layers: layers, base_image: p.dxf ? drawDxfCanvas(p.dxf, layers) : p.base_image };
+    });
+  };
+
+  const applyCalib = () => {
+    const { p1, p2 } = calib;
+    const dpx = p1 && p2 ? Math.hypot(p2.x - p1.x, p2.y - p1.y) : 0;
+    const m = parseFloat(calibMeters);
+    if (!dpx || !m) { toast.error('Klik twee punten en vul de afstand in meters in'); return; }
+    setProject(p => ({ ...p, scale_m_per_px: Math.round((m / dpx) * 10000) / 10000 }));
+    setCalib({ active: false, p1: null, p2: null }); setCalibMeters('');
+    toast.success('Schaal geijkt');
+  };
+
+  const onCanvasCalibClick = (ev) => {
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+    setCalib(c => (!c.p1 || (c.p1 && c.p2)) ? { active: true, p1: { x, y }, p2: null } : { ...c, p2: { x, y } });
   };
 
   const uploadImage = (file) => {
@@ -226,13 +276,44 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
     controlsRef.current = controls;
     scene.add(new THREE.AmbientLight(0xffffff, 0.8));
     const dir = new THREE.DirectionalLight(0xffffff, 1.0); dir.position.set(gw, Math.max(gw, gh), gh); dir.castShadow = true; scene.add(dir);
-    const gmat = p.base_image
+    const gmat = (p.base_image && !p.dxf)
       ? new THREE.MeshStandardMaterial({ map: new THREE.TextureLoader().load(p.base_image) })
-      : new THREE.MeshStandardMaterial({ color: '#cdd6cf' });
+      : new THREE.MeshStandardMaterial({ color: p.dxf ? '#eef1ec' : '#cdd6cf' });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), gmat);
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
     const grid = new THREE.GridHelper(Math.max(gw, gh), Math.max(2, Math.round(Math.max(gw, gh) / 5)), 0x88a088, 0xbccabc);
     grid.position.y = 0.02; scene.add(grid);
+
+    // DXF-geometrie in 3D: lijnen op de grond + optionele muren
+    if (p.dxf && p.dxf.polylines) {
+      const d = p.dxf;
+      const mpu = sc * d.disp;
+      const dW = (d.bbox.maxX - d.bbox.minX) * mpu, dH = (d.bbox.maxY - d.bbox.minY) * mpu;
+      const wx = (X) => (X - d.bbox.minX) * mpu - dW / 2;
+      const wz = (Y) => (d.bbox.maxY - Y) * mpu - dH / 2;
+      const lay = p.dxf_layers || {};
+      const wallsOn = p.dxf_walls !== false;
+      const wallH = p.dxf_wall_height || 2.6;
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x244628 });
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xdfe4dc });
+      d.polylines.forEach(pl => {
+        if (lay[pl.layer || '0'] === false) return;
+        const vs = pl.vertices || []; if (vs.length < 2) return;
+        const pts = vs.map(v => new THREE.Vector3(wx(v[0]), 0.06, wz(v[1])));
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+        if (wallsOn) {
+          for (let i = 0; i < pts.length - 1; i++) {
+            const a = pts[i], b = pts[i + 1];
+            const len = Math.hypot(b.x - a.x, b.z - a.z);
+            if (len < 0.05) continue;
+            const wall = new THREE.Mesh(new THREE.BoxGeometry(len, wallH, 0.15), wallMat);
+            wall.position.set((a.x + b.x) / 2, wallH / 2, (a.z + b.z) / 2);
+            wall.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
+            wall.castShadow = true; scene.add(wall);
+          }
+        }
+      });
+    }
 
     const worldX = (e) => e.x * sc + e.w_m / 2 - gw / 2;
     const worldZ = (e) => e.y * sc + e.h_m / 2 - gh / 2;
@@ -340,7 +421,7 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
       meshMap.current = {}; controlsRef.current = null; highlightRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, elemSig, project.base_image, scale, project.canvas_w, project.canvas_h]);
+  }, [view, elemSig, project.base_image, scale, project.canvas_w, project.canvas_h, project.dxf, project.dxf_walls, project.dxf_wall_height]);
 
   const rotate3d = (deg) => {
     if (!sel) return;
@@ -374,6 +455,33 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
           <Input type="number" step="0.01" value={scale} onChange={e => setProject(p => ({ ...p, scale_m_per_px: parseFloat(e.target.value) || 0.1 }))} className="h-7 w-16 text-xs bg-[#f4f6f3] border-[#dfe4dc]" data-testid="pb-scale" /> m
           <span className="text-[#9aa89a]">· terrein ≈ {Math.round(project.canvas_w * scale)}×{Math.round(project.canvas_h * scale)}m</span>
         </div>
+        <Button variant={calib.active ? 'default' : 'outline'} size="sm" onClick={() => setCalib(c => ({ active: !c.active, p1: null, p2: null }))} disabled={!project.base_image || view !== '2d'} className={calib.active ? 'text-white' : ''} style={calib.active ? { background: ACCENT } : {}} data-testid="pb-calibrate"><Ruler size={13} className="mr-1" />{calib.active ? 'Klik 2 punten' : 'Schaal ijken'}</Button>
+        {project.dxf && (
+          <div className="relative">
+            <Button variant="outline" size="sm" onClick={() => setShowDxfPanel(s => !s)} data-testid="pb-dxf-settings"><Layers size={13} className="mr-1" />DXF</Button>
+            {showDxfPanel && (
+              <div className="absolute left-0 top-9 z-40 bg-white rounded-xl shadow-xl border border-[#dfe4dc] p-3 w-60" data-testid="pb-dxf-panel">
+                <label className="flex items-center justify-between text-xs mb-2 cursor-pointer">
+                  <span className="font-semibold text-[#333]">Muren tonen in 3D</span>
+                  <input type="checkbox" checked={project.dxf_walls !== false} onChange={e => setProject(p => ({ ...p, dxf_walls: e.target.checked }))} data-testid="pb-dxf-walls" />
+                </label>
+                <div className="flex items-center justify-between text-xs mb-3">
+                  <span className="text-[#5a6b57]">Muurhoogte (m)</span>
+                  <Input type="number" step="0.1" value={project.dxf_wall_height} onChange={e => setProject(p => ({ ...p, dxf_wall_height: parseFloat(e.target.value) || 2.6 }))} className="h-7 w-16 text-xs" data-testid="pb-dxf-wall-height" />
+                </div>
+                <div className="text-[10px] uppercase tracking-wide text-[#8a978a] font-semibold mb-1">Tekeninglagen</div>
+                <div className="max-h-40 overflow-y-auto space-y-1">
+                  {Object.keys(project.dxf_layers || {}).map(ly => (
+                    <label key={ly} className="flex items-center gap-2 text-xs cursor-pointer" data-testid={`pb-layer-${ly}`}>
+                      <input type="checkbox" checked={project.dxf_layers[ly] !== false} onChange={() => toggleLayer(ly)} />
+                      <span className="truncate">{ly || '(geen laag)'}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         <div className="flex-1" />
         <label className="cursor-pointer" data-testid="pb-upload-label">
           <input type="file" accept=".dxf,image/*" className="hidden" onChange={e => { uploadFile(e.target.files[0]); e.target.value = ''; }} data-testid="pb-upload" />
@@ -421,9 +529,9 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
               onPointerMove={onCanvasMove}
               onPointerUp={onCanvasUp}
               onPointerLeave={onCanvasUp}
-              onPointerDown={() => setSelId(null)}
+              onPointerDown={(ev) => { if (calib.active) onCanvasCalibClick(ev); else setSelId(null); }}
               className="relative shadow-lg border border-[#dfe4dc] flex-shrink-0"
-              style={{ width: project.canvas_w, height: project.canvas_h, backgroundColor: '#dfe6df', backgroundImage: project.base_image ? `url(${project.base_image})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }}
+              style={{ width: project.canvas_w, height: project.canvas_h, cursor: calib.active ? 'crosshair' : 'default', backgroundColor: '#dfe6df', backgroundImage: project.base_image ? `url(${project.base_image})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }}
               data-testid="pb-canvas"
             >
               {!project.base_image && (
@@ -446,6 +554,20 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
                   </div>
                 );
               })}
+              {calib.active && (
+                <svg className="absolute inset-0 pointer-events-none" width={project.canvas_w} height={project.canvas_h}>
+                  {calib.p1 && <circle cx={calib.p1.x} cy={calib.p1.y} r="5" fill="#244628" />}
+                  {calib.p2 && <circle cx={calib.p2.x} cy={calib.p2.y} r="5" fill="#244628" />}
+                  {calib.p1 && calib.p2 && <line x1={calib.p1.x} y1={calib.p1.y} x2={calib.p2.x} y2={calib.p2.y} stroke="#244628" strokeWidth="2" strokeDasharray="6 4" />}
+                </svg>
+              )}
+              {calib.active && calib.p1 && calib.p2 && (
+                <div className="absolute z-20 bg-white rounded-lg shadow-lg border border-[#dfe4dc] p-2 flex items-center gap-2" style={{ left: Math.min(calib.p1.x, calib.p2.x), top: Math.max(0, Math.min(calib.p1.y, calib.p2.y) - 46) }} data-testid="pb-calib-input">
+                  <span className="text-xs text-[#5a6b57]">Afstand</span>
+                  <Input type="number" value={calibMeters} onChange={e => setCalibMeters(e.target.value)} className="h-7 w-20 text-xs" placeholder="meter" data-testid="pb-calib-meters" autoFocus />
+                  <Button size="sm" className="h-7 text-white" style={{ background: ACCENT }} onClick={applyCalib} data-testid="pb-calib-apply">OK</Button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="relative w-full">

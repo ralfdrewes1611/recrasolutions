@@ -709,10 +709,10 @@ MADINO_RENDERS = [
     {"title": "Colma / Premium Dining Set 6-persoons", "image": "/madino/colma-dining-6p.jpg", "model_url": _MODEL_BASE + "f4465332-7e69-4af9-831f-9dd87e1c265b", "model_glb": "/madino/colma-dining-6p.glb", "categorie": "Dining"},
     {"title": "Mexico Double Daybed", "image": "/madino/mexico-daybed.jpg", "model_url": _MODEL_BASE + "b514895b-0419-4286-b1a8-01759792c0c3", "model_glb": "/madino/mexico-daybed.glb", "categorie": "Daybed"},
     {"title": "Move Deluxe Louvered Pergola (zand)", "image": "/madino/move-pergola-sand.jpg", "model_url": _MODEL_BASE + "f67c4cef-e9ac-44da-b121-4ca186a3f08a", "model_glb": "/madino/move-pergola-sand.glb", "categorie": "Pergola"},
-    {"title": "Advance Louvered Pergola (antraciet)", "image": "/madino/advance-pergola.jpg", "model_url": _MODEL_BASE + "e904a482-e328-48b6-b3d4-8974163d81fa", "categorie": "Pergola"},
-    {"title": "Boavista Sectional Sofa (grijs)", "image": "/madino/boavista-sofa-grey.jpg", "model_url": _MODEL_BASE + "6bc9dbd3-07ae-4ae8-96be-76ee501d7035", "categorie": "Lounge"},
-    {"title": "Stripe / Dublin Dining Set 4-persoons", "image": "/madino/stripe-dublin-4p.jpg", "model_url": _MODEL_BASE + "ad61070e-2e66-48dc-949b-7b8951217902", "categorie": "Dining"},
-    {"title": "Premium Parasol Ø300", "image": "/madino/premium-parasol.jpg", "model_url": _MODEL_BASE + "726d9f9c-635b-459d-b03e-0f596d7ae8d8", "categorie": "Parasol"},
+    {"title": "Advance Louvered Pergola (antraciet)", "image": "/madino/advance-pergola.jpg", "model_url": _MODEL_BASE + "e904a482-e328-48b6-b3d4-8974163d81fa", "model_glb": "/madino/advance-pergola.glb", "categorie": "Pergola"},
+    {"title": "Boavista Sectional Sofa (grijs)", "image": "/madino/boavista-sofa-grey.jpg", "model_url": _MODEL_BASE + "6bc9dbd3-07ae-4ae8-96be-76ee501d7035", "model_glb": "/madino/boavista-sofa-grey.glb", "categorie": "Lounge"},
+    {"title": "Stripe / Dublin Dining Set 4-persoons", "image": "/madino/stripe-dublin-4p.jpg", "model_url": _MODEL_BASE + "ad61070e-2e66-48dc-949b-7b8951217902", "model_glb": "/madino/stripe-dublin-4p.glb", "categorie": "Dining"},
+    {"title": "Premium Parasol Ø300", "image": "/madino/premium-parasol.jpg", "model_url": _MODEL_BASE + "726d9f9c-635b-459d-b03e-0f596d7ae8d8", "model_glb": "/madino/premium-parasol.glb", "categorie": "Parasol"},
 ]
 MADINO_TOP_PRODUCTEN = [
     {"id": "madino-boavista-lounge", "name": "Boavista Outdoor Lounge Set", "prijs": 4850, "image": "/madino/boavista-lounge.jpg",

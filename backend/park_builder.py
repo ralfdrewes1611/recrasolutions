@@ -7,7 +7,7 @@ import os
 import uuid
 import logging
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -59,6 +59,10 @@ LEVERANCIER_TYPES = [
     {"key": "madino_dining", "label": "Madino Dining Set", "categorie": "meubilair", "w_m": 2.5, "h_m": 1.2, "height_m": 0.9, "color": "#6b7280", "leverancier": "Madino", "model_glb": "/madino/colma-dining-6p.glb"},
     {"key": "madino_daybed", "label": "Madino Daybed", "categorie": "meubilair", "w_m": 2.4, "h_m": 2.4, "height_m": 1.0, "color": "#64748b", "leverancier": "Madino", "model_glb": "/madino/mexico-daybed.glb"},
     {"key": "madino_pergola", "label": "Madino Pergola", "categorie": "meubilair", "w_m": 4, "h_m": 3, "height_m": 2.5, "color": "#94a3b8", "leverancier": "Madino", "model_glb": "/madino/move-pergola-sand.glb"},
+    {"key": "madino_pergola_antraciet", "label": "Madino Advance Pergola", "categorie": "meubilair", "w_m": 4, "h_m": 3, "height_m": 2.6, "color": "#64748b", "leverancier": "Madino", "model_glb": "/madino/advance-pergola.glb"},
+    {"key": "madino_sofa", "label": "Madino Boavista Sofa", "categorie": "meubilair", "w_m": 3, "h_m": 1.6, "height_m": 0.8, "color": "#475569", "leverancier": "Madino", "model_glb": "/madino/boavista-sofa-grey.glb"},
+    {"key": "madino_dining4", "label": "Madino Dublin Dining 4p", "categorie": "meubilair", "w_m": 2, "h_m": 1.1, "height_m": 0.9, "color": "#6b7280", "leverancier": "Madino", "model_glb": "/madino/stripe-dublin-4p.glb"},
+    {"key": "madino_parasol", "label": "Madino Parasol Ø300", "categorie": "meubilair", "w_m": 3, "h_m": 3, "height_m": 2.6, "color": "#a1a1aa", "leverancier": "Madino", "model_glb": "/madino/premium-parasol.glb"},
     {"key": "hottub", "label": "Hottub (Ticra)", "categorie": "meubilair", "w_m": 2.2, "h_m": 2.2, "height_m": 0.9, "color": "#0d9488", "leverancier": "Ticra Outdoor"},
     {"key": "speeltoestel", "label": "Speeltoestel", "categorie": "meubilair", "w_m": 4, "h_m": 4, "height_m": 3, "color": "#f97316", "leverancier": ""},
     {"key": "boom", "label": "Boom / groen", "categorie": "groen", "w_m": 2, "h_m": 2, "height_m": 4, "color": "#16a34a"},
@@ -127,6 +131,10 @@ class Project(BaseModel):
     canvas_w: int = 1200
     canvas_h: int = 700
     elements: List[Element] = []
+    dxf: Optional[Dict[str, Any]] = None          # {bbox:{minX,minY,maxX,maxY}, disp, polylines:[{layer,rgb,vertices}]}
+    dxf_layers: Dict[str, bool] = {}
+    dxf_walls: bool = True
+    dxf_wall_height: float = 2.6
 
 
 @park_router.get("/palette")
