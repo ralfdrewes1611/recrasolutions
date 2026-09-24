@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Helper as DxfHelper } from 'dxf';
 import {
   ArrowLeft, Upload, Save, FolderOpen, Plus, Trash2, RotateCw, Box as BoxIcon,
   Building2, Cpu, Sofa, Grid3x3, Loader2, Layers, X, Ruler, Send, ClipboardList,
@@ -108,6 +109,43 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
     updateEl(drag.current.id, { x, y });
   };
   const onCanvasUp = () => { drag.current = null; };
+
+  const uploadFile = (file) => {
+    if (!file) return;
+    if ((file.name || '').toLowerCase().endsWith('.dxf')) uploadDxf(file);
+    else uploadImage(file);
+  };
+
+  const uploadDxf = (file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const helper = new DxfHelper(reader.result);
+        let svg = helper.toSVG();
+        const vb = /viewBox=["']\s*([-\d.eE]+)[ ,]+([-\d.eE]+)[ ,]+([-\d.eE]+)[ ,]+([-\d.eE]+)/.exec(svg);
+        if (!vb) { toast.error('DXF bevat geen tekenbare geometrie'); return; }
+        const dxfW = Math.abs(parseFloat(vb[3])), dxfH = Math.abs(parseFloat(vb[4]));
+        if (!dxfW || !dxfH) { toast.error('DXF-afmetingen konden niet bepaald worden'); return; }
+        const disp = 1200 / Math.max(dxfW, dxfH);
+        const cw = Math.max(120, Math.round(dxfW * disp)), ch = Math.max(120, Math.round(dxfH * disp));
+        svg = svg.replace(/(<svg[^>]*?)\s+width="[^"]*"/i, '$1').replace(/(<svg[^>]*?)\s+height="[^"]*"/i, '$1');
+        svg = svg.replace('<svg', `<svg width="${cw}" height="${ch}"`);
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          setProject(p => ({ ...p, base_image: c.toDataURL('image/png'), canvas_w: cw, canvas_h: ch, scale_m_per_px: Math.round((1 / disp) * 1000) / 1000 }));
+          toast.success('DXF geladen als ondergrond, controleer de schaal (m/px)');
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); toast.error('DXF renderen mislukt'); };
+        img.src = url;
+      } catch (err) { toast.error('DXF kon niet gelezen worden'); }
+    };
+    reader.readAsText(file);
+  };
 
   const uploadImage = (file) => {
     const reader = new FileReader();
@@ -338,8 +376,8 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
         </div>
         <div className="flex-1" />
         <label className="cursor-pointer" data-testid="pb-upload-label">
-          <input type="file" accept="image/*" className="hidden" onChange={e => e.target.files[0] && uploadImage(e.target.files[0])} data-testid="pb-upload" />
-          <span className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border border-[#dfe4dc] hover:bg-[#f4f6f3]"><Upload size={14} /> Plattegrond</span>
+          <input type="file" accept=".dxf,image/*" className="hidden" onChange={e => { uploadFile(e.target.files[0]); e.target.value = ''; }} data-testid="pb-upload" />
+          <span className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border border-[#dfe4dc] hover:bg-[#f4f6f3]"><Upload size={14} /> Plattegrond / DXF</span>
         </label>
         <div className="flex items-center rounded-lg border border-[#dfe4dc] overflow-hidden" data-testid="pb-view-toggle">
           <button onClick={() => setView('2d')} className={`px-3 py-1.5 text-sm ${view === '2d' ? 'text-white' : 'text-[#5a6b57]'}`} style={view === '2d' ? { background: ACCENT } : {}} data-testid="pb-view-2d"><Grid3x3 size={14} className="inline mr-1" />2D</button>
@@ -390,7 +428,7 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
             >
               {!project.base_image && (
                 <div className="absolute inset-0 flex items-center justify-center text-[#9aa89a] text-sm pointer-events-none" style={{ backgroundImage: 'linear-gradient(#c9d3c9 1px,transparent 1px),linear-gradient(90deg,#c9d3c9 1px,transparent 1px)', backgroundSize: '24px 24px' }}>
-                  Upload een plattegrond of luchtfoto en sleep elementen uit het palet
+                  Upload een plattegrond, luchtfoto of DXF-tekening en sleep elementen uit het palet
                 </div>
               )}
               {project.elements.map(e => {
