@@ -1,0 +1,34 @@
+{
+  "summary": "Iteration 45 full-stack verification of Park Builder DXF-in-3D, layer toggle, schaal-ijken (2-punts calibrate), and 4 extra Madino GLB models. Backend: 3/3 pytest tests green (palette has 8 madino items with model_glb; all 8 GLBs served HTTP 200 via public URL /madino/*.glb; Project model persists dxf, dxf_layers, dxf_walls, dxf_wall_height). Frontend: DXF upload in Chalet ?flow=chalet -> tab-terrein and Recreatie ?flow=recreatie -> open-park-builder both set pb-canvas backgroundImage=data:image/png, show pb-dxf-settings and open pb-dxf-panel with pb-dxf-walls, pb-dxf-wall-height, pb-layer-MUREN, pb-layer-MEUBILAIR; toggling MEUBILAIR mutates the rendered background data-url (len 26653 -> 26477). Schaal-ijken: pb-calibrate switches to 'Klik 2 punten', two clicks on pb-canvas produce SVG circles, pb-calib-input pops up with pb-calib-meters + pb-calib-apply; entering 20 for a 700px span updated pb-scale from 0.033 to 0.0286 (matches 20/700) and toast 'Schaal geijkt' appears; terrein dimensions updated to 34x21m. 8 Madino palette items render (pb-add-madino_lounge/dining/daybed/pergola/pergola_antraciet/sofa/dining4/parasol) each with 3D badge; adding madino_parasol + madino_sofa places elements on 2D canvas. Switching to pb-view-3d renders pb-3d canvas with extruded DXF walls; toggling pb-dxf-walls off/on causes no page/JS errors (only benign WebGL GPU-stall warnings and the known 'Multiple instances of Three.js' warning). Regression: pb-request-quote opens the quote modal with pb-quote-submit.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ParkBuilder 2D calibrate", "issues": ["When 'Schaal ijken' is active and the user clicks on an existing pb-el element, onPointerDownEl calls e.stopPropagation() so the calibration point is not registered. Consider bypassing element pointer-events while calib.active or letting the calib handler still run when calib mode is on."]},
+      {"screen": "ParkBuilder 3D", "issues": ["Persistent console warning 'Multiple instances of Three.js being imported.' (non-blocking, carried over from previous iterations)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration45_park_builder_dxf3d.py",
+    "/app/test_reports/pytest/iter45.xml"
+  ],
+  "action_items": [
+    "Optional UX: allow calibration clicks to still land on pb-canvas even when clicking over an existing element (currently element's pointerdown stopPropagation blocks it).",
+    "Optional: dedupe three.js imports to remove the 'Multiple instances of Three.js' warning."
+  ],
+  "critical_code_review_comments": [
+    "onPointerDownEl uses e.stopPropagation(); this silently prevents calibration clicks from registering when the user clicks on top of an existing element while calib.active. Guard: `if (!calib.active) e.stopPropagation();` or route pointerdown differently.",
+    "applyCalib rounds scale_m_per_px to 4 decimals via Math.round(x*10000)/10000 which is fine; pb-scale <Input> however displays truncated value (e.g. 0.0286) - consumers should read scale_m_per_px, not the input string."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration45_park_builder_dxf3d.py (new)"
+  ],
+  "success_rate": {"backend": "100% (3/3)", "frontend": "100% of acceptance criteria"},
+  "test_credentials": "auto-admin, no login",
+  "seed_data_creation": "None; used /app/backend/tests/fixtures/test_layers.dxf and /app/backend/tests/fixtures/test_rect.dxf",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "For Playwright interactions on pb-canvas, note: (1) canvas is 1200x750 but partially overlapped by the left aside (Gebouw/Techniek/Leverancier tabs) and right 'Element' selection panel; keep canvas-relative coordinates roughly 200<=x<=900 and use y>=550 to avoid overlap with existing pb-el rectangles and Element panel. (2) child pb-el elements call e.stopPropagation() on pointerdown, so calibration clicks must land in empty canvas area. (3) The pb-calib-meters input has autoFocus; use native HTMLInputElement setter + input event (or slower keyboard fill) to update React state reliably.",
+  "rca of the issue": "No blocking issue. Only a UX papercut: calibration clicks over an existing element are swallowed by the element's pointerdown stopPropagation. Not blocking; users can click empty canvas."
+}
