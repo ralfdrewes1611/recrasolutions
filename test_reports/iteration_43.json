@@ -1,0 +1,22 @@
+{
+  "summary": "Iteration 43: verified 3 new Park Builder features: (1) auto supplier-matching, (2) 3D drag/rotate, (3) Madino GLB products + lighting. Backend: 7/7 pytest passed - palette exposes 'LED lichtmast' + 'Sfeerverlichting' techniek items and 4 Madino leverancier items with model_glb (/madino/*.glb, all reachable HTTP 200). /api/park-builder/supplier-suggestions returns correct rule-based suggestions: type_key=custom includes Madino, type_key=lichtmast returns Signify+In-Lite, type_key=chalet returns Kunert/Arcabo/BBS/Campsolutions. CRM lead creation regression OK (bron=chalet). Frontend (Chalet flow ?flow=chalet): tab-terrein loads embedded ParkBuilder, all 4 Madino items in pb-tab-leveranciers show '3D' badge, pb-add-madino_lounge adds an element to canvas, pb-add-custom + selection reveals pb-supplier-suggestions with pb-suggest-0 button (label '+ Madino'); clicking it fills pb-prop-supplier with 'Madino' and suggestions panel disappears. Switched to pb-view-3d - pb-3d canvas renders without fatal console errors (only the known non-blocking 'Multiple instances of Three.js' warning), clicking canvas center selected an object and pb-3d-controls overlay appeared with pb-3d-rot-right which rotated without error. Quote flow (pb-request-quote -> pb-quote-submit) still submits successfully. Frontend (Recreatie flow ?flow=recreatie): open-park-builder opens park-builder-overlay, Madino 3D badges present, pb-3d renders without errors. 0 fatal console errors across both flows.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_iteration43_park_builder_extensions.py",
+    "/app/test_reports/pytest/iteration43.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Three.js 'Multiple instances' warning persists (non-blocking) - still worth deduping imports (@react-three/fiber vs bare 'three') to avoid subtle raycaster/material issues.",
+    "GLB models are large (6-18MB each). Consider lazy loading only when 3D view is opened (appears already done via on-demand loadGLB), plus a small placeholder while loading to improve perceived performance.",
+    "Supplier suggestion payload uses key 'naam' (nl) - consistent with other CRM code, but frontend must be careful when mixing English-named suppliers."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration43_park_builder_extensions.py"],
+  "success_rate": {"backend": "100% (7/7)", "frontend": "100%"},
+  "test_credentials": "None required (auth disabled, auto-admin).",
+  "seed_data_creation": "1 CRM lead created via pytest (TEST_it43 Chalet, bron=chalet) + 1 lead via UI (TEST_it43 UI).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "ParkBuilder extensions all working. 3D canvas selection works when clicking near existing element on ground plane; pb-3d-controls overlay includes rot-left, rot-right and delete. GLB files served from frontend /public/madino/*.glb. Supplier suggestions endpoint returns 'suggestions' array of {partner_id, naam}."
+}
