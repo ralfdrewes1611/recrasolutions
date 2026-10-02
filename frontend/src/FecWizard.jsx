@@ -163,21 +163,35 @@ export function FecWizard({ onBack, userTier }) {
     if (!p) return;
     const { w_m, h_m } = productDims(p);
     const wpx = w_m * pxPerM, hpx = h_m * pxPerM;
-    let x, y;
-    // Zone-magnetisme: plaats direct in de bijpassende zone indien aanwezig
+
+    // Bestaande tegel-rechthoeken (px) voor botsingvrije plaatsing
+    const rects = placedItems.map(it => {
+      const w = it.rotation === 90 ? it.h_m * pxPerM : it.w_m * pxPerM;
+      const h = it.rotation === 90 ? it.w_m * pxPerM : it.h_m * pxPerM;
+      return { x: it.x, y: it.y, w, h };
+    });
+    const collides = (x, y) => rects.some(r => x < r.x + r.w + 4 && x + wpx + 4 > r.x && y < r.y + r.h + 4 && y + hpx + 4 > r.y);
+
+    // Zoekgebied: bijpassende zone indien aanwezig, anders het hele canvas
     const zone = project.zones.find(z => z.type === p.category);
-    if (zone) {
-      const n = placedItems.filter(it => {
-        const pp = fecProducts.find(f => f.id === it.product_id);
-        return pp && pp.category === p.category;
-      }).length;
-      x = Math.max(zone.x, Math.min(zone.x + Math.max(0, zone.w - wpx) , zone.x + 4 + (n % 3) * 16));
-      y = Math.max(zone.y, Math.min(zone.y + Math.max(0, zone.h - hpx), zone.y + 4 + Math.floor(n / 3) * 16));
-    } else {
-      const count = placedItems.length;
-      x = Math.max(0, Math.min(CANVAS_W - wpx - 8, 16 + (count % 5) * 44));
-      y = Math.max(0, Math.min(CANVAS_H - hpx - 8, 16 + Math.floor(count / 5) * 44));
+    const region = zone
+      ? { x0: zone.x + 3, y0: zone.y + 3, x1: zone.x + zone.w - 3, y1: zone.y + zone.h - 3 }
+      : { x0: 10, y0: 10, x1: CANVAS_W - 10, y1: CANVAS_H - 10 };
+
+    const stepX = Math.max(24, wpx + 8), stepY = Math.max(20, hpx + 8);
+    let x = region.x0, y = region.y0, found = false;
+    for (let yy = region.y0; yy + hpx <= region.y1 && !found; yy += stepY) {
+      for (let xx = region.x0; xx + wpx <= region.x1 && !found; xx += stepX) {
+        if (!collides(xx, yy)) { x = xx; y = yy; found = true; }
+      }
     }
+    if (!found) {
+      // Geen vrije plek: cascadeer diagonaal binnen het canvas
+      const n = placedItems.length;
+      x = Math.max(0, Math.min(CANVAS_W - wpx - 8, region.x0 + (n % 6) * 18));
+      y = Math.max(0, Math.min(CANVAS_H - hpx - 8, region.y0 + (n % 6) * 18));
+    }
+
     const uid = `pi-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setPlacedItems(prev => [...prev, { uid, product_id: productId, w_m, h_m, x: Math.round(x), y: Math.round(y), rotation: 0 }]);
     setSelectedPlaced(uid);
