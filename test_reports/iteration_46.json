@@ -1,0 +1,32 @@
+{
+  "summary": "Iteration 46 verified FEC partners/products (koplopers, X-Wall & Shuffly). Backend: 5/5 pytest green (GET /api/fec/products returns 22 items, first 5 are koploper-producten with image+website+revenue_per_hour+price_purchase+roi_months in exact order X-Wall Interactive Wall/Battle Square/Interactive Ball Pit/Shuffly Interactive Shuffleboard/Shuffly Shuffle Showdown; GET /api/fec/partners returns 23 partners + statuses [prospect,benaderd,in_gesprek,partner], Interactive X-Wall & Shuffly featured=true/has_products=true/status=in_gesprek, koplopers Valo Motion/Hologate/Sodikart/QX Innovations present with country+website+specialization; PUT /api/fec/partners/{id} persists in MongoDB and GET returns new status; invalid status returns {ok:false}; POST /api/crm/leads with bron='fec' + X-Wall in project_beschrijving is visible via GET /api/crm/leads). Frontend (?flow=fec): header button fec-partners-btn opens fec-partners-overlay with both tabs (etalage, pijplijn). Etalage shows featured cards fec-partner-card-sup-xwall and -sup-shuffly with fec-partner-web-* link and fec-partner-offer-* 'Interesse' button; 33 fec-vitrine-* cards grouped per category. Interesse flow: fec-offer-modal opens, submitting fec-offer-naam + fec-offer-email via fec-offer-submit closes the modal (lead stored). Pijplijn tab shows 23 fec-pipeline-* rows; clicking fec-status-sup-sodikart-partner updates (toast 'Status bijgewerkt' seen), and after close+reopen+GET the active button has selected style class ('text-white border-transparent' vs prospect's muted 'text-[#777]') proving persistence. Attracties step (stap 3): first 5 koploper product cards render fec-product-img-fec-0..4 with correct unsplash thumbnail URLs matching the backend FEC_PRODUCTS image fields; 'Toevoegen' buttons present. Business Case rails + Revenue step load without errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "FEC Partners pijplijn", "issues": ["Active status pill (e.g., 'partner') uses white text on transparent border, relying on inline backgroundColor from logo_color; some logo_colors are low-contrast against the beige row background — consider enforcing a solid status-specific color (e.g., green/orange) rather than reusing the partner's logo_color so the active state is instantly recognizable regardless of partner."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration46_fec_partners.py",
+    "/app/test_reports/pytest/iter46.xml"
+  ],
+  "action_items": [
+    "(Optional UX) Active pijplijn status button should use a status-specific color (prospect gray / benaderd amber / in_gesprek blue / partner green) instead of the partner logo_color, for clearer state indication."
+  ],
+  "critical_code_review_comments": [
+    "PUT /api/fec/partners/{id} returns 200 with {ok:false} on invalid status instead of 4xx; consider HTTPException(status_code=400) for proper REST semantics and easier client error handling.",
+    "CRM leads are stored in-memory (as noted in request); any backend restart loses the FEC interesse lead. If this is a priority FEC acquisition channel, consider persisting leads to Mongo like fec_partner_status."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration46_fec_partners.py (new)"
+  ],
+  "success_rate": {"backend": "100% (5/5)", "frontend": "100% of acceptance criteria"},
+  "test_credentials": "auto-admin, no login",
+  "seed_data_creation": "Created transient MongoDB entry in fec_partner_status for sup-sodikart (reset to 'prospect' at end of test); created in-memory CRM lead TEST_FEC Lead and TEST_FEC UI Lead via /api/crm/leads bron='fec'",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "FEC partners overlay content loads async via GET /api/fec/partners; wait on the actual card selector (e.g., [data-testid='fec-partner-card-sup-xwall']) after opening the overlay rather than relying on overlay-visible alone. To reach Attracties step without going through zones, click the sidebar 'Attracties' button directly instead of pressing Volgende multiple times. The persisted status-active style uses inline backgroundColor = partner.logo_color + text-white border-transparent; prospect/other buttons keep text-[#777] border-[#e5e2d9].",
+  "rca of the issue": "No blocking issues found; all acceptance criteria met."
+}
