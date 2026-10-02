@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { SubsidyModule } from './SubsidyModule';
 import { LocationMap } from './LocationMap';
 import FecPartners from './FecPartners';
+import FecHall3D from './FecHall3D';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -68,6 +69,7 @@ export function FecWizard({ onBack, userTier }) {
   const [placedItems, setPlacedItems] = useState([]);   // {uid, product_id, w_m, h_m, x, y, rotation}
   const [selectedPlaced, setSelectedPlaced] = useState(null);
   const [placeDrag, setPlaceDrag] = useState(null);
+  const [view3d, setView3d] = useState(false);
   const [revenueReport, setRevenueReport] = useState(null);
   const [occupancy, setOccupancy] = useState(DEFAULT_OCC);
   const [opex, setOpex] = useState(DEFAULT_OPEX);
@@ -163,13 +165,25 @@ export function FecWizard({ onBack, userTier }) {
     if (!p) return;
     const { w_m, h_m } = productDims(p);
     const wpx = w_m * pxPerM, hpx = h_m * pxPerM;
-    const count = placedItems.length;
-    const x = Math.max(0, Math.min(CANVAS_W - wpx - 8, 16 + (count % 5) * 44));
-    const y = Math.max(0, Math.min(CANVAS_H - hpx - 8, 16 + Math.floor(count / 5) * 44));
+    let x, y;
+    // Zone-magnetisme: plaats direct in de bijpassende zone indien aanwezig
+    const zone = project.zones.find(z => z.type === p.category);
+    if (zone) {
+      const n = placedItems.filter(it => {
+        const pp = fecProducts.find(f => f.id === it.product_id);
+        return pp && pp.category === p.category;
+      }).length;
+      x = Math.max(zone.x, Math.min(zone.x + Math.max(0, zone.w - wpx) , zone.x + 4 + (n % 3) * 16));
+      y = Math.max(zone.y, Math.min(zone.y + Math.max(0, zone.h - hpx), zone.y + 4 + Math.floor(n / 3) * 16));
+    } else {
+      const count = placedItems.length;
+      x = Math.max(0, Math.min(CANVAS_W - wpx - 8, 16 + (count % 5) * 44));
+      y = Math.max(0, Math.min(CANVAS_H - hpx - 8, 16 + Math.floor(count / 5) * 44));
+    }
     const uid = `pi-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setPlacedItems(prev => [...prev, { uid, product_id: productId, w_m, h_m, x, y, rotation: 0 }]);
+    setPlacedItems(prev => [...prev, { uid, product_id: productId, w_m, h_m, x: Math.round(x), y: Math.round(y), rotation: 0 }]);
     setSelectedPlaced(uid);
-    toast.success(`${p.name} geplaatst op de plattegrond`);
+    toast.success(zone ? `${p.name} geplaatst in zone ${zone.name}` : `${p.name} geplaatst op de plattegrond`);
   };
 
   // Verwijder de laatst geplaatste tegel van dit product
@@ -285,6 +299,24 @@ export function FecWizard({ onBack, userTier }) {
     setSelectedPlaced(it.uid);
   }, []);
 
+  // Zone-magnetisme: klik een tegel in de bijpassende zone zodra je 'm daar loslaat
+  const snapToZone = useCallback((it) => {
+    const product = fecProducts.find(fp => fp.id === it.product_id);
+    const cat = product?.category;
+    const zone = project.zones.find(z => z.type === cat);
+    if (!zone) return it;
+    const { w, h } = it.rotation === 90
+      ? { w: it.h_m * pxPerM, h: it.w_m * pxPerM }
+      : { w: it.w_m * pxPerM, h: it.h_m * pxPerM };
+    const cx = it.x + w / 2, cy = it.y + h / 2;
+    if (cx >= zone.x && cx <= zone.x + zone.w && cy >= zone.y && cy <= zone.y + zone.h) {
+      const nx = Math.max(zone.x, Math.min(zone.x + Math.max(0, zone.w - w), it.x));
+      const ny = Math.max(zone.y, Math.min(zone.y + Math.max(0, zone.h - h), it.y));
+      return { ...it, x: Math.round(nx), y: Math.round(ny) };
+    }
+    return it;
+  }, [fecProducts, project.zones, pxPerM]);
+
   useEffect(() => {
     if (!placeDrag) return;
     const handleMove = (e) => {
@@ -297,11 +329,32 @@ export function FecWizard({ onBack, userTier }) {
         return { ...it, x: Math.round(nx), y: Math.round(ny) };
       }));
     };
-    const handleUp = () => setPlaceDrag(null);
+    const handleUp = () => {
+      setPlacedItems(prev => prev.map(it => it.uid === placeDrag.uid ? snapToZone(it) : it));
+      setPlaceDrag(null);
+    };
     document.addEventListener('mousemove', handleMove);
     document.addEventListener('mouseup', handleUp);
     return () => { document.removeEventListener('mousemove', handleMove); document.removeEventListener('mouseup', handleUp); };
-  }, [placeDrag, CANVAS_W, CANVAS_H, pxPerM]);
+  }, [placeDrag, CANVAS_W, CANVAS_H, pxPerM, snapToZone]);
+
+  // Attracties die buiten hun bijpassende zone staan (waarschuwing)
+  const zoneWarnUids = useMemo(() => {
+    const bad = new Set();
+    if (!project.zones.length) return bad;
+    placedItems.forEach(it => {
+      const product = fecProducts.find(fp => fp.id === it.product_id);
+      const cat = product?.category;
+      const matching = project.zones.filter(z => z.type === cat);
+      if (matching.length === 0) return;
+      const { w, h } = it.rotation === 90
+        ? { w: it.h_m * pxPerM, h: it.w_m * pxPerM }
+        : { w: it.w_m * pxPerM, h: it.h_m * pxPerM };
+      const inside = matching.some(z => it.x >= z.x - 3 && it.y >= z.y - 3 && it.x + w <= z.x + z.w + 3 && it.y + h <= z.y + z.h + 3);
+      if (!inside) bad.add(it.uid);
+    });
+    return bad;
+  }, [placedItems, project.zones, fecProducts, pxPerM]);
 
   // Overlap-detectie (AABB) tussen geplaatste tegels
   const overlapUids = useMemo(() => {
@@ -934,8 +987,21 @@ export function FecWizard({ onBack, userTier }) {
                   <AlertTriangle size={11} /> {overlapUids.size} overlappend
                 </span>
               )}
+              {zoneWarnUids.size > 0 && (
+                <span className="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full flex items-center gap-1" data-testid="fec-zone-warning">
+                  <AlertTriangle size={11} /> {zoneWarnUids.size} buiten zone
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-3 text-xs text-[#777]">
+              <div className="flex rounded-full border border-[#e5e2d9] overflow-hidden" data-testid="fec-view-toggle">
+                <button onClick={() => setView3d(false)}
+                  className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${!view3d ? 'bg-[#244628] text-white' : 'bg-white text-[#777] hover:bg-[#f7f4ec]'}`}
+                  data-testid="fec-view-2d">2D</button>
+                <button onClick={() => setView3d(true)}
+                  className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${view3d ? 'bg-[#244628] text-white' : 'bg-white text-[#777] hover:bg-[#f7f4ec]'}`}
+                  data-testid="fec-view-3d">3D</button>
+              </div>
               <span data-testid="fec-placed-count">{placedItems.length} attracties</span>
               <span>Bezet: {Math.round(totalFootprint)}m²</span>
               <span className={remainingM2 < 0 ? 'text-red-500 font-bold' : ''} data-testid="fec-free-m2">Vrij: {Math.max(0, Math.round(remainingM2))}m²</span>
@@ -943,6 +1009,28 @@ export function FecWizard({ onBack, userTier }) {
           </div>
 
           <div className="flex-1 overflow-auto bg-[#FDF9ED] p-4">
+            {view3d ? (
+              <div className="w-full h-full min-h-[400px] rounded-xl overflow-hidden border-2 border-[#e5e2d9] bg-white">
+                {placedItems.length === 0 ? (
+                  <div className="w-full h-full flex items-center justify-center text-center p-8">
+                    <div>
+                      <Package size={32} className="mx-auto mb-2 text-[#e5e2d9]" />
+                      <p className="text-sm text-[#777]">Plaats attracties in 2D; schakel dan naar 3D om je hal ruimtelijk te beleven.</p>
+                    </div>
+                  </div>
+                ) : (
+                  <FecHall3D
+                    placedItems={placedItems}
+                    zones={project.zones}
+                    fecProducts={fecProducts}
+                    canvasW={CANVAS_W}
+                    canvasH={CANVAS_H}
+                    pxPerM={pxPerM}
+                    ceilingHeight={project.ceiling_height_m}
+                  />
+                )}
+              </div>
+            ) : (
             <div ref={canvasRef}
               className="relative bg-white rounded-xl shadow-lg mx-auto border-2 border-[#e5e2d9] select-none"
               style={{
@@ -1009,13 +1097,14 @@ export function FecWizard({ onBack, userTier }) {
                 const { w, h } = tileSize(it);
                 const isSel = selectedPlaced === it.uid;
                 const isOverlap = overlapUids.has(it.uid);
+                const isWarn = zoneWarnUids.has(it.uid);
                 const meta = CATEGORY_META[product.category] || { color: '#777' };
                 return (
                   <div key={it.uid}
                     className={`absolute rounded-lg overflow-hidden select-none transition-shadow ${placeDrag?.uid === it.uid ? 'cursor-grabbing shadow-2xl z-40' : 'cursor-grab z-30 hover:shadow-lg'}`}
                     style={{
                       left: it.x, top: it.y, width: Math.max(28, w), height: Math.max(22, h),
-                      border: `2px solid ${isOverlap ? '#ef4444' : isSel ? '#f59e0b' : meta.color}`,
+                      border: `2px solid ${isOverlap ? '#ef4444' : isWarn ? '#d97706' : isSel ? '#f59e0b' : meta.color}`,
                       boxShadow: isSel ? '0 0 0 3px rgba(245,158,11,0.3)' : undefined,
                     }}
                     onMouseDown={(e) => handlePlacedMouseDown(e, it)}
@@ -1034,6 +1123,9 @@ export function FecWizard({ onBack, userTier }) {
                     </div>
                     {isOverlap && (
                       <div className="absolute top-0.5 left-0.5 bg-red-500 text-white rounded px-1 text-[7px] font-bold pointer-events-none">overlap</div>
+                    )}
+                    {!isOverlap && isWarn && (
+                      <div className="absolute top-0.5 left-0.5 bg-amber-500 text-white rounded px-1 text-[7px] font-bold pointer-events-none" data-testid={`fec-placed-warn-${it.uid}`}>buiten zone</div>
                     )}
                     {isSel && (
                       <>
@@ -1085,6 +1177,7 @@ export function FecWizard({ onBack, userTier }) {
                 </div>
               )}
             </div>
+            )}
           </div>
         </div>
 
