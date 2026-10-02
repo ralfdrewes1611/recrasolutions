@@ -14,6 +14,7 @@ import { ScrollArea } from './components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
 import { SubsidyModule } from './SubsidyModule';
 import { LocationMap } from './LocationMap';
+import FecPartners from './FecPartners';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -49,6 +50,7 @@ export function FecWizard({ onBack, userTier }) {
   const [loading, setLoading] = useState(false);
   const [showRoadmap, setShowRoadmap] = useState(false);
   const [showSubsidy, setShowSubsidy] = useState(false);
+  const [showPartners, setShowPartners] = useState(false);
   const [project, setProject] = useState({
     total_area_m2: 500,
     ceiling_height_m: 5.0,
@@ -263,6 +265,11 @@ export function FecWizard({ onBack, userTier }) {
           <span className="bg-[#f59e0b]/20 text-[#f59e0b] text-xs px-2 py-0.5 rounded-full font-medium">Revenue Engine</span>
         </div>
         <div className="flex items-center gap-2">
+          <button onClick={() => setShowPartners(true)}
+            className="text-white/60 hover:text-white text-xs flex items-center gap-1 px-3 py-1.5 rounded-full hover:bg-white/10 transition-all"
+            data-testid="fec-partners-btn">
+            <Users size={14} /> Leveranciers & Partners
+          </button>
           <button onClick={() => setShowSubsidy(!showSubsidy)}
             className={`text-xs flex items-center gap-1 px-3 py-1.5 rounded-full transition-all ${showSubsidy ? 'bg-[#f59e0b] text-white font-bold' : 'text-white/60 hover:text-white hover:bg-white/10'}`}
             data-testid="fec-subsidy-btn">
@@ -495,12 +502,16 @@ export function FecWizard({ onBack, userTier }) {
                         data-testid={`fec-product-${product.id}`}
                       >
                         <div className="flex items-start gap-2.5">
-                          <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${meta.color}15` }}>
-                            <Icon size={18} style={{ color: meta.color }} />
-                          </div>
+                          {product.image ? (
+                            <img src={product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover flex-shrink-0" data-testid={`fec-product-img-${product.id}`} />
+                          ) : (
+                            <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${meta.color}15` }}>
+                              <Icon size={18} style={{ color: meta.color }} />
+                            </div>
+                          )}
                           <div className="flex-1 min-w-0">
                             <div className="font-semibold text-xs text-[#333] truncate">{product.name}</div>
-                            <div className="text-[10px] text-[#777] line-clamp-1">{product.supplier} · {product.footprint_m2}m²</div>
+                            <div className="text-[10px] text-[#777] line-clamp-1">{product.supplier} · {product.footprint_m2}m²{product.website ? ' · koploper' : ''}</div>
                             <div className="flex items-center gap-3 mt-1">
                               <span className="text-xs font-bold text-[#f59e0b]">€{product.revenue_per_hour}/uur</span>
                               <span className="text-[10px] text-[#777]">ROI {product.roi_months} mnd</span>
@@ -857,6 +868,7 @@ export function FecWizard({ onBack, userTier }) {
           />
         </div>
       )}
+      {showPartners && <FecPartners onClose={() => setShowPartners(false)} />}
     </div>
   );
 }

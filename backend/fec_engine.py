@@ -4,16 +4,27 @@ Lease-formule (deterministisch): monthly = (investment + max(investment*0.10, 50
 Handles FEC-specific products, zones, revenue calculations, and AI rules.
 """
 from lease_utils import calc_lease_monthly
+import os
 import uuid
 import math
 import logging
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter
+from motor.motor_asyncio import AsyncIOMotorClient
 
 logger = logging.getLogger(__name__)
 
 fec_router = APIRouter(prefix="/fec", tags=["FEC Engine"])
+
+_db = None
+
+def get_db():
+    global _db
+    if _db is None:
+        client = AsyncIOMotorClient(os.environ['MONGO_URL'])
+        _db = client[os.environ['DB_NAME']]
+    return _db
 
 # ==================== FEC MODELS ====================
 
@@ -77,83 +88,131 @@ FEC_ZONE_TYPES = [
 # ==================== FEC SUPPLIERS ====================
 
 FEC_SUPPLIERS = [
+    # ===== Operationele partners (met producten) =====
     {
-        "id": "sup-xwall",
-        "name": "X-Wall",
-        "address": "Utrecht, Nederland",
-        "lat": 52.0907,
-        "lng": 5.1214,
-        "categories": ["interactive"],
-        "specialization": "Interactieve battle arena's & multiplayer games",
-        "price_per_km": 1.80,
-        "start_fee": 250,
-        "hourly_rate_travel": 75,
+        "id": "sup-xwall", "name": "Interactive X-Wall", "country": "NL", "city": "Hengelo",
+        "address": "Hengelo, Nederland", "lat": 52.2659, "lng": 6.7930,
+        "website": "https://interactivexwall.nl", "categories": ["interactive", "indoor_play"],
+        "specialization": "Interactieve projectie-games: battle arena's, interactive wall & ball pit",
+        "logo_color": "#f59e0b", "image": "https://images.unsplash.com/photo-1781737857610-3c430ee83a56",
+        "featured": True, "has_products": True, "default_status": "in_gesprek",
+        "price_per_km": 1.80, "start_fee": 250, "hourly_rate_travel": 75,
     },
     {
-        "id": "sup-shuffly",
-        "name": "Shuffly",
-        "address": "Amsterdam, Nederland",
-        "lat": 52.3676,
-        "lng": 4.9041,
-        "categories": ["arcade", "interactive"],
-        "specialization": "Shuffle boards & interactieve games",
-        "price_per_km": 1.50,
-        "start_fee": 200,
-        "hourly_rate_travel": 65,
+        "id": "sup-shuffly", "name": "Shuffly", "country": "NL", "city": "Eindhoven",
+        "address": "Eindhoven, Nederland", "lat": 51.4416, "lng": 5.4697,
+        "website": "https://shuffly.com", "categories": ["arcade", "interactive", "horeca"],
+        "specialization": "Interactieve & analoge shuffleboards en social gaming (Shuffle Showdown)",
+        "logo_color": "#8b5cf6", "image": "https://images.unsplash.com/photo-1695606392688-3e3a9b70498c",
+        "featured": True, "has_products": True, "default_status": "in_gesprek",
+        "price_per_km": 1.50, "start_fee": 200, "hourly_rate_travel": 65,
     },
     {
-        "id": "sup-heemskerk",
-        "name": "Heemskerk Play",
-        "address": "Heemskerk, Nederland",
-        "lat": 52.5069,
-        "lng": 4.6609,
-        "categories": ["indoor_play"],
+        "id": "sup-heemskerk", "name": "Heemskerk Play", "country": "NL", "city": "Heemskerk",
+        "address": "Heemskerk, Nederland", "lat": 52.5069, "lng": 4.6609,
+        "website": "", "categories": ["indoor_play"],
         "specialization": "Indoor speeltoestellen & speelparadijzen",
-        "price_per_km": 2.00,
-        "start_fee": 300,
-        "hourly_rate_travel": 80,
+        "logo_color": "#10b981", "image": "https://images.unsplash.com/photo-1759330203240-b89ccee8840f",
+        "featured": False, "has_products": True, "default_status": "prospect",
+        "price_per_km": 2.00, "start_fee": 300, "hourly_rate_travel": 80,
     },
     {
-        "id": "sup-prokarting",
-        "name": "Pro Karting",
-        "address": "Eindhoven, Nederland",
-        "lat": 51.4416,
-        "lng": 5.4697,
-        "categories": ["karting"],
+        "id": "sup-prokarting", "name": "Pro Karting", "country": "NL", "city": "Eindhoven",
+        "address": "Eindhoven, Nederland", "lat": 51.4416, "lng": 5.4697,
+        "website": "", "categories": ["karting"],
         "specialization": "Professionele kartbanen & elektrische karts",
-        "price_per_km": 2.50,
-        "start_fee": 500,
-        "hourly_rate_travel": 90,
+        "logo_color": "#ef4444", "image": "https://images.unsplash.com/photo-1728487899869-933ee5f2b325",
+        "featured": False, "has_products": True, "default_status": "prospect",
+        "price_per_km": 2.50, "start_fee": 500, "hourly_rate_travel": 90,
     },
     {
-        "id": "sup-timemission",
-        "name": "Time Mission",
-        "address": "Den Haag, Nederland",
-        "lat": 52.0705,
-        "lng": 4.3007,
-        "categories": ["interactive", "arcade"],
+        "id": "sup-timemission", "name": "Time Mission", "country": "NL", "city": "Den Haag",
+        "address": "Den Haag, Nederland", "lat": 52.0705, "lng": 4.3007,
+        "website": "", "categories": ["interactive", "arcade"],
         "specialization": "Escape rooms & immersive experiences",
-        "price_per_km": 1.60,
-        "start_fee": 350,
-        "hourly_rate_travel": 70,
+        "logo_color": "#f59e0b", "image": "", "featured": False, "has_products": True, "default_status": "prospect",
+        "price_per_km": 1.60, "start_fee": 350, "hourly_rate_travel": 70,
     },
     {
-        "id": "sup-ikdisplay",
-        "name": "IK Display Solutions",
-        "address": "Rotterdam, Nederland",
-        "lat": 51.9244,
-        "lng": 4.4777,
-        "categories": ["entree", "interactive"],
-        "specialization": "Indoor & outdoor kiosken, digitale informatiezuilen & ticketing displays",
-        "price_per_km": 1.50,
-        "start_fee": 200,
-        "hourly_rate_travel": 65,
+        "id": "sup-ikdisplay", "name": "IK Display Solutions", "country": "NL", "city": "Rotterdam",
+        "address": "Rotterdam, Nederland", "lat": 51.9244, "lng": 4.4777,
+        "website": "", "categories": ["entree", "interactive"],
+        "specialization": "Kiosken, digitale informatiezuilen & ticketing displays",
+        "logo_color": "#6366f1", "image": "", "featured": False, "has_products": True, "default_status": "prospect",
+        "price_per_km": 1.50, "start_fee": 200, "hourly_rate_travel": 65,
     },
+    # ===== Koplopers (partnervitrine, nog geen producten) =====
+    {"id": "sup-valomotion", "name": "Valo Motion", "country": "FI", "city": "Espoo", "website": "https://valomotion.com", "categories": ["interactive", "indoor_play"], "specialization": "Controllervrije mixed-reality: ValoClimb, ValoJump, ValoArena, Groundfall", "logo_color": "#22c55e", "image": "", "featured": True, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-lagotronics", "name": "Lagotronics Projects", "country": "NL", "city": "Venlo", "website": "https://lagotronicsprojects.com", "categories": ["interactive"], "specialization": "Interactieve systemen & turnkey dark rides", "logo_color": "#f97316", "image": "", "featured": True, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-lappset", "name": "Lappset", "country": "FI", "city": "Rovaniemi", "website": "https://lappset.com", "categories": ["indoor_play", "interactive"], "specialization": "Interactive playground & sports (SmartUs)", "logo_color": "#16a34a", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-eliplay", "name": "ELI Play", "country": "NL", "city": "Oss", "website": "https://eliplay.com", "categories": ["indoor_play", "karting", "interactive"], "specialization": "Trampoline, soft play, karttracks, Clip 'n Climb", "logo_color": "#10b981", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-hologate", "name": "Hologate", "country": "DE", "city": "München", "website": "https://hologate.com", "categories": ["interactive"], "specialization": "Multiplayer VR/XR arena (HOLOGATE ARENA)", "logo_color": "#6366f1", "image": "https://images.unsplash.com/photo-1593508512255-86ab42a8e620", "featured": True, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-triotech", "name": "Triotech", "country": "CA", "city": "Montreal", "website": "https://trio-tech.com", "categories": ["interactive"], "specialization": "XD Dark Ride, Typhoon, SuperBlaster", "logo_color": "#8b5cf6", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-alterface", "name": "Alterface", "country": "BE", "city": "Wavre", "website": "https://alterface.com", "categories": ["interactive"], "specialization": "Interactieve dark rides & pointing systems", "logo_color": "#a855f7", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-sodikart", "name": "Sodikart", "country": "FR", "city": "Nantes", "website": "https://sodikart.com", "categories": ["karting"], "specialization": "Marktleider verhuurkarts (SR/LR, KidRacer)", "logo_color": "#ef4444", "image": "", "featured": True, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-rimo", "name": "RiMO Germany", "country": "DE", "city": "Sinsheim", "website": "https://rimo-germany.com", "categories": ["karting"], "specialization": "Elektrische karts SiNUS iON / NANO", "logo_color": "#dc2626", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-walltopia", "name": "Walltopia", "country": "BG", "city": "Sofia", "website": "https://walltopia.com", "categories": ["indoor_play", "interactive"], "specialization": "Ropes/ninja courses, net mazes, Fun Walls", "logo_color": "#0ea5e9", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-sega", "name": "Sega Amusements", "country": "UK", "city": "London", "website": "https://segaarcade.com", "categories": ["arcade"], "specialization": "Redemption & video-hybrids", "logo_color": "#2563eb", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-laigames", "name": "LAI Games", "country": "US", "city": "Dallas", "website": "https://laigames.com", "categories": ["arcade"], "specialization": "High-ROI redemption & novelty", "logo_color": "#f59e0b", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-bandainamco", "name": "Bandai Namco Amusement", "country": "JP", "city": "Tokyo", "website": "https://bandainamco-am.co.jp", "categories": ["arcade"], "specialization": "IP cranes & redemption", "logo_color": "#e11d48", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-qubicaamf", "name": "QubicaAMF", "country": "IT", "city": "Bologna", "website": "https://qubicaamfbowling.com", "categories": ["arcade"], "specialization": "Bowling (Conqueror X)", "logo_color": "#1d4ed8", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-qx", "name": "QX Innovations", "country": "NL", "city": "Nuenen", "website": "https://qx-innovations.nl", "categories": ["entree"], "specialization": "Kiosk/POS/ticketing & cashless (via Viva)", "logo_color": "#0d9488", "image": "", "featured": True, "has_products": False, "default_status": "in_gesprek"},
+    {"id": "sup-embed", "name": "Embed", "country": "US", "city": "Dallas", "website": "https://embedcard.com", "categories": ["entree"], "specialization": "Cashless card + mobile wallet (TOOLKIT)", "logo_color": "#059669", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
+    {"id": "sup-semnox", "name": "Semnox (Parafait)", "country": "IN", "city": "Mangalore", "website": "https://semnox.com", "categories": ["entree"], "specialization": "All-in-one venue management & cashless", "logo_color": "#7c3aed", "image": "", "featured": False, "has_products": False, "default_status": "prospect"},
 ]
+
+PARTNER_STATUSES = ["prospect", "benaderd", "in_gesprek", "partner"]
 
 # ==================== FEC PRODUCTS ====================
 
 FEC_PRODUCTS = [
+    # === KOPLOPER-PRODUCTEN: X-WALL (Interactive X-Wall, Hengelo) ===
+    {
+        "name": "X-Wall Interactive Wall", "category": "interactive", "supplier": "Interactive X-Wall",
+        "brand": "Interactive X-Wall", "website": "https://interactivexwall.nl",
+        "image": "https://images.unsplash.com/photo-1781737857610-3c430ee83a56",
+        "description": "Interactieve projectiewand met 100+ games, API-koppeling en eigen branding. 4x2m.",
+        "footprint_m2": 8, "min_height_m": 2.5, "price_purchase": 13495, "price_lease_monthly": 405,
+        "revenue_per_hour": 45, "capacity_per_hour": 120, "installation_cost": 500, "tier": "midrange",
+        "origin": "NL", "session_min": 2, "players_max": 8,
+    },
+    {
+        "name": "X-Wall Battle Square", "category": "interactive", "supplier": "Interactive X-Wall",
+        "brand": "Interactive X-Wall", "website": "https://interactivexwall.nl",
+        "image": "https://images.unsplash.com/photo-1763775594018-4a84eeadd83d",
+        "description": "Onbemande interactieve voetbalarena met self-service kiosk, HD-projectie & 7 games. 4x5m.",
+        "footprint_m2": 20, "min_height_m": 3.0, "price_purchase": 49995, "price_lease_monthly": 1395,
+        "revenue_per_hour": 65, "capacity_per_hour": 8, "installation_cost": 1500, "tier": "premium",
+        "origin": "NL", "session_min": 30, "players_max": 8,
+    },
+    {
+        "name": "X-Wall Interactive Ball Pit", "category": "indoor_play", "supplier": "Interactive X-Wall",
+        "brand": "Interactive X-Wall", "website": "https://interactivexwall.nl",
+        "image": "https://images.unsplash.com/photo-1759330203240-b89ccee8840f",
+        "description": "Ballenbak met interactief projectiespel voor jonge kinderen. 3,75x3,75m.",
+        "footprint_m2": 14, "min_height_m": 3.0, "price_purchase": 24995, "price_lease_monthly": 720,
+        "revenue_per_hour": 40, "capacity_per_hour": 30, "installation_cost": 1000, "tier": "midrange",
+        "origin": "NL", "session_min": 10, "players_max": 10,
+    },
+    # === KOPLOPER-PRODUCTEN: SHUFFLY (Eindhoven) ===
+    {
+        "name": "Shuffly Interactive Shuffleboard", "category": "arcade", "supplier": "Shuffly",
+        "brand": "Shuffly", "website": "https://shuffly.com",
+        "image": "https://images.unsplash.com/photo-1695606392688-3e3a9b70498c",
+        "description": "Interactieve shuffleboard met AR-tracking, automatische score & betaalkoppeling (Embed/Semnox).",
+        "footprint_m2": 8, "min_height_m": 2.5, "price_purchase": 12500, "price_lease_monthly": 375,
+        "revenue_per_hour": 28, "capacity_per_hour": 8, "installation_cost": 500, "tier": "midrange",
+        "origin": "NL", "session_min": 15, "players_max": 8,
+    },
+    {
+        "name": "Shuffly Shuffle Showdown", "category": "interactive", "supplier": "Shuffly",
+        "brand": "Shuffly", "website": "https://shuffly.com",
+        "image": "https://images.unsplash.com/photo-1551965932-b46ed8f89560",
+        "description": "Social gaming-concept met 3 interactieve gamemodes, digitale scoreborden & thema's. ROI ~2 jaar.",
+        "footprint_m2": 10, "min_height_m": 2.5, "price_purchase": 15000, "price_lease_monthly": 450,
+        "revenue_per_hour": 32, "capacity_per_hour": 10, "installation_cost": 600, "tier": "premium",
+        "origin": "NL", "session_min": 20, "players_max": 10,
+    },
     # === ARCADE & GAMES ===
     {
         "name": "Shuffleboard Pro Table",
@@ -603,6 +662,41 @@ async def get_fec_zone_types():
 async def get_fec_suppliers():
     """Return FEC-specific suppliers."""
     return FEC_SUPPLIERS
+
+
+@fec_router.get("/partners")
+async def get_fec_partners():
+    """Partnervitrine + onboarding-status (status uit MongoDB, default uit code)."""
+    db = get_db()
+    overrides = {}
+    async for row in db.fec_partner_status.find({}):
+        overrides[row["partner_id"]] = {"status": row.get("status"), "notes": row.get("notes", "")}
+    partners = []
+    for s in FEC_SUPPLIERS:
+        ov = overrides.get(s["id"], {})
+        partners.append({
+            "id": s["id"], "name": s["name"], "country": s.get("country", ""),
+            "city": s.get("city", ""), "website": s.get("website", ""),
+            "categories": s.get("categories", []), "specialization": s.get("specialization", ""),
+            "logo_color": s.get("logo_color", "#64748b"), "image": s.get("image", ""),
+            "featured": s.get("featured", False), "has_products": s.get("has_products", False),
+            "status": ov.get("status") or s.get("default_status", "prospect"),
+            "notes": ov.get("notes", ""),
+        })
+    return {"partners": partners, "statuses": PARTNER_STATUSES}
+
+
+@fec_router.put("/partners/{partner_id}")
+async def update_fec_partner(partner_id: str, data: dict):
+    """Werk onboarding-status/notities van een partner bij."""
+    status = data.get("status")
+    if status and status not in PARTNER_STATUSES:
+        return {"ok": False, "error": "ongeldige status"}
+    db = get_db()
+    update = {k: v for k, v in {"status": status, "notes": data.get("notes")}.items() if v is not None}
+    update["partner_id"] = partner_id
+    await db.fec_partner_status.update_one({"partner_id": partner_id}, {"$set": update}, upsert=True)
+    return {"ok": True}
 
 
 @fec_router.post("/calculate-revenue")

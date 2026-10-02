@@ -125,6 +125,7 @@ export default function ParkBuilder({ onBack, embedded = false, seedElements = n
 
   // ── drag ──
   const onPointerDownEl = (e, el) => {
+    if (calib.active) { onCanvasCalibClick(e); return; }
     e.stopPropagation();
     setSelId(el.id);
     const rect = canvasRef.current.getBoundingClientRect();
