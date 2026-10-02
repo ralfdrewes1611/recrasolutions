@@ -676,6 +676,16 @@ export function FecWizard({ onBack, userTier }) {
                       </div>
                     </div>
 
+                    {/* Hint bij negatief netto resultaat: ruimte onderbenut */}
+                    {revenueReport.net_operating_monthly < 0 && (
+                      <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 flex items-start gap-2" data-testid="fec-negative-hint">
+                        <AlertTriangle size={14} className="text-amber-500 mt-0.5 flex-shrink-0" />
+                        <div className="text-[11px] text-[#92600a]">
+                          Netto resultaat is nog negatief: uw {project.total_area_m2} m² is onderbenut met de huidige attracties (de huur loopt door over de hele ruimte). Voeg meer attracties toe om de omzet per m² te verhogen, of pas de aannames aan voor uw specifieke case.
+                        </div>
+                      </div>
+                    )}
+
                     {/* OPEX breakdown */}
                     <div className="p-3 rounded-xl bg-white border border-[#e5e2d9]" data-testid="fec-opex-breakdown">
                       <div className="flex items-center justify-between mb-1.5">

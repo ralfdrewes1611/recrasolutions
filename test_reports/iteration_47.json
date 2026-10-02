@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 47 verified FEC business case (realistic occupancy + OPEX) and productdetail quote flow. Backend 11/11 pytest green: GET /api/fec/products returns 22 items met de eerste 5 koplopers op /fec/ paden (xwall-interactive-wall.jpg, xwall-battle-square.jpg, xwall-ball-pit.jpg, shuffly-interactive-shuffleboard.png, shuffly-shuffle-showdown.png) en contact_email info@interactivexwall.nl (fec-0..2) / info@shuffly.com (fec-3..4); alle 5 statische afbeeldingen HTTP 200 image/* via preview-URL; GET /api/fec/businesscase-defaults geeft exact 6 occupancy-velden + 5 opex-velden; POST /api/fec/calculate-revenue levert occupancy_pct, total_monthly_revenue < theoretical_monthly_revenue, opex_breakdown {personeel,huisvesting,energie,onderhoud,overig} waarvan som == total_opex_monthly, en net_operating_monthly == gross - opex (±2 rounding); lagere occupancy-input geeft lagere total_monthly_revenue en occupancy_pct; POST /api/crm/leads bron='fec' persistent in GET /api/crm/leads. Frontend (?flow=fec): sidebar fec-step-3 -> click fec-product-detail-fec-0 opent fec-product-detail-modal met fec-detail-img, fec-detail-name 'X-Wall Interactive Wall', fec-detail-specs, fec-detail-roi, fec-quote-naam/email/submit; submit sluit modal en de CRM-lead met de ingevulde naam + bron='fec' is terugvindbaar via GET /api/crm/leads. Stap fec-step-4 toont alle metric-kaarten (fec-total-investment €65.490, fec-monthly-revenue €10.082, fec-net-monthly, fec-payback) + fec-opex-breakdown met de 5 posten. 'Pas aannames aan' (fec-bc-settings-toggle) opent fec-bc-settings; verlagen van fec-occ-hoog_weekend/hoog_doordeweeks laat fec-monthly-revenue live dalen van €10.082 -> €5.577. Regressie: fec-partners-btn opent nog steeds fec-partners-overlay met de etalage-koplopers (X-Wall, Shuffly, Valo Motion, Hologate, Sodikart, QX Innovations).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "FEC stap 4 (Revenue) metric 'Netto resultaat/mnd' bij default aannames", "issues": ["Met de default occupancy (blended ~16.9%) en standaard OPEX komt de netto per maand snel negatief uit (gezien tijdens UI-test: € -2.204, -39.5% marge, payback n.v.t.) voor koploperproducten X-Wall Interactive Wall + Battle Square. Techniek klopt (gross - opex), maar als demo/sales-insteek is default negatief misleidend; overweeg lagere default huisvesting_per_m2 of lagere default 'overig_pct', of toon een duidelijke uitleg/hint dat de gebruiker aannames moet aanpassen voor hun case."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration47_fec_businesscase.py",
+    "/app/test_reports/pytest/iter47.xml"
+  ],
+  "action_items": [
+    "(Optional UX) Default businesscase aannames resulteren in negatief netto resultaat op koplopers; overweeg realistischere default huisvesting_per_m2 (€10/m² op 500 m² = €5.000/mnd dekt €10.082 bruto bij 2 producten niet) of UI-hint bij negatieve marge."
+  ],
+  "critical_code_review_comments": [
+    "fec_engine.calculate_fec_revenue(): bij total_monthly_revenue == 0 wordt roi_months per product op 999 gezet, maar break_even_months op 0 (ipv 999) - inconsistent. Overweeg zelfde sentinel.",
+    "fec_engine._compute_opex(): round() per post gevolgd door sum() kan afwijken van total; momenteel compenseert net_operating door integer rounding (±2) maar frontend toont beide; voor consistentie liever som eerst dan ronden, of enkel display-ronden.",
+    "crm_engine._leads_store blijft in-memory (bevestigd); FEC-offerte-leads gaan verloren bij restart - al eerder gevlagd in iter46, nog steeds openstaand."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration47_fec_businesscase.py (new)"
+  ],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% of acceptance criteria"},
+  "test_credentials": "auto-admin, no login",
+  "seed_data_creation": "In-memory CRM-leads: 'TEST_FEC Quote Lead 47' (backend pytest) en 'TEST_FEC UI 47' (UI test) met bron='fec'. Geen DB-wijzigingen.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend tests draaien stabiel in ~1.2s. UI-flow: om stap 4 te bereiken moet eerst een product zijn toegevoegd - gebruik 'Toevoegen'-knop in productkaart (page.locator('[data-testid=\"fec-product-fec-0\"] button').first) na click op fec-step-3; of klik eerst op detail-modal en gebruik fec-detail-add. Live update na occupancy-wijziging duurt ~2s (debounced POST /api/fec/calculate-revenue), wacht hierop.",
+  "rca of the issue": "Geen blokkerende issues. Businesscase, OPEX-engine en productdetail-offerte-flow functioneren end-to-end zoals gespecificeerd."
+}
