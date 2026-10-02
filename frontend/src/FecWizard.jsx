@@ -15,7 +15,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { SubsidyModule } from './SubsidyModule';
 import { LocationMap } from './LocationMap';
 import FecPartners from './FecPartners';
-import FecHall3D from './FecHall3D';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -69,7 +68,6 @@ export function FecWizard({ onBack, userTier }) {
   const [placedItems, setPlacedItems] = useState([]);   // {uid, product_id, w_m, h_m, x, y, rotation}
   const [selectedPlaced, setSelectedPlaced] = useState(null);
   const [placeDrag, setPlaceDrag] = useState(null);
-  const [view3d, setView3d] = useState(false);
   const [revenueReport, setRevenueReport] = useState(null);
   const [occupancy, setOccupancy] = useState(DEFAULT_OCC);
   const [opex, setOpex] = useState(DEFAULT_OPEX);
@@ -994,14 +992,6 @@ export function FecWizard({ onBack, userTier }) {
               )}
             </div>
             <div className="flex items-center gap-3 text-xs text-[#777]">
-              <div className="flex rounded-full border border-[#e5e2d9] overflow-hidden" data-testid="fec-view-toggle">
-                <button onClick={() => setView3d(false)}
-                  className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${!view3d ? 'bg-[#244628] text-white' : 'bg-white text-[#777] hover:bg-[#f7f4ec]'}`}
-                  data-testid="fec-view-2d">2D</button>
-                <button onClick={() => setView3d(true)}
-                  className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${view3d ? 'bg-[#244628] text-white' : 'bg-white text-[#777] hover:bg-[#f7f4ec]'}`}
-                  data-testid="fec-view-3d">3D</button>
-              </div>
               <span data-testid="fec-placed-count">{placedItems.length} attracties</span>
               <span>Bezet: {Math.round(totalFootprint)}m²</span>
               <span className={remainingM2 < 0 ? 'text-red-500 font-bold' : ''} data-testid="fec-free-m2">Vrij: {Math.max(0, Math.round(remainingM2))}m²</span>
@@ -1009,28 +999,6 @@ export function FecWizard({ onBack, userTier }) {
           </div>
 
           <div className="flex-1 overflow-auto bg-[#FDF9ED] p-4">
-            {view3d ? (
-              <div className="w-full h-full min-h-[400px] rounded-xl overflow-hidden border-2 border-[#e5e2d9] bg-white">
-                {placedItems.length === 0 ? (
-                  <div className="w-full h-full flex items-center justify-center text-center p-8">
-                    <div>
-                      <Package size={32} className="mx-auto mb-2 text-[#e5e2d9]" />
-                      <p className="text-sm text-[#777]">Plaats attracties in 2D; schakel dan naar 3D om je hal ruimtelijk te beleven.</p>
-                    </div>
-                  </div>
-                ) : (
-                  <FecHall3D
-                    placedItems={placedItems}
-                    zones={project.zones}
-                    fecProducts={fecProducts}
-                    canvasW={CANVAS_W}
-                    canvasH={CANVAS_H}
-                    pxPerM={pxPerM}
-                    ceilingHeight={project.ceiling_height_m}
-                  />
-                )}
-              </div>
-            ) : (
             <div ref={canvasRef}
               className="relative bg-white rounded-xl shadow-lg mx-auto border-2 border-[#e5e2d9] select-none"
               style={{
@@ -1098,26 +1066,28 @@ export function FecWizard({ onBack, userTier }) {
                 const isSel = selectedPlaced === it.uid;
                 const isOverlap = overlapUids.has(it.uid);
                 const isWarn = zoneWarnUids.has(it.uid);
-                const meta = CATEGORY_META[product.category] || { color: '#777' };
+                const meta = CATEGORY_META[product.category] || { color: '#777', icon: Package };
+                const TileIcon = meta.icon || Package;
+                const iconPx = Math.max(12, Math.min(40, Math.min(Math.max(28, w), Math.max(22, h)) * 0.5));
                 return (
                   <div key={it.uid}
-                    className={`absolute rounded-lg overflow-hidden select-none transition-shadow ${placeDrag?.uid === it.uid ? 'cursor-grabbing shadow-2xl z-40' : 'cursor-grab z-30 hover:shadow-lg'}`}
+                    className={`group absolute rounded-md select-none transition-shadow ${placeDrag?.uid === it.uid ? 'cursor-grabbing shadow-2xl z-40' : 'cursor-grab z-30 hover:shadow-lg'}`}
                     style={{
                       left: it.x, top: it.y, width: Math.max(28, w), height: Math.max(22, h),
+                      backgroundColor: `${meta.color}26`,
                       border: `2px solid ${isOverlap ? '#ef4444' : isWarn ? '#d97706' : isSel ? '#f59e0b' : meta.color}`,
                       boxShadow: isSel ? '0 0 0 3px rgba(245,158,11,0.3)' : undefined,
                     }}
                     onMouseDown={(e) => handlePlacedMouseDown(e, it)}
                     data-testid={`fec-placed-${it.uid}`}
+                    title={product.name}
                   >
-                    {product.image ? (
-                      <img src={product.image} alt={product.name} className="w-full h-full object-cover pointer-events-none" draggable={false} />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center pointer-events-none" style={{ backgroundColor: `${meta.color}22` }}>
-                        <Package size={16} style={{ color: meta.color }} />
-                      </div>
-                    )}
-                    <div className="absolute inset-x-0 bottom-0 bg-black/55 px-1 py-0.5 pointer-events-none">
+                    {/* Top-down schematisch: gekleurd vlak + icoon per type */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <TileIcon size={iconPx} style={{ color: meta.color }} strokeWidth={1.75} />
+                    </div>
+                    {/* Naam verschijnt bij hover */}
+                    <div className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" data-testid={`fec-placed-label-${it.uid}`}>
                       <div className="text-[8px] text-white font-medium truncate leading-tight">{product.name}</div>
                       <div className="text-[7px] text-white/70 leading-tight">{it.w_m}×{it.h_m}m</div>
                     </div>
@@ -1177,7 +1147,6 @@ export function FecWizard({ onBack, userTier }) {
                 </div>
               )}
             </div>
-            )}
           </div>
         </div>
 
