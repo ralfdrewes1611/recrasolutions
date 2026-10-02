@@ -1,126 +1,180 @@
 {
-  "project_name": "RECRA Configurator Platform",
-  "theme": "dark",
-  "archetype": "5 (Jewel & Luxury) / 4 (Swiss & High-Contrast) Hybrid - Technical Premium",
+  "project_name": "RECRA Configurator Platform - Interactive FEC Planner",
+  "app_type": "Interactive Family Entertainment Center (FEC) Planner & Presentation Tool",
+  "language": "Dutch (Nederlands UI)",
+  "theme": "dark_blueprint_hybrid",
+  "archetype": "Architectural Blueprint Precision + Luxury Presentation (Swiss & High-Contrast Hybrid)",
   "typography": {
     "headings": {
       "family": "Outfit",
       "import": "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap",
-      "rules": "tracking-tight for >32px, never center by default, use font-medium or font-semibold for clarity. Used for Section Titles and Wizard Steps."
+      "rules": "tracking-tight for headings (>24px), semi-bold for headers, clear Dutch terminology (e.g., 'FEC Plattegrond', 'Presentatiestand', 'Zones', 'Businesscase')."
     },
     "body": {
       "family": "Manrope",
       "import": "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap",
-      "rules": "leading-relaxed, left-aligned, use font-light for secondary text. Used for descriptions and UI labels."
+      "rules": "leading-relaxed, highly legible on dark/blueprint surfaces. Used for labels, supplier details, and zone descriptions."
     },
     "technical_data": {
       "family": "JetBrains Mono",
       "import": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap",
-      "rules": "Used strictly for prices (CAPEX/OPEX), dimensions, coordinates, product IDs, and data tables."
+      "rules": "Used strictly for dimensions (8.0m × 5.5m), m² surface calculations, CAPEX/OPEX (€), ROI payback months, and coordinate callouts."
     }
   },
   "colors": {
     "background": {
-      "base": "#09090b",
-      "surface": "#18181b",
-      "elevated": "#27272a"
+      "base": "#0b132b",
+      "surface": "#1c2541",
+      "canvas_blueprint": "#0f172a",
+      "canvas_grid": "rgba(255, 255, 255, 0.07)",
+      "panel_bg": "rgba(28, 37, 65, 0.85)"
     },
     "text": {
-      "primary": "#ffffff",
-      "secondary": "#a1a1aa",
-      "muted": "#71717a"
+      "primary": "#f8fafc",
+      "secondary": "#94a3b8",
+      "muted": "#64748b",
+      "highlight": "#f59e0b"
     },
     "brand": {
-      "blue": "#0ea5e9",
-      "green": "#10b981",
-      "blue_glow": "rgba(14, 165, 233, 0.2)",
-      "green_glow": "rgba(16, 185, 129, 0.2)"
+      "emerald_primary": "#10b981",
+      "emerald_glow": "rgba(16, 185, 129, 0.25)",
+      "amber_accent": "#f59e0b",
+      "amber_glow": "rgba(245, 158, 11, 0.25)",
+      "blueprint_blue": "#3b82f6",
+      "forest_green": "#244628"
     },
-    "borders": {
-      "default": "#27272a",
-      "active": "#0ea5e9",
-      "light": "rgba(255,255,255,0.05)"
+    "zones": {
+      "entree": "#6366f1",
+      "arcade": "#8b5cf6",
+      "karting": "#ef4444",
+      "interactive": "#f59e0b",
+      "indoor_play": "#10b981",
+      "horeca": "#f97316",
+      "routing": "#64748b"
     },
     "status": {
-      "success": "#10b981",
-      "warning": "#f59e0b",
-      "error": "#ef4444"
+      "overlap_error": "#ef4444",
+      "zone_warning": "#f59e0b",
+      "success": "#10b981"
     }
   },
+  "2d_top_down_vector_representation_strategy": {
+    "concept": "Replace generic photos/colored boxes on the canvas map with crisp, recognizable 2D architectural vector top-down artwork for each attraction category, giving an instant 'Wauw' impression during design & client presentations.",
+    "category_vectors": {
+      "arcade": {
+        "description": "Top-down view of arcade cabinet row with vector joystick dots, screen glow gradient, coin slots, and dual player standing pad markers.",
+        "svg_elements": "Rectangular cabinet outline, glowing neon screen top bar, twin joystick control circles, player footprint vectors."
+      },
+      "karting": {
+        "description": "Top-down view of karting track loop segment with safety barrier outlines, checkerboard start line, and mini top-down kart vector.",
+        "svg_elements": "Curved track boundary, inner curb stripe, kart top-down shape with wheels and helmet circle."
+      },
+      "interactive": {
+        "description": "Top-down view of interactive laser/wall arena showing barrier walls, central glowing energy node, laser emitter lines, and target zones.",
+        "svg_elements": "Grid mesh floor background, corner emitter circles, glowing perimeter wall lines."
+      },
+      "indoor_play": {
+        "description": "Top-down view of soft play paradise featuring ball pit circle array, trampoline mesh crosshatch, and foam block steps.",
+        "svg_elements": "Ball pit circles, trampoline spring borders, soft play slide ramp gradient vector."
+      },
+      "horeca": {
+        "description": "Top-down architectural restaurant view showing bar counter top, espresso machine vector, stool top circles, and dining table set with chairs.",
+        "svg_elements": "L-shaped or straight bar counter top, circular stool outlines, dining table rectangle with 4 chair top circles."
+      },
+      "entree": {
+        "description": "Top-down entrance ticketing hub with turnstile arm vectors, service counter, and ticket scanner icon.",
+        "svg_elements": "3-arm turnstile top view, reception counter arc, floor entry mat texture."
+      },
+      "routing": {
+        "description": "Dashed directional walkway lines, top-down footsteps, and floor orientation markers.",
+        "svg_elements": "Dashed path centerline, footprint vector pairs, direction arrow heads."
+      }
+    }
+  },
+  "product_hover_identity_card": {
+    "description": "When hovering over any placed 2D attraction on the floor plan canvas, show a polished floating glassmorphism card detailing product identity, dimensions, supplier, and financial contribution.",
+    "style": "fixed/absolute floating panel, backdrop-blur-xl bg-[#0f172a]/95 border border-[#f59e0b]/50 shadow-2xl p-3 rounded-xl z-50 pointer-events-none text-xs text-white max-w-xs",
+    "fields_displayed": [
+      "Attractienaam & Categorie Badge",
+      "Leverancier & Brand",
+      "Afmetingen (w × h meters) & Totale m² Footprint",
+      "Indicatieve Omzet/Uur (€/uur) & Maandomzet (€)",
+      "Capaciteit per uur & Terugverdientijd (mnd)",
+      "Status indicators (Correct in zone, Overlap waarschuwing)"
+    ]
+  },
+  "customer_presentation_mode": {
+    "title": "Presentatiestand voor Klanten",
+    "toggle_button": {
+      "label": "Presentatiestand",
+      "test_id": "fec-presentation-mode-btn",
+      "icon": "Sparkles",
+      "style": "bg-gradient-to-r from-[#f59e0b] to-[#10b981] hover:from-[#d97706] hover:to-[#059669] text-white font-semibold px-4 py-1.5 rounded-full shadow-lg transition-all flex items-center gap-2 text-xs cursor-pointer"
+    },
+    "features": [
+      "Full-screen presentation canvas layout optimized for customer meetings & investor pitches",
+      "Executive header showing FEC Name, Location, Total m², Total CAPEX, Projected Monthly Revenue, and ROI Break-even",
+      "Clean, high-resolution top-down floor plan view with highlighted zone perimeters and crisp 2D top-down attraction art",
+      "Interactive KPI sidebar summarizing financial business case with real calculated figures (indicative)",
+      "Client mode controls: Toggle Zone Layer, Toggle Financial Cards, Export Presentation PDF ('Exporteer Presentatie PDF')",
+      "Exit presentation mode button ('Sluit Presentatie') returning to editing mode seamlessly"
+    ]
+  },
   "layout_and_spacing": {
-    "strategy": "The Control Room Grid (For Dashboards / Analytics) + Canvas Area",
-    "app_shell": "h-screen w-full flex overflow-hidden bg-[#09090b] text-white font-['Manrope']",
-    "left_sidebar": "w-80 flex-shrink-0 border-r border-[#27272a] bg-[#09090b] flex flex-col z-20",
-    "canvas_area": "flex-1 relative overflow-hidden bg-[#09090b] canvas-dot-pattern",
-    "right_sidebar": "w-96 flex-shrink-0 border-l border-[#27272a] bg-[#09090b]/80 backdrop-blur-2xl flex flex-col z-20 shadow-2xl",
-    "panels": "p-6 rounded-xl border border-[#27272a] bg-[#18181b] shadow-xl",
-    "spacing_scale": "p-2, p-4 for internal widget spacing; p-6, p-8 for containers."
+    "app_shell": "h-screen w-full flex flex-col overflow-hidden bg-[#0b132b] text-slate-100 font-['Manrope'] select-none",
+    "header": "h-16 bg-[#1c2541] border-b border-slate-700/60 px-6 flex items-center justify-between z-30 flex-shrink-0 shadow-md",
+    "left_sidebar": "w-80 flex-shrink-0 border-r border-slate-700/60 bg-[#0f172a]/90 backdrop-blur-md flex flex-col z-20",
+    "main_canvas_area": "flex-1 relative overflow-auto bg-[#0b132b] flex items-center justify-center p-6 canvas-blueprint-grid",
+    "right_sidebar": "w-88 flex-shrink-0 border-l border-slate-700/60 bg-[#0f172a]/90 backdrop-blur-md flex flex-col z-20 shadow-xl",
+    "grid_spacing": "gap-3 p-4 for sidebar elements, p-6 for step containers"
   },
   "components_strategy": {
     "buttons": {
-      "primary": "bg-gradient-to-r from-[#0ea5e9] to-[#10b981] text-white font-medium rounded-lg hover:shadow-[0_0_20px_rgba(14,165,233,0.4)] transition-all px-4 py-2",
-      "secondary": "bg-[#18181b] text-white hover:bg-[#27272a] border border-[#27272a] rounded-lg px-4 py-2 transition-colors",
-      "icon": "p-2 rounded-md hover:bg-[#27272a] text-[#a1a1aa] hover:text-white transition-colors",
-      "export_pdf": "bg-[#ffffff] text-[#09090b] font-semibold rounded-lg hover:bg-gray-200 transition-colors px-4 py-2 flex items-center gap-2"
+      "primary": "bg-[#f59e0b] hover:bg-[#d97706] text-white font-medium rounded-lg px-4 py-2 transition-all shadow-md active:scale-95 text-xs flex items-center justify-center gap-1.5",
+      "secondary": "bg-[#1c2541] hover:bg-[#2e3b5e] text-slate-200 border border-slate-700 rounded-lg px-3 py-1.5 transition-colors text-xs flex items-center gap-1.5",
+      "action_amber": "bg-gradient-to-r from-[#f59e0b] to-[#10b981] text-white font-bold rounded-lg px-3 py-1.5 shadow-md hover:opacity-90 transition-all text-xs"
     },
     "cards": {
-      "product": "bg-[#18181b] border border-[#27272a] rounded-lg p-3 hover:border-[#0ea5e9] transition-all cursor-grab active:cursor-grabbing group hover:shadow-[0_4px_20px_rgba(14,165,233,0.1)] flex items-center gap-3",
-      "ai_recommendation": "relative overflow-hidden rounded-xl border border-[#10b981]/40 bg-gradient-to-b from-[#18181b] to-[#09090b] p-5 shadow-[0_0_15px_rgba(16,185,129,0.1)]"
+      "attraction_catalog_item": "bg-[#1c2541]/80 hover:bg-[#1c2541] border border-slate-700/80 hover:border-[#f59e0b]/60 rounded-xl p-3 transition-all cursor-pointer shadow-sm group",
+      "zone_item": "bg-[#1c2541]/90 border border-slate-700 rounded-lg p-2.5 hover:border-slate-500 transition-all",
+      "kpi_box": "bg-[#1c2541]/90 border border-slate-700/80 rounded-xl p-3 flex flex-col justify-between shadow-inner"
     },
-    "wizard": {
-      "container": "flex items-center space-x-2 mb-6 overflow-x-auto pb-2",
-      "step_active": "flex items-center text-sm font-semibold text-[#0ea5e9] whitespace-nowrap",
-      "step_inactive": "flex items-center text-sm font-medium text-[#71717a] whitespace-nowrap",
-      "indicator_active": "w-6 h-6 rounded-full bg-[#0ea5e9]/20 border border-[#0ea5e9] flex items-center justify-center text-xs mr-2",
-      "indicator_inactive": "w-6 h-6 rounded-full bg-[#18181b] border border-[#27272a] flex items-center justify-center text-xs mr-2"
-    },
-    "cost_calculator": {
-      "wrapper": "p-6 space-y-4",
-      "row": "flex justify-between items-center text-sm",
-      "total_row": "flex justify-between items-center text-lg font-bold pt-4 border-t border-[#27272a] text-[#0ea5e9]",
-      "number_font": "font-['JetBrains_Mono']"
+    "canvas": {
+      "blueprint_style": "bg-[#0f172a] rounded-2xl border-2 border-slate-700 shadow-2xl relative overflow-hidden",
+      "grid_pattern": "background-image: linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 24px 24px;"
     }
-  },
-  "visual_enhancers": {
-    "glassmorphism": "Used on the right sidebar (Real-time quote) and canvas floating controls. Use `backdrop-blur-2xl bg-[#09090b]/80 border-white/5`.",
-    "grid_background": "Crucial for the 'Engineer' feel. Use CSS: `background-image: radial-gradient(#27272a 1px, transparent 1px); background-size: 24px 24px;` on the canvas area.",
-    "tracing_beam": "Apply an animated glowing line effect (`mask-image`) on AI recommendation cards to make them feel cutting-edge.",
-    "shadows": "Replace soft drop shadows with sharp 'inner glow' highlights or ambient colored glows. e.g., `shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]`."
-  },
-  "motion_and_interactions": {
-    "hover": "Subtle scale-up (`scale-[1.02]`) on interactive cards. Border color transitions from `#27272a` to `#0ea5e9`.",
-    "drag_drop": "Items being dragged should have `scale-105`, opacity-90, and a drop shadow. Drop targets on the canvas should highlight with a dashed `#0ea5e9` border.",
-    "page_transitions": "Use Framer Motion for wizard step content transitions (slide in from right/left with fade)."
-  },
-  "icons": {
-    "library": "lucide-react",
-    "usage": "20x20 for standard icons, 16x16 for metadata. Stroke width 1.5 for a technical, crisp look."
   },
   "media": [
     {
-      "category": "floor_plan_placeholder",
-      "url": "https://images.unsplash.com/photo-1758552396011-1610e8a4c1c8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwzfHxjYW1wc2l0ZSUyMGFlcmlhbCUyMHZpZXd8ZW58MHx8fHwxNzc1MjI0ODI2fDA&ixlib=rb-4.1.0&q=85",
-      "description": "Overhead view of a riverbank campsite. Use as the background for the drag & drop canvas if no plan is uploaded."
+      "category": "arcade_game_park",
+      "url": "https://images.unsplash.com/photo-1775879984774-17e3f79cf99d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHszfHxpbmRvb3IlMjBhcmNhZGUlMjBnYW1lJTIwcGFya3xlbnwwfHx8fDE3OTA5NDcyNTN8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Boy playing air hockey in a brightly lit indoor arcade"
     },
     {
-      "category": "product_placeholder_camera",
-      "url": "https://images.unsplash.com/photo-1549109926-58f039549485?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwxfHxzZWN1cml0eSUyMGNhbWVyYXxlbnwwfHx8fDE3NzUyMjQ4Mjl8MA&ixlib=rb-4.1.0&q=85",
-      "description": "White surveillance camera. Use as a thumbnail in the product catalog sidebar."
+      "category": "arcade_machines",
+      "url": "https://images.unsplash.com/photo-1758833525157-98048f903878?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwxfHxpbmRvb3IlMjBhcmNhZGUlMjBnYW1lJTIwcGFya3xlbnwwfHx8fDE3OTA5NDcyNTN8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Skee-ball machines and arcade games in a vibrant entertainment center"
     }
   ],
   "accessibility": {
-    "contrast": "Ensure all text, especially muted text (#71717a), passes WCAG AA on the #09090b background.",
-    "focus": "focus:ring-2 focus:ring-[#0ea5e9] focus:outline-none focus:ring-offset-2 focus:ring-offset-[#09090b] for all interactive elements.",
-    "testing_attributes": "All interactive elements MUST have `data-testid` (e.g., `data-testid=\"wizard-next-button\"`, `data-testid=\"product-card-camera\"`, `data-testid=\"export-pdf-button\"`)."
+    "contrast": "All text elements meet WCAG AA contrast standards against slate/navy background.",
+    "focus": "focus:ring-2 focus:ring-[#f59e0b] focus:outline-none focus:ring-offset-2 focus:ring-offset-[#0b132b]",
+    "testing_attributes": "All interactive elements (buttons, inputs, zones, placed items, presentation mode toggles) MUST have data-testid attributes."
   },
   "instructions_to_main_agent": [
-    "1. Inject the fonts (Outfit, Manrope, JetBrains Mono) via Google Fonts in index.html.",
-    "2. Initialize a full-screen application layout (`h-screen w-full overflow-hidden flex`). This is a workspace tool, NOT a scrolling website.",
-    "3. Structure: Left Sidebar (Wizard + Products), Center (Canvas Planner), Right Sidebar (Real-time Quote & AI).",
-    "4. The Canvas (Site Planner) MUST have the dotted grid background applied. Center the floor plan placeholder image in the canvas.",
-    "5. For the Drag & Drop functionality, use HTML5 Drag and Drop or a lightweight library, mapping items to coordinates on the grid.",
-    "6. AI Recommendations should stand out visually using the `#10b981` (emerald) accent color.",
-    "7. Do NOT use default Tailwind blue. Strictly use the defined HEX codes for RECRA Blue (#0ea5e9) and RECRA Green (#10b981).",
-    "8. Ensure every form input, button, and drag item has a valid `data-testid`."
+    "1. Upgrade FecWizard.jsx to support 2D Top-Down Architectural Vector artwork for placed attractions on the canvas map instead of plain box shapes.",
+    "2. Add top-down SVG rendering logic for all category types (arcade, karting, interactive, indoor_play, horeca, entree, routing).",
+    "3. Implement hover product identity popover on placed items showing product name, supplier, dimension callouts (w × h meters), footprint m², and hourly/monthly revenue projection.",
+    "4. Implement 'Presentatiestand voor Klanten' (Customer Presentation Mode) toggled via data-testid='fec-presentation-mode-btn' in the top header bar.",
+    "5. In Presentation Mode, expand the canvas map to maximum view, show executive KPIs (CAPEX, Monthly Revenue, Net ROI, Payback), render zone overlays cleanly, and provide 'Exporteer Presentatie PDF' or print option.",
+    "6. Preserve ALL existing placement, drag-and-drop/resize functionality, zone creation, supplier information, and business case financial calculations.",
+    "7. Maintain Dutch language UI throughout all headers, buttons, step titles, and tooltips.",
+    "8. Ensure all interactive components have unique data-testid attributes for automated testing."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Every interactive element MUST include data-testid attribute in kebab-case.",
+    "Do NOT alter backend endpoints or existing financial calculation formulas.",
+    "Do NOT use transparent backgrounds for dropdowns, overlays, or floating headers.",
+    "Maintain smooth micro-interactions and high contrast readable text."
   ]
 }

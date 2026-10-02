@@ -1033,7 +1033,7 @@ async def generate_fec_pdf(data: dict):
                 <span class="value">60 maanden</span>
             </div>
             <div class="lease-row">
-                <span class="label">Netto winst/mnd (omzet - lease)</span>
+                <span class="label">Omzet min lease (vóór operationele kosten)</span>
                 <span class="value" style="color: #70C26C;">€ {(report.total_monthly_revenue - report.total_lease_monthly):,.0f}</span>
             </div>
             <p style="font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 10px;">Inclusief SLA onderhoudscontract. Prijzen excl. BTW.</p>

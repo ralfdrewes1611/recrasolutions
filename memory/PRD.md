@@ -1,4 +1,4 @@
-# RECRA Solutions — PRD
+# RECRA Connect — PRD (oorspronkelijk RECRA Solutions)
 
 ## Original Problem Statement
 SaaS platform: Recreation Project Configurator & Partner Matching Platform met **Lerende AI** loop.
@@ -206,3 +206,43 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Geplaatste attracties zijn nu strakke top-down tegels: gekleurd vlak (categorie-kleur) + top-view icoon per attractietype op schaal van de footprint, GEEN foto meer. Productnaam + afmetingen verschijnen bij hover (group-hover overlay, fec-placed-label-*).
 - Botsingvrij plaatsen: addProduct() zoekt de eerste vrije plek (grid-scan) binnen de bijpassende zone of het hele canvas, zodat nieuwe tegels niet meer op elkaar spawnen.
 - Getest iteration_50: frontend 100% (geen <img> in tegels, icoon + hover-label, 3D-toggle afwezig, counters/rotate/delete/zone-magnetisme/businesscase regressie OK). Spawn-overlap daarna opgelost met vrije-plek-zoeker.
+
+## 2026-10-02 FEC v6: ontwerpstudio & klantpresentatie
+### Gebruikersvraag en akkoord
+- Gebruiker: “ik vind het nog niet echt dat je denk wauw dit wil ik wel overbrengen aan de mensen”. Akkoord: “graag maak dit dan maar”.
+- Goedgekeurd: herkenbare attracties van bovenaf, verzorgde 2D-plattegrond, klantpresentatiestand; bestaande plaatsing, leveranciers en businesscase behouden. Geen 3D of fotoblokken op de plattegrond. Betalingen blijven geparkeerd.
+- Vormgeving geïmplementeerd en getest, **visuele acceptatie door gebruiker nog open**.
+
+### Geïmplementeerd
+- Nieuwe FEC-ontwerpstudio met eigen afgeschermde styling, Outfit/Manrope, lichte tekenvloer, RECRA-groene header, gedempte categorieaccenten en amber presentatieknop. Start direct in Attracties; Locatie, Zones, Businesscase blijven bereikbaar.
+- Product-specifieke schematische bovenaanzichten voor shuffleboard, airhockey, kartbaan, ballenbak, trampoline, softplay, arena, interactieve wand, VR, escape, restaurant/snackbar/drinks, kiosk en arcade. Geen generieke categorie-iconen als kaartobject, geen foto's/3D op de plattegrond. Productdetail houdt bestaande bronfoto's (contain i.p.v. crop).
+- Catalogus met zoeken op product/leverancier, categoriefilter inclusief entree, plaatsingsknop, aantallen en detail/offerteflow.
+- Expliciet gemarkeerd, niet-actief voorbeeldconcept **Family Social Club** (500 m², 11 attracties, 4 zones, 282 m² attractiefootprint). Geen voorbeeldcijfers alsof het de eigen configuratie is. “Gebruik voorbeeld” maakt echte bewerkbare plaatsingen uit de huidige catalogus en gebruikt de bestaande revenue-API. Geen MOCKED APIs.
+- Schaalbare vloer met maatlijn, rustige zonevloeren, objectnummering, legenda, zones/raster toggles en geselecteerd-productpaneel. Hover/focus/tap toont naam, leverancier, m² en indicatieve indelingsmaten; tooltip buiten geschaald vlak blijft leesbaar en binnen viewport.
+- Pointer-events voor muis/touch; drag/resize corrigeert voor responsieve schaal. Rotatie past positie aan binnen hal, nieuwe plaatsingen zoeken vrije plekken en melden gebrek aan ruimte in plaats van overlappend te spawnen.
+- Conceptnaam bewerkbaar bij Locatie. Nieuwe rechter samenvatting: echte investering inclusief installatie, omzet, operationeel resultaat, terugverdientijd op netto resultaat, bezetting/OPEX, ruimtegebruik en selecteerbare lijst.
+- Presentatiestand in schermvullend toegankelijk dialoogvenster: dezelfde huidige plattegrond, conceptnaam/locatie/doelgroep, 11 actuele objecten of eigen selectie, leverancierslegenda, indicatieve financiële gegevens. Zones/businesscase afzonderlijk verbergen, terug/Escape zonder verlies van huidige staat, browser-afdrukken/opslaan als PDF met eigen printstijl.
+- Indicaties expliciet: indelingsmaten zijn uit productfootprints afgeleid, geen fabrikantmaten/bouwtekening. Veiligheidsafstanden, techniek en routes vergen afstemming. Businesscase is geen rendementsbelofte, exclusief financiering en belasting.
+- Bestaande businesscase-rapportdownload gebruikt nu Blob URL i.p.v. document.write, met direct zichtbare laadmelding. “Omzet min lease” wordt niet meer als nettowinst benoemd (ook in backend rapportlabel). Productdetail investering/omzet geeft nu aan dat OPEX niet inbegrepen is.
+
+### Architectuur
+- `/app/frontend/src/FecWizard.jsx`: bestaande state, plaatsing/zone-logica, backendrequests, instellingen en detail/offerteflow; importeert nieuwe componenten.
+- `/app/frontend/src/components/fec/AttractionArt.jsx`: 15 schematische artwork-varianten.
+- `fecPlan.js`: productmaten, kleuren/labels, euroformattering en opt-in voorbeeldindeling.
+- `FecFloorplan.jsx`: herbruikbare responsieve plattegrond met ResizeObserver, geschaalde scene, objectbediening en portal-tooltip.
+- `FecCatalog.jsx`, `FecStudioStage.jsx`, `FecConceptSummary.jsx`: collectie, werkvlak en actuele financiële/configuratiesamenvatting.
+- `FecPresentation.jsx`: klantpresentatie via bestaande Shadcn/Radix Dialog + print; `fec-studio.css`: geïsoleerde responsive/print-styling.
+- Backend: bestaande `/api/fec/products`, `/calculate-revenue`, `/pdf`, `/businesscase-defaults`; alleen onjuist nettowinst-label gecorrigeerd in `fec_engine.py`. Geen nieuwe integraties/dependencies of authwijzigingen.
+
+### Verificatie
+- `/app/test_reports/iteration_51.json`: backend 4/4 pytest, frontend 98% rapportage, geen gevonden functionele bugs. Testbestanden `/app/backend/tests/test_iteration51_fec_studio_api.py` en `/app/test_reports/pytest/pytest_results_iter51.xml`.
+- Getest: voorbeeld niet automatisch in configuratie, import zonder overlap/zonewaarschuwing, actueel revenue-report, verschillende tekeningen, hover/focus, schaalcorrect slepen (muis/touch), zone slepen/resize, rotate/delete, zoek/filter/detail/aantallen, partners, aannames, negatief resultaat en payback, presentatie/Escape, printmedia en gegenereerde browser-PDF, Blob rapport.
+- Responsive gecontroleerd op 320/768/1024/1440/1920: geen horizontale documentoverflow, geen dubbele testids in gecontroleerde DOM, geen JS-fouten. Preview screenshot bij 1920×800 gecontroleerd. Frontend compileert zonder waarschuwingen na hook-correcties.
+- Optioneel testpunt (korte lege rapporttab) daarna opgelost met DOM-laadmelding. Zelf nagecontroleerd in browser: melding zichtbaar, daarna echte `FEC Business Case` HTML op blob URL; presentatie opent en Escape behoudt concept. Zie `iteration_51_followup.md`.
+
+### Prioriteiten / vervolg
+- **P0:** gebruiker laten beoordelen of deze 2D-stijl en klantpresentatie nu overtuigend genoeg zijn; geen open blocker in geteste scope.
+- **P1:** FEC-concepten opslaan/heropenen (nu alleen huidige sessie), optioneel deelbare klantlink; leveranciers laten bevestigen productdata, prijzen, afmetingen en beeldrechten.
+- **P1 technische bestaande risico's:** CRM-leads nog in-memory; auth/rollen nog bewust overgeslagen. Geen onderdeel van deze visuele opdracht; vóór bredere zakelijke inzet oppakken na akkoord.
+- **P2:** FecWizard verder splitsen in stappen/hooks (>1000 regels), echte bezoekersroutes/wachtrijen, leverancier-e-mailmeldingen, klantlogo in presentatie.
+- **Geparkeerd:** marktplaatsabonnementen/betalingen (QX/Viva/Stripe niet geïntegreerd). Geen 3D opnieuw introduceren zonder verzoek.
