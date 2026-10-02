@@ -5,7 +5,7 @@ import {
   Building2, Gamepad2, Users, DollarSign, TrendingUp, ChevronRight, ChevronLeft,
   Plus, Minus, Sparkles, AlertTriangle, Zap, Trophy, ArrowRight,
   LayoutGrid, Coffee, Car, Sword, Baby, Ticket, Route, X, Download, Lock,
-  Check, Package, Map, ExternalLink, Send, Loader2,
+  Check, Package, Map, ExternalLink, Send, Loader2, RotateCw,
 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
@@ -65,7 +65,9 @@ export function FecWizard({ onBack, userTier }) {
     operating_days: 30,
     zones: [],
   });
-  const [selectedProducts, setSelectedProducts] = useState([]);
+  const [placedItems, setPlacedItems] = useState([]);   // {uid, product_id, w_m, h_m, x, y, rotation}
+  const [selectedPlaced, setSelectedPlaced] = useState(null);
+  const [placeDrag, setPlaceDrag] = useState(null);
   const [revenueReport, setRevenueReport] = useState(null);
   const [occupancy, setOccupancy] = useState(DEFAULT_OCC);
   const [opex, setOpex] = useState(DEFAULT_OPEX);
@@ -83,12 +85,38 @@ export function FecWizard({ onBack, userTier }) {
   const CANVAS_W = Math.max(700, Math.sqrt(project.total_area_m2) * 22);
   const CANVAS_H = Math.max(450, Math.sqrt(project.total_area_m2) * 15);
   const PX_PER_M2 = (CANVAS_W * CANVAS_H) / project.total_area_m2;
+  const pxPerM = Math.sqrt(PX_PER_M2);
 
   const pxToM2 = (w, h) => Math.round((w * h) / PX_PER_M2);
   const m2ToPx = (m2) => {
     const side = Math.sqrt(m2 * PX_PER_M2);
     return { w: Math.round(side * 1.4), h: Math.round(side / 1.4) };
   };
+
+  // Geplaatste attracties = de configuratie (aantal per product = aantal tegels)
+  const selectedProducts = useMemo(() => {
+    const counts = {};
+    placedItems.forEach(it => { counts[it.product_id] = (counts[it.product_id] || 0) + 1; });
+    return Object.entries(counts).map(([product_id, quantity]) => ({ product_id, quantity }));
+  }, [placedItems]);
+
+  // Gemengde bezettingsgraad (0..1) op basis van de ingestelde aannames
+  const blendedOcc = useMemo(() => {
+    const o = occupancy || {};
+    const hoog = (o.hoogseizoen_share ?? 35) / 100, wknd = (o.weekend_share ?? 30) / 100;
+    const f = ((1 - hoog) * (1 - wknd) * (o.laag_doordeweeks ?? 15)
+      + (1 - hoog) * wknd * (o.laag_weekend ?? 40)
+      + hoog * (1 - wknd) * (o.hoog_doordeweeks ?? 35)
+      + hoog * wknd * (o.hoog_weekend ?? 70)) / 100;
+    return Math.max(0, Math.min(1, f));
+  }, [occupancy]);
+
+  const realisticRoi = useCallback((product) => {
+    if (!product) return 999;
+    const invest = (product.price_purchase || 0) + (product.installation_cost || 0);
+    const monthly = (product.revenue_per_hour || 0) * (project.operating_hours || 10) * (project.operating_days || 30) * blendedOcc;
+    return monthly > 0 ? Math.round(invest / monthly * 10) / 10 : 999;
+  }, [blendedOcc, project.operating_hours, project.operating_days]);
 
   useEffect(() => {
     axios.get(`${API}/fec/products`).then(r => setFecProducts(r.data)).catch(() => {});
@@ -116,31 +144,51 @@ export function FecWizard({ onBack, userTier }) {
 
   useEffect(() => { calculateRevenue(); }, [calculateRevenue]);
 
-  const totalFootprint = selectedProducts.reduce((s, sp) => {
-    const p = fecProducts.find(fp => fp.id === sp.product_id);
-    return s + (p ? p.footprint_m2 * sp.quantity : 0);
-  }, 0);
+  const totalFootprint = placedItems.reduce((s, it) => s + (it.w_m * it.h_m), 0);
   const zoneArea = project.zones.reduce((s, z) => s + z.area_m2, 0);
-  const remainingM2 = project.total_area_m2 - zoneArea;
+  const remainingM2 = project.total_area_m2 - totalFootprint;
 
-  const addProduct = (productId) => {
-    const existing = selectedProducts.find(sp => sp.product_id === productId);
-    if (existing) {
-      setSelectedProducts(prev => prev.map(sp => sp.product_id === productId ? { ...sp, quantity: sp.quantity + 1 } : sp));
-    } else {
-      setSelectedProducts(prev => [...prev, { product_id: productId, quantity: 1 }]);
-    }
-    const p = fecProducts.find(fp => fp.id === productId);
-    if (p) toast.success(`${p.name} toegevoegd`);
+  // Footprint-afmetingen (meters) afleiden uit footprint_m2
+  const productDims = (product) => {
+    const fp = Math.max(1, product.footprint_m2 || 4);
+    const side = Math.sqrt(fp);
+    const w_m = Math.max(1, Math.round(side * 1.3 * 10) / 10);
+    const h_m = Math.max(1, Math.round((fp / w_m) * 10) / 10);
+    return { w_m, h_m };
   };
 
+  // Plaats een attractie als tegel op de plattegrond (= toevoegen aan configuratie)
+  const addProduct = (productId) => {
+    const p = fecProducts.find(fp => fp.id === productId);
+    if (!p) return;
+    const { w_m, h_m } = productDims(p);
+    const wpx = w_m * pxPerM, hpx = h_m * pxPerM;
+    const count = placedItems.length;
+    const x = Math.max(0, Math.min(CANVAS_W - wpx - 8, 16 + (count % 5) * 44));
+    const y = Math.max(0, Math.min(CANVAS_H - hpx - 8, 16 + Math.floor(count / 5) * 44));
+    const uid = `pi-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setPlacedItems(prev => [...prev, { uid, product_id: productId, w_m, h_m, x, y, rotation: 0 }]);
+    setSelectedPlaced(uid);
+    toast.success(`${p.name} geplaatst op de plattegrond`);
+  };
+
+  // Verwijder de laatst geplaatste tegel van dit product
   const removeProduct = (productId) => {
-    const existing = selectedProducts.find(sp => sp.product_id === productId);
-    if (existing && existing.quantity > 1) {
-      setSelectedProducts(prev => prev.map(sp => sp.product_id === productId ? { ...sp, quantity: sp.quantity - 1 } : sp));
-    } else {
-      setSelectedProducts(prev => prev.filter(sp => sp.product_id !== productId));
-    }
+    setPlacedItems(prev => {
+      for (let i = prev.length - 1; i >= 0; i--) {
+        if (prev[i].product_id === productId) return prev.filter((_, idx) => idx !== i);
+      }
+      return prev;
+    });
+  };
+
+  const removePlacedItem = (uid) => {
+    setPlacedItems(prev => prev.filter(it => it.uid !== uid));
+    if (selectedPlaced === uid) setSelectedPlaced(null);
+  };
+
+  const rotatePlaced = (uid) => {
+    setPlacedItems(prev => prev.map(it => it.uid === uid ? { ...it, rotation: (it.rotation + 90) % 180 } : it));
   };
 
   const addZone = (type) => {
@@ -220,8 +268,58 @@ export function FecWizard({ onBack, userTier }) {
 
   // Deselect on canvas click
   const handleCanvasClick = (e) => {
-    if (e.target === canvasRef.current) setSelectedZone(null);
+    if (e.target === canvasRef.current) { setSelectedZone(null); setSelectedPlaced(null); }
   };
+
+  // ============ PLACED ATTRACTIE DRAG ============
+  const tileSize = (it) => {
+    const wpx = it.w_m * pxPerM, hpx = it.h_m * pxPerM;
+    return it.rotation === 90 ? { w: hpx, h: wpx } : { w: wpx, h: hpx };
+  };
+
+  const handlePlacedMouseDown = useCallback((e, it) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const rect = canvasRef.current.getBoundingClientRect();
+    setPlaceDrag({ uid: it.uid, offsetX: e.clientX - rect.left - it.x, offsetY: e.clientY - rect.top - it.y });
+    setSelectedPlaced(it.uid);
+  }, []);
+
+  useEffect(() => {
+    if (!placeDrag) return;
+    const handleMove = (e) => {
+      const rect = canvasRef.current.getBoundingClientRect();
+      setPlacedItems(prev => prev.map(it => {
+        if (it.uid !== placeDrag.uid) return it;
+        const { w, h } = tileSize(it);
+        const nx = Math.max(0, Math.min(CANVAS_W - w, e.clientX - rect.left - placeDrag.offsetX));
+        const ny = Math.max(0, Math.min(CANVAS_H - h, e.clientY - rect.top - placeDrag.offsetY));
+        return { ...it, x: Math.round(nx), y: Math.round(ny) };
+      }));
+    };
+    const handleUp = () => setPlaceDrag(null);
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('mouseup', handleUp);
+    return () => { document.removeEventListener('mousemove', handleMove); document.removeEventListener('mouseup', handleUp); };
+  }, [placeDrag, CANVAS_W, CANVAS_H, pxPerM]);
+
+  // Overlap-detectie (AABB) tussen geplaatste tegels
+  const overlapUids = useMemo(() => {
+    const boxes = placedItems.map(it => {
+      const { w, h } = it.rotation === 90
+        ? { w: it.h_m * pxPerM, h: it.w_m * pxPerM }
+        : { w: it.w_m * pxPerM, h: it.h_m * pxPerM };
+      return { uid: it.uid, x1: it.x, y1: it.y, x2: it.x + w, y2: it.y + h };
+    });
+    const bad = new Set();
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        if (a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1) { bad.add(a.uid); bad.add(b.uid); }
+      }
+    }
+    return bad;
+  }, [placedItems, pxPerM]);
 
   const filteredProducts = selectedCategory === 'all' ? fecProducts : fecProducts.filter(p => p.category === selectedCategory);
 
@@ -499,6 +597,10 @@ export function FecWizard({ onBack, userTier }) {
 
             {step === 3 && (
               <div className="space-y-3" data-testid="fec-step-3-content">
+                <div className="p-2.5 rounded-lg bg-[#244628] text-white">
+                  <div className="text-xs font-bold flex items-center gap-1.5"><LayoutGrid size={13} /> Stel uw FEC samen</div>
+                  <p className="text-[10px] text-white/70 mt-0.5">Plaats attracties op de plattegrond; sleep ze op hun plek en roteer ze. De bezette ruimte en businesscase updaten mee.</p>
+                </div>
                 <h3 className="font-bold text-[#333] text-sm">Top Geldverdieners</h3>
 
                 {/* Top 5 highlight */}
@@ -562,7 +664,7 @@ export function FecWizard({ onBack, userTier }) {
                             <div className="text-[10px] text-[#777] line-clamp-1">{product.supplier} · {product.footprint_m2}m²{product.website ? ' · koploper' : ''}</div>
                             <div className="flex items-center gap-3 mt-1">
                               <span className="text-xs font-bold text-[#f59e0b]">€{product.revenue_per_hour}/uur</span>
-                              <span className="text-[10px] text-[#777]">ROI {product.roi_months} mnd</span>
+                              <span className="text-[10px] text-[#777]">ROI {realisticRoi(product)} mnd</span>
                               <span className="text-[10px] text-[#777]">Lease €{product.price_lease_monthly}/mnd</span>
                             </div>
                           </div>
@@ -570,18 +672,18 @@ export function FecWizard({ onBack, userTier }) {
                         <div className="flex items-center gap-2 mt-2">
                           {selected ? (
                             <div className="flex items-center gap-2 flex-1">
-                              <Button variant="outline" size="icon" className="h-7 w-7 border-[#e5e2d9]" onClick={() => removeProduct(product.id)}>
+                              <Button variant="outline" size="icon" className="h-7 w-7 border-[#e5e2d9]" onClick={() => removeProduct(product.id)} data-testid={`fec-product-remove-${product.id}`}>
                                 <Minus size={12} />
                               </Button>
-                              <span className="text-sm font-bold text-[#333] w-6 text-center">{selected.quantity}</span>
-                              <Button variant="outline" size="icon" className="h-7 w-7 border-[#e5e2d9]" onClick={() => addProduct(product.id)}>
+                              <span className="text-sm font-bold text-[#333] w-6 text-center" data-testid={`fec-product-qty-${product.id}`}>{selected.quantity}</span>
+                              <Button variant="outline" size="icon" className="h-7 w-7 border-[#e5e2d9]" onClick={() => addProduct(product.id)} data-testid={`fec-product-place-more-${product.id}`}>
                                 <Plus size={12} />
                               </Button>
-                              <span className="text-[10px] text-[#777] ml-auto">€{(product.price_purchase * selected.quantity).toLocaleString()}</span>
+                              <span className="text-[10px] text-[#777] ml-auto">{selected.quantity}× geplaatst</span>
                             </div>
                           ) : (
-                            <Button size="sm" className="w-full h-7 bg-[#f59e0b] hover:bg-[#e68a00] text-white text-xs" onClick={() => addProduct(product.id)}>
-                              <Plus size={12} className="mr-1" /> Toevoegen · €{product.price_purchase.toLocaleString()}
+                            <Button size="sm" className="w-full h-7 bg-[#f59e0b] hover:bg-[#e68a00] text-white text-xs" onClick={() => addProduct(product.id)} data-testid={`fec-product-place-${product.id}`}>
+                              <Plus size={12} className="mr-1" /> Plaats op plattegrond · €{product.price_purchase.toLocaleString()}
                             </Button>
                           )}
                         </div>
@@ -827,10 +929,16 @@ export function FecWizard({ onBack, userTier }) {
                   Zone geselecteerd, versleep of resize
                 </span>
               )}
+              {overlapUids.size > 0 && (
+                <span className="text-xs text-red-500 bg-red-50 px-2 py-0.5 rounded-full flex items-center gap-1" data-testid="fec-overlap-warning">
+                  <AlertTriangle size={11} /> {overlapUids.size} overlappend
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-3 text-xs text-[#777]">
-              <span>Zones: {zoneArea}m²</span>
-              <span className={remainingM2 < 0 ? 'text-red-500 font-bold' : ''}>Vrij: {Math.max(0, Math.round(remainingM2))}m²</span>
+              <span data-testid="fec-placed-count">{placedItems.length} attracties</span>
+              <span>Bezet: {Math.round(totalFootprint)}m²</span>
+              <span className={remainingM2 < 0 ? 'text-red-500 font-bold' : ''} data-testid="fec-free-m2">Vrij: {Math.max(0, Math.round(remainingM2))}m²</span>
             </div>
           </div>
 
@@ -894,13 +1002,70 @@ export function FecWizard({ onBack, userTier }) {
                 );
               })}
 
+              {/* Geplaatste attracties (foto-tegels op schaal) */}
+              {placedItems.map((it) => {
+                const product = fecProducts.find(fp => fp.id === it.product_id);
+                if (!product) return null;
+                const { w, h } = tileSize(it);
+                const isSel = selectedPlaced === it.uid;
+                const isOverlap = overlapUids.has(it.uid);
+                const meta = CATEGORY_META[product.category] || { color: '#777' };
+                return (
+                  <div key={it.uid}
+                    className={`absolute rounded-lg overflow-hidden select-none transition-shadow ${placeDrag?.uid === it.uid ? 'cursor-grabbing shadow-2xl z-40' : 'cursor-grab z-30 hover:shadow-lg'}`}
+                    style={{
+                      left: it.x, top: it.y, width: Math.max(28, w), height: Math.max(22, h),
+                      border: `2px solid ${isOverlap ? '#ef4444' : isSel ? '#f59e0b' : meta.color}`,
+                      boxShadow: isSel ? '0 0 0 3px rgba(245,158,11,0.3)' : undefined,
+                    }}
+                    onMouseDown={(e) => handlePlacedMouseDown(e, it)}
+                    data-testid={`fec-placed-${it.uid}`}
+                  >
+                    {product.image ? (
+                      <img src={product.image} alt={product.name} className="w-full h-full object-cover pointer-events-none" draggable={false} />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center pointer-events-none" style={{ backgroundColor: `${meta.color}22` }}>
+                        <Package size={16} style={{ color: meta.color }} />
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 bg-black/55 px-1 py-0.5 pointer-events-none">
+                      <div className="text-[8px] text-white font-medium truncate leading-tight">{product.name}</div>
+                      <div className="text-[7px] text-white/70 leading-tight">{it.w_m}×{it.h_m}m</div>
+                    </div>
+                    {isOverlap && (
+                      <div className="absolute top-0.5 left-0.5 bg-red-500 text-white rounded px-1 text-[7px] font-bold pointer-events-none">overlap</div>
+                    )}
+                    {isSel && (
+                      <>
+                        <button
+                          className="absolute top-0.5 right-0.5 w-4 h-4 bg-white/90 text-[#333] rounded flex items-center justify-center shadow hover:bg-white z-50"
+                          onClick={(e) => { e.stopPropagation(); rotatePlaced(it.uid); }}
+                          onMouseDown={(e) => e.stopPropagation()}
+                          data-testid={`fec-placed-rotate-${it.uid}`}
+                        >
+                          <RotateCw size={9} />
+                        </button>
+                        <button
+                          className="absolute -top-2 -left-2 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 z-50"
+                          onClick={(e) => { e.stopPropagation(); removePlacedItem(it.uid); }}
+                          onMouseDown={(e) => e.stopPropagation()}
+                          data-testid={`fec-placed-delete-${it.uid}`}
+                        >
+                          <X size={8} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+
               {/* Empty state */}
-              {project.zones.length === 0 && (
+              {project.zones.length === 0 && placedItems.length === 0 && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div className="text-center max-w-sm p-8">
                     <LayoutGrid size={32} className="mx-auto mb-2 text-[#e5e2d9]" />
-                    <h3 className="font-semibold text-[#333] mb-2">Bouw uw FEC layout</h3>
-                    <p className="text-sm text-[#777]">Voeg zones toe in Stap 2 en versleep ze op het canvas.</p>
+                    <h3 className="font-semibold text-[#333] mb-2">Stel uw FEC samen</h3>
+                    <p className="text-sm text-[#777]">Voeg zones toe in Stap 2 en plaats echte attracties in Stap 3. Sleep ze op hun plek, net als in een park-tycoon.</p>
                   </div>
                 </div>
               )}
@@ -1071,13 +1236,14 @@ export function FecWizard({ onBack, userTier }) {
                     <div className="text-sm font-bold text-[#244628]">€ {detailProduct.price_lease_monthly?.toLocaleString()}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#10b981]/10 border border-[#10b981]/20">
-                    <div className="text-[10px] text-[#777]">ROI (100%)</div>
-                    <div className="text-sm font-bold text-[#10b981]" data-testid="fec-detail-roi">{detailProduct.roi_months} mnd</div>
+                    <div className="text-[10px] text-[#777]">Terugverdientijd</div>
+                    <div className="text-sm font-bold text-[#10b981]" data-testid="fec-detail-roi">{realisticRoi(detailProduct)} mnd</div>
+                    <div className="text-[9px] text-[#777]">bij {Math.round(blendedOcc * 100)}% · 100%: {detailProduct.roi_months} mnd</div>
                   </div>
                 </div>
 
-                <Button onClick={() => { addProduct(detailProduct.id); }} className="w-full bg-[#244628] hover:bg-[#1a331d] text-white" data-testid="fec-detail-add">
-                  <Plus size={14} className="mr-1" /> Toevoegen aan configuratie
+                <Button onClick={() => { addProduct(detailProduct.id); setDetailProduct(null); }} className="w-full bg-[#244628] hover:bg-[#1a331d] text-white" data-testid="fec-detail-add">
+                  <Plus size={14} className="mr-1" /> Plaats op plattegrond
                 </Button>
 
                 {/* Offerte aanvragen */}
