@@ -679,7 +679,7 @@ export function FecWizard({ onBack, userTier }) {
                               <Button variant="outline" size="icon" className="h-7 w-7 border-[#e5e2d9]" onClick={() => addProduct(product.id)} data-testid={`fec-product-place-more-${product.id}`}>
                                 <Plus size={12} />
                               </Button>
-                              <span className="text-[10px] text-[#777] ml-auto">{selected.quantity}× geplaatst</span>
+                              <span className="text-[10px] text-[#777] ml-auto">geplaatst</span>
                             </div>
                           ) : (
                             <Button size="sm" className="w-full h-7 bg-[#f59e0b] hover:bg-[#e68a00] text-white text-xs" onClick={() => addProduct(product.id)} data-testid={`fec-product-place-${product.id}`}>
