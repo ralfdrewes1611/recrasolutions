@@ -5,7 +5,7 @@ import {
   Building2, Gamepad2, Users, DollarSign, TrendingUp, ChevronRight, ChevronLeft,
   Plus, Minus, Sparkles, AlertTriangle, Zap, Trophy, ArrowRight,
   LayoutGrid, Coffee, Car, Sword, Baby, Ticket, Route, X, Download, Lock,
-  Check, Package, Map,
+  Check, Package, Map, ExternalLink, Send, Loader2,
 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
@@ -43,6 +43,10 @@ const FEC_STEPS = [
   { id: 4, title: 'Revenue', icon: TrendingUp },
 ];
 
+const DEFAULT_OCC = { laag_doordeweeks: 15, laag_weekend: 40, hoog_doordeweeks: 35, hoog_weekend: 70, weekend_share: 30, hoogseizoen_share: 35 };
+const DEFAULT_OPEX = { personeel_pct: 30, energie_per_m2: 4, onderhoud_pct_jaar: 6, huisvesting_per_m2: 10, overig_pct: 12 };
+const OPEX_LABELS = { personeel: 'Personeel', huisvesting: 'Huisvesting / huur', energie: 'Energie', onderhoud: 'Onderhoud', overig: 'Overig' };
+
 export function FecWizard({ onBack, userTier }) {
   const [step, setStep] = useState(1);
   const [fecProducts, setFecProducts] = useState([]);
@@ -63,6 +67,12 @@ export function FecWizard({ onBack, userTier }) {
   });
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [revenueReport, setRevenueReport] = useState(null);
+  const [occupancy, setOccupancy] = useState(DEFAULT_OCC);
+  const [opex, setOpex] = useState(DEFAULT_OPEX);
+  const [showBcSettings, setShowBcSettings] = useState(false);
+  const [detailProduct, setDetailProduct] = useState(null);
+  const [quoteForm, setQuoteForm] = useState({ naam: '', email: '', telefoon: '', bedrijf: '' });
+  const [quoteSending, setQuoteSending] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedZone, setSelectedZone] = useState(null);
   const [dragState, setDragState] = useState(null); // { zoneId, offsetX, offsetY }
@@ -83,6 +93,10 @@ export function FecWizard({ onBack, userTier }) {
   useEffect(() => {
     axios.get(`${API}/fec/products`).then(r => setFecProducts(r.data)).catch(() => {});
     axios.get(`${API}/fec/top5`).then(r => setTop5(r.data)).catch(() => {});
+    axios.get(`${API}/fec/businesscase-defaults`).then(r => {
+      if (r.data?.occupancy) setOccupancy(r.data.occupancy);
+      if (r.data?.opex) setOpex(r.data.opex);
+    }).catch(() => {});
   }, []);
 
   const calculateRevenue = useCallback(async () => {
@@ -92,11 +106,13 @@ export function FecWizard({ onBack, userTier }) {
         products: selectedProducts.map(sp => ({ product_id: sp.product_id, quantity: sp.quantity })),
         operating_hours: project.operating_hours,
         operating_days: project.operating_days,
+        occupancy,
+        opex,
         project: { total_area_m2: project.total_area_m2, ceiling_height_m: project.ceiling_height_m, zones: project.zones },
       });
       setRevenueReport(res.data);
     } catch { setRevenueReport(null); }
-  }, [selectedProducts, project.operating_hours, project.operating_days, project.total_area_m2, project.ceiling_height_m, project.zones]);
+  }, [selectedProducts, project.operating_hours, project.operating_days, project.total_area_m2, project.ceiling_height_m, project.zones, occupancy, opex]);
 
   useEffect(() => { calculateRevenue(); }, [calculateRevenue]);
 
@@ -209,6 +225,36 @@ export function FecWizard({ onBack, userTier }) {
 
   const filteredProducts = selectedCategory === 'all' ? fecProducts : fecProducts.filter(p => p.category === selectedCategory);
 
+  const submitQuote = async () => {
+    if (!detailProduct) return;
+    if (!quoteForm.naam || !quoteForm.email) { toast.error('Naam en e-mail zijn verplicht'); return; }
+    try {
+      setQuoteSending(true);
+      await axios.post(`${API}/crm/leads`, {
+        naam: quoteForm.naam, email: quoteForm.email, telefoon: quoteForm.telefoon, bedrijf: quoteForm.bedrijf,
+        flow_type: 'fec', bron: 'fec',
+        project_beschrijving: `FEC offerteaanvraag: ${detailProduct.name} (${detailProduct.supplier}) - investering ca. € ${detailProduct.price_purchase?.toLocaleString()}.`,
+        investering: `€ ${detailProduct.price_purchase?.toLocaleString()}`,
+      });
+      toast.success('Offerteaanvraag verstuurd, RECRA koppelt u aan de leverancier');
+      // Open mailto naar leverancier (of RECRA als fallback)
+      const to = detailProduct.contact_email || 'info@recra-connect.nl';
+      const subject = encodeURIComponent(`Offerteaanvraag: ${detailProduct.name}`);
+      const body = encodeURIComponent(
+        `Beste ${detailProduct.supplier || 'team'},\n\nVia RECRA Connect wil ik graag een offerte aanvragen voor:\n` +
+        `Product: ${detailProduct.name}\nLeverancier: ${detailProduct.supplier}\nIndicatie investering: € ${detailProduct.price_purchase?.toLocaleString()}\n\n` +
+        `Naam: ${quoteForm.naam}\nBedrijf: ${quoteForm.bedrijf}\nE-mail: ${quoteForm.email}\nTelefoon: ${quoteForm.telefoon}\n\nMet vriendelijke groet,\n${quoteForm.naam}`
+      );
+      window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank');
+      setQuoteForm({ naam: '', email: '', telefoon: '', bedrijf: '' });
+      setDetailProduct(null);
+    } catch {
+      toast.error('Kon offerteaanvraag niet versturen');
+    } finally {
+      setQuoteSending(false);
+    }
+  };
+
   const exportFecPDF = async () => {
     if (selectedProducts.length === 0) { toast.error('Selecteer eerst attracties'); return; }
     try {
@@ -217,6 +263,8 @@ export function FecWizard({ onBack, userTier }) {
         products: selectedProducts.map(sp => ({ product_id: sp.product_id, quantity: sp.quantity })),
         operating_hours: project.operating_hours,
         operating_days: project.operating_days,
+        occupancy,
+        opex,
         project: {
           total_area_m2: project.total_area_m2,
           ceiling_height_m: project.ceiling_height_m,
@@ -501,7 +549,7 @@ export function FecWizard({ onBack, userTier }) {
                         className={`p-3 rounded-xl border-2 bg-white transition-all ${selected ? 'border-[#f59e0b] bg-[#f59e0b]/5' : 'border-[#e5e2d9] hover:border-[#f59e0b]/50'}`}
                         data-testid={`fec-product-${product.id}`}
                       >
-                        <div className="flex items-start gap-2.5">
+                        <div className="flex items-start gap-2.5 cursor-pointer" onClick={() => setDetailProduct(product)} data-testid={`fec-product-detail-${product.id}`}>
                           {product.image ? (
                             <img src={product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover flex-shrink-0" data-testid={`fec-product-img-${product.id}`} />
                           ) : (
@@ -510,7 +558,7 @@ export function FecWizard({ onBack, userTier }) {
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <div className="font-semibold text-xs text-[#333] truncate">{product.name}</div>
+                            <div className="font-semibold text-xs text-[#333] truncate flex items-center gap-1">{product.name}<ChevronRight size={12} className="text-[#f59e0b] flex-shrink-0" /></div>
                             <div className="text-[10px] text-[#777] line-clamp-1">{product.supplier} · {product.footprint_m2}m²{product.website ? ' · koploper' : ''}</div>
                             <div className="flex items-center gap-3 mt-1">
                               <span className="text-xs font-bold text-[#f59e0b]">€{product.revenue_per_hour}/uur</span>
@@ -546,7 +594,63 @@ export function FecWizard({ onBack, userTier }) {
 
             {step === 4 && (
               <div className="space-y-4" data-testid="fec-step-4-content">
-                <h3 className="font-bold text-[#333] text-sm">Revenue Dashboard</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-[#333] text-sm">Businesscase</h3>
+                  <button onClick={() => setShowBcSettings(v => !v)}
+                    className="text-[11px] font-medium text-[#f59e0b] hover:underline flex items-center gap-1"
+                    data-testid="fec-bc-settings-toggle">
+                    {showBcSettings ? 'Verberg aannames' : 'Pas aannames aan'}
+                  </button>
+                </div>
+
+                {/* Businesscase aannames: bezetting + opex */}
+                {showBcSettings && (
+                  <div className="p-3 rounded-xl bg-[#FDF9ED] border border-[#f59e0b]/30 space-y-3" data-testid="fec-bc-settings">
+                    <div>
+                      <div className="text-[11px] font-bold text-[#333] mb-1.5">Bezettingsgraad (%)</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          ['laag_doordeweeks', 'Laagseizoen doordeweeks'],
+                          ['laag_weekend', 'Laagseizoen weekend'],
+                          ['hoog_doordeweeks', 'Hoogseizoen doordeweeks'],
+                          ['hoog_weekend', 'Hoogseizoen weekend'],
+                          ['weekend_share', '% dagen weekend/vakantie'],
+                          ['hoogseizoen_share', '% periode hoogseizoen'],
+                        ].map(([key, label]) => (
+                          <div key={key}>
+                            <Label className="text-[10px] text-[#777]">{label}</Label>
+                            <Input type="number" value={occupancy[key]}
+                              onChange={(e) => setOccupancy(prev => ({ ...prev, [key]: parseFloat(e.target.value) || 0 }))}
+                              className="mt-0.5 h-7 text-xs bg-white border-[#e5e2d9]" data-testid={`fec-occ-${key}`} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-bold text-[#333] mb-1.5">Operationele kosten (OPEX)</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          ['personeel_pct', 'Personeel (% omzet)'],
+                          ['overig_pct', 'Overig (% omzet)'],
+                          ['huisvesting_per_m2', 'Huur (€/m²/mnd)'],
+                          ['energie_per_m2', 'Energie (€/m²/mnd)'],
+                          ['onderhoud_pct_jaar', 'Onderhoud (%/jaar invest.)'],
+                        ].map(([key, label]) => (
+                          <div key={key}>
+                            <Label className="text-[10px] text-[#777]">{label}</Label>
+                            <Input type="number" value={opex[key]}
+                              onChange={(e) => setOpex(prev => ({ ...prev, [key]: parseFloat(e.target.value) || 0 }))}
+                              className="mt-0.5 h-7 text-xs bg-white border-[#e5e2d9]" data-testid={`fec-opex-${key}`} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <button onClick={() => { setOccupancy(DEFAULT_OCC); setOpex(DEFAULT_OPEX); }}
+                      className="text-[10px] text-[#777] hover:underline" data-testid="fec-bc-reset">
+                      Herstel realistische standaarden
+                    </button>
+                  </div>
+                )}
 
                 {revenueReport ? (
                   <>
@@ -557,16 +661,43 @@ export function FecWizard({ onBack, userTier }) {
                         <div className="font-bold text-[#f59e0b]" data-testid="fec-total-investment">€ {revenueReport.total_investment.toLocaleString()}</div>
                       </div>
                       <div className="p-3 rounded-xl bg-[#10b981]/10 border border-[#10b981]/20">
-                        <div className="text-[10px] text-[#777]">Omzet/maand</div>
+                        <div className="text-[10px] text-[#777]">Omzet/maand ({revenueReport.occupancy_pct}%)</div>
                         <div className="font-bold text-[#10b981]" data-testid="fec-monthly-revenue">€ {revenueReport.total_monthly_revenue.toLocaleString()}</div>
                       </div>
                       <div className="p-3 rounded-xl bg-[#244628]/10 border border-[#244628]/20">
-                        <div className="text-[10px] text-[#777]">Break-even</div>
-                        <div className="font-bold text-[#244628]" data-testid="fec-breakeven">{revenueReport.break_even_months} mnd</div>
+                        <div className="text-[10px] text-[#777]">Netto resultaat/mnd</div>
+                        <div className={`font-bold ${revenueReport.net_operating_monthly >= 0 ? 'text-[#244628]' : 'text-red-500'}`} data-testid="fec-net-monthly">€ {revenueReport.net_operating_monthly.toLocaleString()}</div>
+                        <div className="text-[9px] text-[#777]">{revenueReport.net_margin_pct}% marge</div>
                       </div>
                       <div className="p-3 rounded-xl bg-[#8b5cf6]/10 border border-[#8b5cf6]/20">
-                        <div className="text-[10px] text-[#777]">€/m²/maand</div>
-                        <div className="font-bold text-[#8b5cf6]" data-testid="fec-rev-per-m2">€ {revenueReport.revenue_per_m2_month.toLocaleString()}</div>
+                        <div className="text-[10px] text-[#777]">Terugverdientijd</div>
+                        <div className="font-bold text-[#8b5cf6]" data-testid="fec-payback">{revenueReport.payback_months >= 999 ? 'n.v.t.' : `${revenueReport.payback_months} mnd`}</div>
+                        <div className="text-[9px] text-[#777]">op netto resultaat</div>
+                      </div>
+                    </div>
+
+                    {/* OPEX breakdown */}
+                    <div className="p-3 rounded-xl bg-white border border-[#e5e2d9]" data-testid="fec-opex-breakdown">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs font-bold text-[#333]">Operationele kosten / maand</span>
+                        <span className="text-xs font-bold text-[#ef4444]">€ {revenueReport.total_opex_monthly.toLocaleString()}</span>
+                      </div>
+                      <div className="space-y-1">
+                        {Object.entries(OPEX_LABELS).map(([key, label]) => (
+                          <div key={key} className="flex justify-between text-[11px]">
+                            <span className="text-[#777]">{label}</span>
+                            <span className="text-[#333] font-medium">€ {(revenueReport.opex_breakdown?.[key] || 0).toLocaleString()}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="h-px bg-[#e5e2d9] my-1.5" />
+                      <div className="flex justify-between text-[11px]">
+                        <span className="text-[#777]">Bruto omzet (realistisch)</span>
+                        <span className="text-[#10b981] font-bold">€ {revenueReport.total_monthly_revenue.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between text-[11px]">
+                        <span className="text-[#777]">Theoretisch (100% bezetting)</span>
+                        <span className="text-[#777]">€ {revenueReport.theoretical_monthly_revenue.toLocaleString()}</span>
                       </div>
                     </div>
 
@@ -869,6 +1000,96 @@ export function FecWizard({ onBack, userTier }) {
         </div>
       )}
       {showPartners && <FecPartners onClose={() => setShowPartners(false)} />}
+
+      {/* Productdetail modal */}
+      {detailProduct && (
+        <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4" onClick={() => setDetailProduct(null)} data-testid="fec-product-detail-modal">
+          <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="relative">
+              {detailProduct.image ? (
+                <img src={detailProduct.image} alt={detailProduct.name} className="w-full h-48 object-cover" data-testid="fec-detail-img" />
+              ) : (
+                <div className="w-full h-32 bg-[#244628] flex items-center justify-center"><Package size={40} className="text-white/40" /></div>
+              )}
+              <button onClick={() => setDetailProduct(null)} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70" data-testid="fec-detail-close">
+                <X size={16} />
+              </button>
+              {detailProduct.website && (
+                <span className="absolute top-3 left-3 bg-[#f59e0b] text-white text-[10px] font-bold px-2 py-1 rounded-full">KOPLOPER</span>
+              )}
+            </div>
+            <ScrollArea className="flex-1">
+              <div className="p-5 space-y-4">
+                <div>
+                  <h3 className="font-bold text-lg text-[#333]" data-testid="fec-detail-name">{detailProduct.name}</h3>
+                  <div className="flex items-center gap-2 text-sm text-[#777]">
+                    <span>{detailProduct.brand || detailProduct.supplier}</span>
+                    {detailProduct.website && (
+                      <a href={detailProduct.website} target="_blank" rel="noreferrer" className="text-[#f59e0b] hover:underline flex items-center gap-0.5 text-xs" data-testid="fec-detail-website">
+                        <ExternalLink size={11} /> website
+                      </a>
+                    )}
+                  </div>
+                </div>
+                <p className="text-sm text-[#555]" data-testid="fec-detail-description">{detailProduct.description}</p>
+
+                {/* Specs */}
+                <div className="grid grid-cols-2 gap-2" data-testid="fec-detail-specs">
+                  {[
+                    ['Footprint', `${detailProduct.footprint_m2} m²`],
+                    ['Min. hoogte', `${detailProduct.min_height_m} m`],
+                    ['Capaciteit', `${detailProduct.capacity_per_hour}/uur`],
+                    detailProduct.players_max ? ['Max spelers', detailProduct.players_max] : null,
+                    detailProduct.session_min ? ['Sessieduur', `${detailProduct.session_min} min`] : null,
+                    ['Omzet/uur', `€ ${detailProduct.revenue_per_hour}`],
+                  ].filter(Boolean).map(([label, val], i) => (
+                    <div key={i} className="p-2 rounded-lg bg-[#FDF9ED] border border-[#f59e0b]/15">
+                      <div className="text-[10px] text-[#777]">{label}</div>
+                      <div className="text-sm font-bold text-[#333]">{val}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* ROI / investering */}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="p-2.5 rounded-lg bg-[#f59e0b]/10 border border-[#f59e0b]/20">
+                    <div className="text-[10px] text-[#777]">Investering</div>
+                    <div className="text-sm font-bold text-[#f59e0b]">€ {detailProduct.price_purchase?.toLocaleString()}</div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#244628]/10 border border-[#244628]/20">
+                    <div className="text-[10px] text-[#777]">Lease/mnd</div>
+                    <div className="text-sm font-bold text-[#244628]">€ {detailProduct.price_lease_monthly?.toLocaleString()}</div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#10b981]/10 border border-[#10b981]/20">
+                    <div className="text-[10px] text-[#777]">ROI (100%)</div>
+                    <div className="text-sm font-bold text-[#10b981]" data-testid="fec-detail-roi">{detailProduct.roi_months} mnd</div>
+                  </div>
+                </div>
+
+                <Button onClick={() => { addProduct(detailProduct.id); }} className="w-full bg-[#244628] hover:bg-[#1a331d] text-white" data-testid="fec-detail-add">
+                  <Plus size={14} className="mr-1" /> Toevoegen aan configuratie
+                </Button>
+
+                {/* Offerte aanvragen */}
+                <div className="p-3 rounded-xl bg-[#FDF9ED] border border-[#f59e0b]/30">
+                  <div className="text-xs font-bold text-[#333] mb-2">Vraag offerte aan bij {detailProduct.supplier}</div>
+                  <div className="space-y-2">
+                    <Input placeholder="Naam *" value={quoteForm.naam} onChange={e => setQuoteForm(f => ({ ...f, naam: e.target.value }))} className="h-8 text-sm bg-white border-[#e5e2d9]" data-testid="fec-quote-naam" />
+                    <Input placeholder="E-mail *" type="email" value={quoteForm.email} onChange={e => setQuoteForm(f => ({ ...f, email: e.target.value }))} className="h-8 text-sm bg-white border-[#e5e2d9]" data-testid="fec-quote-email" />
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input placeholder="Telefoon" value={quoteForm.telefoon} onChange={e => setQuoteForm(f => ({ ...f, telefoon: e.target.value }))} className="h-8 text-sm bg-white border-[#e5e2d9]" data-testid="fec-quote-telefoon" />
+                      <Input placeholder="Bedrijf / FEC" value={quoteForm.bedrijf} onChange={e => setQuoteForm(f => ({ ...f, bedrijf: e.target.value }))} className="h-8 text-sm bg-white border-[#e5e2d9]" data-testid="fec-quote-bedrijf" />
+                    </div>
+                  </div>
+                  <Button onClick={submitQuote} disabled={quoteSending} className="w-full mt-2 bg-[#f59e0b] hover:bg-[#e68a00] text-white" data-testid="fec-quote-submit">
+                    {quoteSending ? <Loader2 size={15} className="animate-spin" /> : <><Send size={14} className="mr-1.5" /> Offerte aanvragen</>}
+                  </Button>
+                </div>
+              </div>
+            </ScrollArea>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

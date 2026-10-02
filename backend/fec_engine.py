@@ -64,10 +64,18 @@ class FecProductRevenue(BaseModel):
 class FecRevenueReport(BaseModel):
     total_investment: float
     total_lease_monthly: float
-    total_monthly_revenue: float
+    total_monthly_revenue: float          # realistische (bezetting-gecorrigeerde) bruto omzet/maand
     total_daily_revenue: float
-    break_even_months: float
+    theoretical_monthly_revenue: float    # 100% bezetting, ter referentie
+    occupancy_pct: float                  # gemengde bezettingsgraad (%)
+    break_even_months: float              # bruto terugverdientijd (investering / bruto omzet)
     revenue_per_m2_month: float
+    # Operationele businesscase
+    opex_breakdown: Dict[str, float]      # personeel / huisvesting / energie / onderhoud / overig
+    total_opex_monthly: float
+    net_operating_monthly: float          # netto operationeel resultaat/maand (bruto min opex)
+    net_margin_pct: float
+    payback_months: float                 # echte terugverdientijd (investering / netto resultaat)
     top_performers: List[FecProductRevenue]
     all_products: List[FecProductRevenue]
     zone_summary: List[Dict[str, Any]]
@@ -94,7 +102,7 @@ FEC_SUPPLIERS = [
         "address": "Hengelo, Nederland", "lat": 52.2659, "lng": 6.7930,
         "website": "https://interactivexwall.nl", "categories": ["interactive", "indoor_play"],
         "specialization": "Interactieve projectie-games: battle arena's, interactive wall & ball pit",
-        "logo_color": "#f59e0b", "image": "https://interactivexwall.nl/wp-content/uploads/2025/06/1E5A2344-1-1024x683.jpg",
+        "logo_color": "#f59e0b", "image": "/fec/xwall-interactive-wall.jpg",
         "featured": True, "has_products": True, "default_status": "in_gesprek",
         "price_per_km": 1.80, "start_fee": 250, "hourly_rate_travel": 75,
     },
@@ -103,7 +111,7 @@ FEC_SUPPLIERS = [
         "address": "Eindhoven, Nederland", "lat": 51.4416, "lng": 5.4697,
         "website": "https://shuffly.com", "categories": ["arcade", "interactive", "horeca"],
         "specialization": "Interactieve & analoge shuffleboards en social gaming (Shuffle Showdown)",
-        "logo_color": "#8b5cf6", "image": "https://shuffly.com/__l5e/assets-v1/8d8a7142-dd60-4d98-ac4c-3ae7ea6edb25/interactive-shuffleboard-3.png",
+        "logo_color": "#8b5cf6", "image": "/fec/shuffly-interactive-shuffleboard.png",
         "featured": True, "has_products": True, "default_status": "in_gesprek",
         "price_per_km": 1.50, "start_fee": 200, "hourly_rate_travel": 65,
     },
@@ -112,7 +120,7 @@ FEC_SUPPLIERS = [
         "address": "Heemskerk, Nederland", "lat": 52.5069, "lng": 4.6609,
         "website": "", "categories": ["indoor_play"],
         "specialization": "Indoor speeltoestellen & speelparadijzen",
-        "logo_color": "#10b981", "image": "https://interactivexwall.nl/wp-content/uploads/2026/07/X-Wall_Portable_XL_Basketball_Pro_Back_2-1024x683.jpg",
+        "logo_color": "#10b981", "image": "/fec/xwall-ball-pit.jpg",
         "featured": False, "has_products": True, "default_status": "prospect",
         "price_per_km": 2.00, "start_fee": 300, "hourly_rate_travel": 80,
     },
@@ -170,7 +178,7 @@ FEC_PRODUCTS = [
     {
         "name": "X-Wall Interactive Wall", "category": "interactive", "supplier": "Interactive X-Wall",
         "brand": "Interactive X-Wall", "website": "https://interactivexwall.nl",
-        "image": "https://interactivexwall.nl/wp-content/uploads/2025/06/1E5A2344-1-1024x683.jpg",
+        "image": "/fec/xwall-interactive-wall.jpg",
         "description": "Interactieve projectiewand met 100+ games, API-koppeling en eigen branding. 4x2m.",
         "footprint_m2": 8, "min_height_m": 2.5, "price_purchase": 13495, "price_lease_monthly": 405,
         "revenue_per_hour": 45, "capacity_per_hour": 120, "installation_cost": 500, "tier": "midrange",
@@ -179,7 +187,7 @@ FEC_PRODUCTS = [
     {
         "name": "X-Wall Battle Square", "category": "interactive", "supplier": "Interactive X-Wall",
         "brand": "Interactive X-Wall", "website": "https://interactivexwall.nl",
-        "image": "https://interactivexwall.nl/wp-content/uploads/2025/12/DSCF3546-1024x683.jpg",
+        "image": "/fec/xwall-battle-square.jpg",
         "description": "Onbemande interactieve voetbalarena met self-service kiosk, HD-projectie & 7 games. 4x5m.",
         "footprint_m2": 20, "min_height_m": 3.0, "price_purchase": 49995, "price_lease_monthly": 1395,
         "revenue_per_hour": 65, "capacity_per_hour": 8, "installation_cost": 1500, "tier": "premium",
@@ -188,7 +196,7 @@ FEC_PRODUCTS = [
     {
         "name": "X-Wall Interactive Ball Pit", "category": "indoor_play", "supplier": "Interactive X-Wall",
         "brand": "Interactive X-Wall", "website": "https://interactivexwall.nl",
-        "image": "https://interactivexwall.nl/wp-content/uploads/2026/07/X-Wall_Portable_XL_Basketball_Pro_Back_2-1024x683.jpg",
+        "image": "/fec/xwall-ball-pit.jpg",
         "description": "Ballenbak met interactief projectiespel voor jonge kinderen. 3,75x3,75m.",
         "footprint_m2": 14, "min_height_m": 3.0, "price_purchase": 24995, "price_lease_monthly": 720,
         "revenue_per_hour": 40, "capacity_per_hour": 30, "installation_cost": 1000, "tier": "midrange",
@@ -198,7 +206,7 @@ FEC_PRODUCTS = [
     {
         "name": "Shuffly Interactive Shuffleboard", "category": "arcade", "supplier": "Shuffly",
         "brand": "Shuffly", "website": "https://shuffly.com",
-        "image": "https://shuffly.com/__l5e/assets-v1/8d8a7142-dd60-4d98-ac4c-3ae7ea6edb25/interactive-shuffleboard-3.png",
+        "image": "/fec/shuffly-interactive-shuffleboard.png",
         "description": "Interactieve shuffleboard met AR-tracking, automatische score & betaalkoppeling (Embed/Semnox).",
         "footprint_m2": 8, "min_height_m": 2.5, "price_purchase": 12500, "price_lease_monthly": 375,
         "revenue_per_hour": 28, "capacity_per_hour": 8, "installation_cost": 500, "tier": "midrange",
@@ -207,7 +215,7 @@ FEC_PRODUCTS = [
     {
         "name": "Shuffly Shuffle Showdown", "category": "interactive", "supplier": "Shuffly",
         "brand": "Shuffly", "website": "https://shuffly.com",
-        "image": "https://shuffly.com/__l5e/assets-v1/74bacd01-2cef-43ed-a98b-b1e184647ef4/custom-shuffleboard-isolated.png",
+        "image": "/fec/shuffly-shuffle-showdown.png",
         "description": "Social gaming-concept met 3 interactieve gamemodes, digitale scoreborden & thema's. ROI ~2 jaar.",
         "footprint_m2": 10, "min_height_m": 2.5, "price_purchase": 15000, "price_lease_monthly": 450,
         "revenue_per_hour": 32, "capacity_per_hour": 10, "installation_cost": 600, "tier": "premium",
@@ -462,16 +470,73 @@ FEC_PRODUCTS = [
 
 # ==================== REVENUE ENGINE ====================
 
+# Realistische standaarden voor bezetting & operationele kosten (aanpasbaar in UI)
+DEFAULT_OCCUPANCY = {
+    "laag_doordeweeks": 15,    # % bezetting laagseizoen, doordeweeks
+    "laag_weekend": 40,        # % bezetting laagseizoen, weekend
+    "hoog_doordeweeks": 35,    # % bezetting hoogseizoen, doordeweeks
+    "hoog_weekend": 70,        # % bezetting hoogseizoen, weekend
+    "weekend_share": 30,       # % van de operationele dagen dat weekend/vakantie is
+    "hoogseizoen_share": 35,   # % van de periode dat hoogseizoen is
+}
+
+DEFAULT_OPEX = {
+    "personeel_pct": 30,       # % van de bruto omzet
+    "energie_per_m2": 4.0,     # EUR per m² attractie-footprint per maand
+    "onderhoud_pct_jaar": 6,   # % van de investering per jaar
+    "huisvesting_per_m2": 10,  # EUR per m² totale ruimte per maand (huur/vastgoed)
+    "overig_pct": 12,          # % van de bruto omzet (marketing, verzekering, overig)
+}
+
+
+def _blended_occupancy(occ: dict) -> float:
+    """Gemengde bezettingsgraad (0..1) over seizoen x week/weekend."""
+    o = {**DEFAULT_OCCUPANCY, **(occ or {})}
+    hoog = o["hoogseizoen_share"] / 100.0
+    wknd = o["weekend_share"] / 100.0
+    frac = (
+        (1 - hoog) * (1 - wknd) * o["laag_doordeweeks"]
+        + (1 - hoog) * wknd * o["laag_weekend"]
+        + hoog * (1 - wknd) * o["hoog_doordeweeks"]
+        + hoog * wknd * o["hoog_weekend"]
+    ) / 100.0
+    return max(0.0, min(1.0, frac))
+
+
+def _compute_opex(gross_monthly: float, total_footprint: float, total_investment: float,
+                  total_area: float, opex: dict) -> dict:
+    """Automatische (aanpasbare) OPEX-schatting per maand."""
+    o = {**DEFAULT_OPEX, **(opex or {})}
+    personeel = round(gross_monthly * o["personeel_pct"] / 100.0)
+    energie = round(total_footprint * o["energie_per_m2"])
+    onderhoud = round(total_investment * (o["onderhoud_pct_jaar"] / 100.0) / 12.0)
+    huisvesting = round(total_area * o["huisvesting_per_m2"])
+    overig = round(gross_monthly * o["overig_pct"] / 100.0)
+    return {
+        "personeel": personeel,
+        "huisvesting": huisvesting,
+        "energie": energie,
+        "onderhoud": onderhoud,
+        "overig": overig,
+    }
+
+
 def calculate_fec_revenue(
     products_selected: list,
     operating_hours: float = 10,
     operating_days: int = 30,
+    occupancy: dict = None,
+    opex: dict = None,
+    total_area: float = 500,
 ) -> FecRevenueReport:
-    """Core revenue engine: calculates ROI per product and overall."""
+    """Core revenue engine: realistische omzet (bezettingsgraad) + operationele businesscase."""
+    occ_frac = _blended_occupancy(occupancy)
+
     all_products = []
     total_investment = 0
     total_lease_monthly = 0
-    total_monthly_revenue = 0
+    total_monthly_revenue = 0        # realistisch (bezetting)
+    theoretical_monthly_revenue = 0  # 100% bezetting
     total_daily_revenue = 0
 
     for sel in products_selected:
@@ -480,8 +545,10 @@ def calculate_fec_revenue(
 
         investment = (product["price_purchase"] + product["installation_cost"]) * quantity
         lease = calc_lease_monthly(investment)
-        daily_rev = product["revenue_per_hour"] * operating_hours * quantity
+        theo_daily = product["revenue_per_hour"] * operating_hours * quantity
+        daily_rev = theo_daily * occ_frac
         monthly_rev = daily_rev * operating_days
+        theo_monthly = theo_daily * operating_days
         roi_months = round(investment / monthly_rev, 1) if monthly_rev > 0 else 999
         footprint = product["footprint_m2"] * quantity
         rev_per_m2 = round(monthly_rev / footprint, 2) if footprint > 0 else 0
@@ -496,8 +563,8 @@ def calculate_fec_revenue(
             lease_monthly=lease,
             revenue_per_hour=product["revenue_per_hour"] * quantity,
             capacity_per_hour=product["capacity_per_hour"] * quantity,
-            daily_revenue=daily_rev,
-            monthly_revenue=monthly_rev,
+            daily_revenue=round(daily_rev),
+            monthly_revenue=round(monthly_rev),
             roi_months=roi_months,
             revenue_per_m2=rev_per_m2,
         )
@@ -505,20 +572,39 @@ def calculate_fec_revenue(
         total_investment += investment
         total_lease_monthly += lease
         total_monthly_revenue += monthly_rev
+        theoretical_monthly_revenue += theo_monthly
         total_daily_revenue += daily_rev
+
+    total_monthly_revenue = round(total_monthly_revenue)
+    theoretical_monthly_revenue = round(theoretical_monthly_revenue)
+    total_daily_revenue = round(total_daily_revenue)
 
     top_performers = sorted(all_products, key=lambda x: -x.monthly_revenue)[:5]
     break_even = round(total_investment / total_monthly_revenue, 1) if total_monthly_revenue > 0 else 0
     total_footprint = sum(p.footprint_m2 for p in all_products)
     rev_per_m2 = round(total_monthly_revenue / total_footprint, 2) if total_footprint > 0 else 0
 
+    # Operationele businesscase
+    opex_breakdown = _compute_opex(total_monthly_revenue, total_footprint, total_investment, total_area, opex)
+    total_opex = sum(opex_breakdown.values())
+    net_monthly = total_monthly_revenue - total_opex
+    net_margin = round(net_monthly / total_monthly_revenue * 100, 1) if total_monthly_revenue > 0 else 0
+    payback = round(total_investment / net_monthly, 1) if net_monthly > 0 else 999
+
     return FecRevenueReport(
         total_investment=total_investment,
         total_lease_monthly=total_lease_monthly,
         total_monthly_revenue=total_monthly_revenue,
         total_daily_revenue=total_daily_revenue,
+        theoretical_monthly_revenue=theoretical_monthly_revenue,
+        occupancy_pct=round(occ_frac * 100, 1),
         break_even_months=break_even,
         revenue_per_m2_month=rev_per_m2,
+        opex_breakdown=opex_breakdown,
+        total_opex_monthly=total_opex,
+        net_operating_monthly=net_monthly,
+        net_margin_pct=net_margin,
+        payback_months=payback,
         top_performers=top_performers,
         all_products=all_products,
         zone_summary=[],
@@ -637,19 +723,32 @@ def generate_fec_recommendations(project_data: dict, products_selected: list) ->
 
 @fec_router.get("/products")
 async def get_fec_products():
-    """Return all FEC products with revenue and lease data."""
+    """Return all FEC products with revenue, lease data and supplier contact."""
     products = []
     for i, p in enumerate(FEC_PRODUCTS):
         monthly_rev = p["revenue_per_hour"] * 10 * 30
         investment = p["price_purchase"] + p["installation_cost"]
+        website = p.get("website", "")
+        contact_email = ""
+        if website:
+            domain = website.replace("https://", "").replace("http://", "").split("/")[0].replace("www.", "")
+            if domain:
+                contact_email = f"info@{domain}"
         products.append({
             "id": f"fec-{i}",
             **p,
+            "contact_email": contact_email,
             "daily_revenue_10h": p["revenue_per_hour"] * 10,
             "monthly_revenue": monthly_rev,
             "roi_months": round(investment / monthly_rev, 1) if monthly_rev > 0 else 999,
         })
     return products
+
+
+@fec_router.get("/businesscase-defaults")
+async def get_businesscase_defaults():
+    """Standaardwaarden voor bezettingsgraad en operationele kosten."""
+    return {"occupancy": DEFAULT_OCCUPANCY, "opex": DEFAULT_OPEX}
 
 
 @fec_router.get("/zone-types")
@@ -701,10 +800,14 @@ async def update_fec_partner(partner_id: str, data: dict):
 
 @fec_router.post("/calculate-revenue")
 async def calculate_revenue(data: dict):
-    """Calculate revenue for selected FEC products."""
+    """Calculate realistic revenue (occupancy + OPEX) for selected FEC products."""
     products_selected = data.get("products", [])
     operating_hours = data.get("operating_hours", 10)
     operating_days = data.get("operating_days", 30)
+    occupancy = data.get("occupancy")
+    opex = data.get("opex")
+    project_data = data.get("project", {})
+    total_area = project_data.get("total_area_m2", 500)
 
     # Map product IDs to actual products
     mapped = []
@@ -718,10 +821,9 @@ async def calculate_revenue(data: dict):
                 "quantity": sel.get("quantity", 1),
             })
 
-    report = calculate_fec_revenue(mapped, operating_hours, operating_days)
+    report = calculate_fec_revenue(mapped, operating_hours, operating_days, occupancy, opex, total_area)
 
     # Add AI recommendations
-    project_data = data.get("project", {})
     suggestions = generate_fec_recommendations(project_data, mapped)
     report.suggestions = suggestions
 
@@ -735,7 +837,10 @@ async def generate_fec_pdf(data: dict):
     products_selected = data.get("products", [])
     operating_hours = data.get("operating_hours", 10)
     operating_days = data.get("operating_days", 30)
+    occupancy = data.get("occupancy")
+    opex = data.get("opex")
     project = data.get("project", {})
+    total_area = project.get("total_area_m2", 500)
 
     mapped = []
     for sel in products_selected:
@@ -748,7 +853,7 @@ async def generate_fec_pdf(data: dict):
                 "quantity": sel.get("quantity", 1),
             })
 
-    report = calculate_fec_revenue(mapped, operating_hours, operating_days)
+    report = calculate_fec_revenue(mapped, operating_hours, operating_days, occupancy, opex, total_area)
     suggestions = generate_fec_recommendations(project, mapped)
 
     products_html = ""
@@ -777,8 +882,19 @@ async def generate_fec_pdf(data: dict):
         </div>"""
 
     annual_revenue = report.total_monthly_revenue * 12
+    annual_opex = report.total_opex_monthly * 12
+    annual_net = report.net_operating_monthly * 12
     annual_lease = report.total_lease_monthly * 12
-    annual_profit = annual_revenue - annual_lease
+
+    opex_labels = {"personeel": "Personeel", "huisvesting": "Huisvesting / huur",
+                   "energie": "Energie", "onderhoud": "Onderhoud", "overig": "Overig (marketing, verzekering)"}
+    opex_rows_html = ""
+    for k, label in opex_labels.items():
+        opex_rows_html += f"""
+            <div class="summary-row">
+                <span>{label}</span>
+                <span class="price">€ {report.opex_breakdown.get(k, 0):,.0f}</span>
+            </div>"""
 
     html = f"""
     <!DOCTYPE html>
@@ -833,7 +949,7 @@ async def generate_fec_pdf(data: dict):
 
         <h1>FEC Business Case</h1>
         <p><strong>Oppervlakte:</strong> {project.get('total_area_m2', 500)} m² | <strong>Plafondhoogte:</strong> {project.get('ceiling_height_m', 5)}m | <strong>Doelgroep:</strong> {project.get('target_audience', 'families').title()}</p>
-        <p><strong>Operatie:</strong> {operating_hours} uur/dag, {operating_days} dagen/maand | <strong>Datum:</strong> {datetime.now().strftime('%d-%m-%Y')}</p>
+        <p><strong>Operatie:</strong> {operating_hours} uur/dag, {operating_days} dagen/maand | <strong>Bezettingsgraad:</strong> {report.occupancy_pct}% | <strong>Datum:</strong> {datetime.now().strftime('%d-%m-%Y')}</p>
 
         <div class="metrics">
             <div class="metric">
@@ -841,18 +957,19 @@ async def generate_fec_pdf(data: dict):
                 <div class="value orange">€ {report.total_investment:,.0f}</div>
             </div>
             <div class="metric">
-                <div class="label">Omzet / Maand</div>
+                <div class="label">Omzet / Maand (realistisch)</div>
                 <div class="value green">€ {report.total_monthly_revenue:,.0f}</div>
             </div>
             <div class="metric">
-                <div class="label">Break-even</div>
-                <div class="value blue">{report.break_even_months} mnd</div>
+                <div class="label">Netto Resultaat / Maand</div>
+                <div class="value blue">€ {report.net_operating_monthly:,.0f}</div>
             </div>
             <div class="metric">
-                <div class="label">€ / m² / maand</div>
-                <div class="value orange">€ {report.revenue_per_m2_month:,.0f}</div>
+                <div class="label">Terugverdientijd (netto)</div>
+                <div class="value orange">{report.payback_months} mnd</div>
             </div>
         </div>
+        <p style="font-size:11px;color:#777;margin-top:-8px;">Omzet berekend op een gemengde bezettingsgraad van {report.occupancy_pct}% (laag/hoogseizoen x doordeweeks/weekend). Bij 100% bezetting zou de theoretische omzet € {report.theoretical_monthly_revenue:,.0f}/mnd zijn.</p>
 
         <h2>Attractie Overzicht</h2>
         <table>
@@ -873,18 +990,35 @@ async def generate_fec_pdf(data: dict):
         </table>
 
         <div class="summary">
+            <h3>Operationele Businesscase (per maand)</h3>
+            <div class="summary-row">
+                <span>Bruto omzet (realistisch, {report.occupancy_pct}% bezetting)</span>
+                <span class="price">€ {report.total_monthly_revenue:,.0f}</span>
+            </div>
+            {opex_rows_html}
+            <div class="summary-row">
+                <span><strong>Totale operationele kosten</strong></span>
+                <span class="price">€ {report.total_opex_monthly:,.0f}</span>
+            </div>
+            <div class="summary-row total">
+                <span>Netto operationeel resultaat / maand ({report.net_margin_pct}% marge)</span>
+                <span class="price" style="color: #10b981;">€ {report.net_operating_monthly:,.0f}</span>
+            </div>
+        </div>
+
+        <div class="summary">
             <h3>Jaarlijkse Projectie</h3>
             <div class="summary-row">
                 <span>Jaaromzet (bruto)</span>
                 <span class="price">€ {annual_revenue:,.0f}</span>
             </div>
             <div class="summary-row">
-                <span>Jaarlijkse lease kosten</span>
-                <span class="price">€ {annual_lease:,.0f}</span>
+                <span>Jaarlijkse operationele kosten</span>
+                <span class="price">€ {annual_opex:,.0f}</span>
             </div>
             <div class="summary-row total">
                 <span>Netto resultaat / jaar</span>
-                <span class="price" style="color: #10b981;">€ {annual_profit:,.0f}</span>
+                <span class="price" style="color: #10b981;">€ {annual_net:,.0f}</span>
             </div>
         </div>
 
