@@ -265,10 +265,10 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 
 ### Media en rechten
 - Lokale assets onder `/app/frontend/public/modules/`: `parkontwerp-concept.webp`, `verblijf-wellness-concept.webp`, `experience-antwerp-action.webp`.
-- Eerste twee zijn AI-conceptvisualisaties, geen fotografie van een bestaand park. Tegenwoordig kleine credit op tegel en uitleg in footer.
+- Eerste twee zijn AI-conceptvisualisaties, geen fotografie van een bestaand park. Zichtbare credits en footeruitleg zijn op expliciet verzoek verwijderd (zie aanvulling hieronder); interne herkomst blijft gedocumenteerd.
 - Derde is echte Magma Mayhem/Time Mission actiefoto, rechtstreeks van officiële Experience Factory Antwerp website. Bron: https://www.experience-factory.com/antwerp/nl/ . Toestemming/licentie voor gebruik is **nog niet bevestigd**; bronvermelding alleen verleent geen rechten.
 - Twee extra lokale Antwerpse kandidaatfoto's (arcade/karting) gedownload maar niet gebruikt.
-- Laatste vraag gebruiker: moeten ‘AI-conceptbeeld’ en locatie in Antwerpen zichtbaar blijven, anders zoekt gebruiker Pexelsbeeld. **Nog geen opdracht uitgevoerd om credits of beelden opnieuw te wijzigen.**
+- Gebruiker vroeg eerst of ‘AI-conceptbeeld’ en de locatievermelding verplicht waren; koos daarna expliciet: “haal dat gewoon er uit” en bevestigde “klopt alleen de vermelding”. Alleen zichtbare vermeldingen verwijderd, afbeeldingen niet vervangen.
 - Pexelslicentie gecontroleerd via https://www.pexels.com/license/ : website/commercieel gebruik toegestaan, naamsvermelding niet verplicht; geen impliciete endorsement door afgebeelde personen/merken. Gebruiker kan Pexelslink aanleveren voor uitsluitend beeldvervanging. AI-disclosure kan subtiel in beeldverantwoording blijven i.p.v. prominent op tegel.
 
 ### Infra-werkraming (bewust voorbereidend, niet automatisch een offerte)
@@ -288,6 +288,12 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 
 ### Volgende acties
 - **P0:** visuele bevestiging van gerichte herstelpatch; geen verdere ongevraagde UI-wijzigingen.
-- **P1:** wacht op keuze/beeldlink gebruiker voor verwijderen/verplaatsen credits en eventueel nieuwe Pexelsfoto. Antwerpse beeldrechten bevestigen of vervangen.
+- **P1:** Antwerpse beeldrechten blijven onbevestigd. Geen nieuwe beeldvervanging uitvoeren zonder verzoek; gebruiker koos behoud van afbeeldingen en verwijdering van uitsluitend de vermeldingen.
 - **P1:** campinginfra-richtprijzen laten valideren door installateur/aannemer vóór toepassing als standaardtarief; water/elektra daarom nog leeg.
 - **P2:** bestaande backlog (FEC opslaan/delen, CRM-persistentie, authrollen) blijft; betalingen geparkeerd.
+
+### 2026-10-08 Aanvulling: alleen zichtbare beeldvermeldingen verwijderd
+- Expliciet akkoord: “klopt alleen de vermelding”. In `FlowSelector.jsx` uitsluitend de credit-span op de afbeeldingen en de bron-/AI-regel onderaan verwijderd (twee JSX-regels).
+- Afbeeldingsbestanden/URLs, labels, volgorde, achtergrond, layout, thema's, altteksten en interacties niet gewijzigd. Interne creditmetadata bewaard; het verwijderen van vermeldingen verandert geen gebruiksrechten.
+- Zelftest via externe preview: geen zichtbare AI-conceptbeeld/Experience Factory Antwerp/AI-conceptvisualisatie-regels; alle drie oorspronkelijke image src's identiek en geladen; radius24px, hoverlift6px en zoom1.1 behouden. Screenshot1920×800 gecontroleerd; alle assertions geslaagd.
+- Geen verdere UI-aanpassingen gepland; nieuwe wensen alleen op expliciet verzoek.

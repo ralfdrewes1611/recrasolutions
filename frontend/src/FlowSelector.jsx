@@ -162,7 +162,6 @@ const ModuleTile = ({ flow, featured = false, onSelect, isDark }) => (
         className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
         data-testid={`flow-image-${flow.id}`} />
       <div className={`absolute inset-0 bg-gradient-to-t pointer-events-none ${isDark ? 'from-black/60 via-black/10 to-transparent' : 'from-black/30 to-transparent'}`} />
-      {flow.credit && <span className="absolute bottom-2 right-3 text-[8px] text-white drop-shadow-sm" data-testid={`flow-image-credit-${flow.id}`}>{flow.credit}</span>}
     </div>
     <div className="p-5">
       <h2 className={`text-lg font-bold mb-1.5 ${isDark ? 'text-white' : 'text-[#244628]'}`} id={`flow-title-${flow.id}`} data-testid={`flow-title-${flow.id}`}>{flow.label}</h2>
@@ -270,7 +269,6 @@ export function FlowSelector({ onSelect }) {
             <div className={`inline-flex items-center gap-3 px-4 py-2 rounded-full backdrop-blur-md border text-xs ${isDark ? 'bg-white/5 border-white/10 text-white/60' : 'bg-white/40 border-white/60 text-[#244628]/70'}`}>
               RECRA × Pleisureworld
             </div>
-            <p className={`text-[9px] mt-4 ${isDark ? 'text-white/55' : 'text-[#244628]/60'}`}>Actiefoto: <a className="underline" href="https://www.experience-factory.com/antwerp/nl/" target="_blank" rel="noreferrer" data-testid="experience-image-source">Experience Factory Antwerp</a> · Park- en verblijfsbeelden zijn AI-conceptvisualisaties.</p>
           </footer>
         </div>
       </div>
