@@ -174,6 +174,8 @@ class Element(BaseModel):
     fec_product_id: str = ""
     pricing_status: str = "indicative"
     pool: Optional[PoolConfiguration] = None
+    pool_parent_id: str = ""
+    anchor_home_id: str = ""
 
     @model_validator(mode="after")
     def validate_tvr_pool(self):
@@ -183,8 +185,16 @@ class Element(BaseModel):
                 self.pool = PoolConfiguration(**preset["pool"])
             if (self.pool.basin_length_m, self.pool.basin_width_m) != (preset["pool"]["basin_length_m"], preset["pool"]["basin_width_m"]):
                 raise ValueError("Bassinmaat past niet bij het gekozen TVR-pakket.")
-            if any(abs(getattr(self, key) - preset[key]) > .001 for key in ["w_m", "h_m", "height_m"]):
+            dimensions = preset if self.pool.technology_placement == "integrated" else {"w_m": self.pool.basin_length_m + .6, "h_m": self.pool.basin_width_m + .6, "height_m": .865}
+            if any(abs(getattr(self, key) - dimensions[key]) > .001 for key in ["w_m", "h_m", "height_m"]):
                 raise ValueError("De plaatsingsmaten van dit TVR-pakket zijn vast; kies een andere pakketmaat.")
+        if self.type_key == "tvr_pool_technology":
+            if not self.pool_parent_id or self.role != "pool_technology" or self.pool is not None:
+                raise ValueError("Een techniekunit moet bij één TVR-zwembadpakket horen.")
+            if any(abs(getattr(self, key) - value) > .001 for key, value in {"w_m": 1.6, "h_m": 1.4, "height_m": 1.35}.items()):
+                raise ValueError("De conceptmaten van de TVR-techniekunit zijn vast.")
+        elif self.pool_parent_id or self.anchor_home_id:
+            raise ValueError("Alleen een TVR-techniekunit kan een zwembad of gebouw koppelen.")
         return self
 
 
@@ -215,6 +225,25 @@ class Project(BaseModel):
         if len(elements) != len(self.elements):
             raise ValueError("Object-ID's moeten uniek zijn.")
         used = set()
+        pool_units = {}
+        for unit in self.elements:
+            if not unit.pool_parent_id:
+                continue
+            pool = elements.get(unit.pool_parent_id)
+            if not pool or not pool.pool or pool.type_key not in {p["key"] for p in TVR_POOLS}:
+                raise ValueError("Techniekunit verwijst naar een niet-bestaand TVR-bad.")
+            if unit.pool_parent_id in pool_units or pool.pool.technology_placement == "integrated":
+                raise ValueError("Een los zwembadpakket heeft precies één techniekunit.")
+            pool_units[unit.pool_parent_id] = unit.id
+            if unit.anchor_home_id:
+                home = elements.get(unit.anchor_home_id)
+                if not home or home.categorie != "gebouw" or home.pool or home.pool_parent_id:
+                    raise ValueError("Techniek kan alleen aan een bestaand gebouw worden gekoppeld.")
+                if pool.pool.technology_placement not in ["beside_home", "inside_home"]:
+                    raise ValueError("Kies techniek naast of in het gebouw voor een gebouwkoppeling.")
+        for pool in self.elements:
+            if pool.pool and pool.pool.technology_placement != "integrated" and pool.id not in pool_units:
+                raise ValueError("Een los zwembadpakket mist zijn inbegrepen techniekunit.")
         for unit in self.elements:
             if unit.linked_pitch_ids and unit.role != "sanitary":
                 raise ValueError("Alleen privé-sanitairunits kunnen standplaatsen koppelen.")

@@ -12,6 +12,18 @@
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
+    "name": "tvr-basin-4x2",
+    "file": "tvr-basin-4x2.glb",
+    "bytes": 71120,
+    "size_m": [
+      4.599999904632568,
+      0.8637763848900795,
+      2.5999999046325684
+    ],
+    "meshes": 7,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "tvr-pool-6x3",
     "file": "tvr-pool-6x3.glb",
     "bytes": 215108,
@@ -24,6 +36,18 @@
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
+    "name": "tvr-basin-6x3",
+    "file": "tvr-basin-6x3.glb",
+    "bytes": 80340,
+    "size_m": [
+      6.599999904632568,
+      0.8637763848900795,
+      3.5999999046325684
+    ],
+    "meshes": 7,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "tvr-pool-8x4",
     "file": "tvr-pool-8x4.glb",
     "bytes": 224316,
@@ -33,6 +57,30 @@
       4.599999904632568
     ],
     "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "tvr-basin-8x4",
+    "file": "tvr-basin-8x4.glb",
+    "bytes": 89548,
+    "size_m": [
+      8.600000381469727,
+      0.8637763848900795,
+      4.599999904632568
+    ],
+    "meshes": 7,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "tvr-technology",
+    "file": "tvr-technology.glb",
+    "bytes": 139560,
+    "size_m": [
+      1.600000023841858,
+      1.3500000229477882,
+      1.399999976158142
+    ],
+    "meshes": 7,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {

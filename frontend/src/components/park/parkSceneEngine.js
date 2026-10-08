@@ -26,7 +26,7 @@ export const createParkScene = (mount, callbacks) => {
   const groups = new Map(); let project=null, ground=null, groundSig='', selected=null, tool='select', pending=null, ghost=null, alive=true, frame=0, raf;
   let drag=null, presentation=false, showGrid=false, autoRotate=false, tween=null, bounds=null, ghostVersion=0, links=null;
   const dimensions = () => [project.canvas_w*project.scale_m_per_px,project.canvas_h*project.scale_m_per_px];
-  const setWorld = (group,e) => { const [w,d]=dimensions();group.position.set(e.x*project.scale_m_per_px+e.w_m/2-w/2,0,e.y*project.scale_m_per_px+e.h_m/2-d/2);group.rotation.y=-(e.rotation||0)*Math.PI/180; };
+  const setWorld = (group,e) => { const [w,d]=dimensions();group.position.set(e.x*project.scale_m_per_px+e.w_m/2-w/2,e.marker_elevation_m||0,e.y*project.scale_m_per_px+e.h_m/2-d/2);group.rotation.y=-(e.rotation||0)*Math.PI/180; };
   const projectPoint = (event) => { const r=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);return ray.ray.intersectPlane(plane,point); };
   const removeBounds = () => { if(bounds) { scene.remove(bounds);bounds.geometry.dispose();bounds.material.dispose();bounds=null; } };
   const highlight = () => {
@@ -42,7 +42,7 @@ export const createParkScene = (mount, callbacks) => {
     callbacks.change?.(e.id,{...pos,rotation});
   };
   const requestModel = (group,e) => {
-    const signature=JSON.stringify([modelUrl(e),e.type_key,e.w_m,e.h_m,e.height_m,e.finish,e.color]);
+    const signature=JSON.stringify([modelUrl(e),e.type_key,e.w_m,e.h_m,e.height_m,e.finish,e.color,e.interior_marker]);
     if(group.userData.signature===signature)return;
     group.userData.signature=signature;group.userData.ready=false;group.userData.error=false;
     const placeholder=new T.Mesh(new T.BoxGeometry(e.w_m,Math.max(.05,e.height_m),e.h_m),new T.MeshBasicMaterial({color:'#78927b',wireframe:true,transparent:true,opacity:.15}));placeholder.position.y=e.height_m/2;placeholder.userData.generic=true;
@@ -62,13 +62,15 @@ export const createParkScene = (mount, callbacks) => {
     for(const [id,g] of groups){if(!ids.has(id)){scene.remove(g);disposeParkObject(g);groups.delete(id);}}
     next.elements.forEach(e=>{let group=groups.get(e.id);if(!group){group=new T.Group();group.userData.elId=e.id;groups.set(e.id,group);scene.add(group);}group.userData.element=e;setWorld(group,e);requestModel(group,e);});
     if(links){scene.remove(links);disposeGround(links);}links=buildSanitaryLines(next);scene.add(links);
-    renderer.domElement.dataset.sanitaryLinks=String(links.children.length);
+    renderer.domElement.dataset.sanitaryLinks=String(links.userData.sanitaryCount);
+    renderer.domElement.dataset.poolLinks=String(links.userData.poolCount);
+    renderer.domElement.dataset.indoorMarkers=String(next.elements.filter(e=>e.interior_marker).length);
     report();highlight();
   };
   const fit = (view='overview', animate=true) => {
     if(!project)return;const [w,d]=dimensions();let target=new T.Vector3(0,0,0),span=Math.max(w,d);
     const chosen=groups.get(selected);
-    let box=new T.Box3(new T.Vector3(-w/2,-.4,-d/2),new T.Vector3(w/2,Math.max(project.builder_mode==='fec'?project.ceiling_height_m||5:1,...project.elements.map(e=>e.height_m)),d/2));
+    let box=new T.Box3(new T.Vector3(-w/2,-.4,-d/2),new T.Vector3(w/2,Math.max(project.builder_mode==='fec'?project.ceiling_height_m||5:1,...project.elements.map(e=>e.height_m+(e.marker_elevation_m||0))),d/2));
     if(view==='focus'&&chosen){box=new T.Box3().setFromObject(chosen);span=Math.max(chosen.userData.element.w_m,chosen.userData.element.h_m);}
     box.getCenter(target);
     const direction=(view==='top'?new T.Vector3(0,1,.001):new T.Vector3(.64,.67,.78)).normalize();

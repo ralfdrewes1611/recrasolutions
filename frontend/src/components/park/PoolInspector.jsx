@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Input } from '../ui/input';
+import { PoolTechnologyControls } from './PoolTechnologyControls';
+import { getPoolUnit, TECHNOLOGY_LOCATIONS } from './poolTechnology';
 
-export const poolQuoteSummary=el=>{
+export const poolQuoteSummary=(el,project)=>{
   const p=el.pool;if(!p)return '';
   const country={NL:'Nederland',DE:'Duitsland',BE:'België'}[p.country]||p.country;
-  return `Bassin ${p.basin_length_m}×${p.basin_width_m} m; compleet incl. techniek (specificatie TVR nog bevestigen); land ${country}${p.region?` / ${p.region}`:''}; waterdiepte ${p.water_depth_m} m (concept); zonneplatform ${p.sun_platform_depth_m==null?'nog te bepalen':`${Math.round(p.sun_platform_depth_m*100)} cm water (concept)`}; pakketprijs op aanvraag; ${p.country==='NL'?'Nederlandse referentie, geen landtoeslag vastgesteld':'eventuele landgebonden techniektoeslag op aanvraag'}; veiligheid/toezicht niet beoordeeld`;
+  const unit=project&&getPoolUnit(project,el.id),home=project?.elements.find(e=>e.id===unit?.anchor_home_id);
+  const location=`Techniek: ${TECHNOLOGY_LOCATIONS[p.technology_placement||'integrated']}${home?` bij ${home.label}`:''}${unit?`; locatie X ${(unit.x*project.scale_m_per_px).toFixed(2)}m / Y ${(unit.y*project.scale_m_per_px).toFixed(2)}m; rotatie ${unit.rotation||0}°`:''}; inbegrepen, geen tweede pakket; leidingen en installatie nog te bevestigen`;
+  return `Bassin ${p.basin_length_m}×${p.basin_width_m} m; compleet incl. techniek (specificatie TVR nog bevestigen); ${location}; land ${country}${p.region?` / ${p.region}`:''}; waterdiepte ${p.water_depth_m} m (concept); zonneplatform ${p.sun_platform_depth_m==null?'nog te bepalen':`${Math.round(p.sun_platform_depth_m*100)} cm water (concept)`}; pakketprijs op aanvraag; ${p.country==='NL'?'Nederlandse referentie, geen landtoeslag vastgesteld':'eventuele landgebonden techniektoeslag op aanvraag'}; veiligheid/toezicht niet beoordeeld`;
 };
 
-export const PoolInspector=({element:el,onChange})=>{
+export const PoolInspector=({element:el,project,onChange,onLocation,onSelect})=>{
   const [countries,setCountries]=useState(null),[error,setError]=useState(false),[attempt,setAttempt]=useState(0),[depthError,setDepthError]=useState('');
   const p=el.pool;
   useEffect(()=>{const ctrl=new AbortController();setError(false);axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/park-builder/pool-country-profiles`,{signal:ctrl.signal}).then(r=>setCountries(r.data)).catch(e=>{if(!axios.isCancel(e))setError(true);});return()=>ctrl.abort();},[attempt]);
@@ -22,7 +26,8 @@ export const PoolInspector=({element:el,onChange})=>{
   const sources=[...(profile?.sources||[]),...(region?[{label:`Regels ${region.label}`,url:region.url}]:[])];
   return <section className="pb-pool-specs" data-testid="pb-pool-specs"><h3>TVR · compleet inclusief techniek</h3>
     <p className="pb-pool-basin" data-testid="pb-pool-basin-size">Bassin {p.basin_length_m} × {p.basin_width_m} m</p>
-    <p data-testid="pb-pool-footprint">Conceptreservering incl. rand en techniek: {el.w_m} × {el.h_m} m. Vrije veiligheidsruimte nog bepalen.</p>
+    <p data-testid="pb-pool-footprint">Conceptreservering {(!p.technology_placement||p.technology_placement==='integrated')?'incl. rand en techniek':'bassin incl. rand; techniek apart'}: {el.w_m} × {el.h_m} m. Vrije veiligheidsruimte nog bepalen.</p>
+    <PoolTechnologyControls pool={el} project={project} onLocation={onLocation} onSelect={onSelect} selectedId={el.id}/>
     <div className="pb-pool-warning" role="note" data-testid="pb-pool-safety-warning"><strong>Veiligheid en toezicht nog te beoordelen</strong>Diepte en techniek geven geen automatische toestemming voor gebruik zonder toezicht. Laat ontwerp en exploitatie lokaal toetsen.</div>
     <label>Land van plaatsing<select value={p.country} disabled={el.locked} onChange={e=>patch({country:e.target.value,region:''})} data-testid="pb-pool-country"><option value="NL">Nederland · uitgangspunt</option><option value="DE">Duitsland</option><option value="BE">België</option></select></label>
     {p.country==='BE'?<label>Gewest<select value={p.region} disabled={el.locked} onChange={e=>patch({region:e.target.value})} data-testid="pb-pool-region"><option value="">Nog te bepalen</option>{(profile?.regions||[]).map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select></label>:<label>{p.country==='DE'?'Bundesland':'Provincie'}<Input value={p.region} disabled={el.locked} maxLength={80} placeholder="Nog te bepalen" onChange={e=>patch({region:e.target.value})} data-testid="pb-pool-region"/></label>}

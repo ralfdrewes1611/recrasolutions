@@ -26,6 +26,7 @@ class PoolConfiguration(BaseModel):
     safety_status: Literal["not_assessed"] = "not_assessed"
     technology_included: Literal[True] = True
     technology_specification_status: Literal["to_confirm"] = "to_confirm"
+    technology_placement: Literal["integrated", "poolside", "beside_home", "inside_home"] = "integrated"
     base_price_eur: None = None
     country_technology_surcharge_eur: None = None
 

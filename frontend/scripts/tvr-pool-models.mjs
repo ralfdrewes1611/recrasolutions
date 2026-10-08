@@ -4,7 +4,7 @@ export const tvrPoolModels=({T,M,box,cyl,mesh,beam})=>{
   const shallow=new T.MeshStandardMaterial({name:'Pool_sun_shelf',color:'#a8d6d5',roughness:.3,metalness:.15});
   const tile=new T.MeshStandardMaterial({name:'Pool_edge',color:'#e8ece7',roughness:.65});
   const pump=new T.MeshStandardMaterial({name:'Pool_plant',color:'#4b6570',roughness:.45});
-  const build=(length,width)=>{
+  const basin=(length,width)=>{
     // True horizontal basin dimensions; vertical section deliberately illustrative.
     box(length+.6,.08,width+.6,M.concrete,0,.04,0);
     for(const z of [-width/2-.15,width/2+.15])box(length+.6,.24,.3,tile,0,.18,z);
@@ -25,9 +25,10 @@ export const tvrPoolModels=({T,M,box,cyl,mesh,beam})=>{
     for(let i=0;i<6;i++)box(length*.12,.002,.012,shallow,-length*.12+(i%3)*length*.17,.216,-width*.34+Math.floor(i/3)*width*.59);
     for(const x of [-length*.15,length*.25])box(.11,.065,.014,M.white,x,.245,-width/2+.01);
     box(.32,.08,.02,M.frame,length/2-.01,.26,0,Math.PI/2);
+  };
+  const technology=(tx,depth)=>{
     // Open-front technical cabinet; generic components only, no unconfirmed supplier bill of materials.
-    const tx=length/2+1.1;
-    box(1.6,.08,width+.6,M.concrete,tx,.04,0);
+    box(1.6,.08,depth,M.concrete,tx,.04,0);
     box(1.42,1.1,.08,M.frame,tx,.66,-.59);
     for(const x of [tx-.68,tx+.68])box(.06,1.12,1.2,M.frame,x,.66,0);
     box(1.48,.08,1.24,M.frame,tx,1.31,0);
@@ -42,5 +43,8 @@ export const tvrPoolModels=({T,M,box,cyl,mesh,beam})=>{
     box(.4,.28,.09,M.white,tx+.25,.96,-.49);box(.25,.12,.01,deep,tx+.25,.99,-.435);
     for(const x of [tx+.17,tx+.33])cyl(.015,.015,M.red,x,.88,-.43,Math.PI/2);
   };
-  return Object.fromEntries([[4,2],[6,3],[8,4]].map(([l,w])=>[`tvr-pool-${l}x${w}`,()=>build(l,w)]));
+  return {...Object.fromEntries([[4,2],[6,3],[8,4]].flatMap(([l,w])=>[
+    [`tvr-pool-${l}x${w}`,()=>{basin(l,w);technology(l/2+1.1,w+.6);}],
+    [`tvr-basin-${l}x${w}`,()=>basin(l,w)],
+  ])), 'tvr-technology':()=>technology(0,1.4)};
 };

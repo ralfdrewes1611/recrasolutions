@@ -2,6 +2,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { parkTexture, surfaceModel } from './parkMaterials';
 import { isSurface, modelUrl } from './parkData';
+import { makePoolLocationMarker } from './poolLocationMarker';
 
 const cache = new Map();
 export const loadParkModel = (url) => {
@@ -9,6 +10,7 @@ export const loadParkModel = (url) => {
   return cache.get(url);
 };
 export const makeParkModel = async (item) => {
+  if(item.interior_marker)return makePoolLocationMarker();
   if (isSurface(item)) return surfaceModel(item);
   const url = modelUrl(item);
   if (!url) {
@@ -35,5 +37,6 @@ export const makeParkModel = async (item) => {
 
 // Materials belong to scene clones; cached GLTF geometry and shared textures remain reusable.
 export const disposeParkObject = (group) => group.traverse(o => {
-  if (o.isMesh) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m?.dispose()); if (group.userData.surface || group.userData.generic) o.geometry?.dispose(); }
+  if(o.isSprite){if(group.userData.locationMarker||o.parent?.userData.locationMarker)o.material.map?.dispose();o.material.dispose();}
+  if (o.isMesh) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m?.dispose()); if (group.userData.surface || group.userData.generic || o.parent?.userData.locationMarker) o.geometry?.dispose(); }
 });

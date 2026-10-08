@@ -43,3 +43,10 @@ Bevestigd: water in niet uitsluitend privégebruikte baden moet gezondheid besch
 - 3D toont schematische zonnezone en technische kast; geen werkelijke verticale dieptedoorsnede, leidingontwerp of bevestigdeBOM.
 - Aanvraag registreert context inbestaandeCRM, verzendt geen mail naarTVR. AlgemeneCRM-opslag kan nogin-memory zijn. Geen nieuweauthcredentials.
 -9/9TVRtests+5/5regressie; verslag`/app/test_reports/iteration_56.json`.
+
+## Losse techniek (aanvulling)
+- Gebruiker heeft plaatsing naast/in woning expliciet toegestaan als concept. Dat bevestigt niet de technische geschiktheid van een specifieke woningruimte.
+- TVR moet onder meer leidingverliezen, pompselectie, ventilatie, geluid, vocht, toegang en onderhoudsruimte beoordelen; geen automatische installatie-/leidingprijs toegevoegd.
+- Nieuwe plaatsingen bestaan uit bassin plus gekoppelde techniekunit; binnenplaatsing alleen locatiemarkering, geen volledig interieur.
+- Oude gecombineerde ontwerpen behouden hun geometrie tot expliciete wijziging. Bronregels/veiligheid en onbekende prijzen blijven ongewijzigd.
+- Zie`iteration_57.json` plus`iteration_57_followup.md` voor testen en verholpen option-labelwaarschuwing.

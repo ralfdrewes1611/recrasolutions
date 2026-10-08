@@ -1,0 +1,49 @@
+{
+  "summary": "Completed backend + frontend validation for detached TVR pool technology placement flows on public preview URL, including API constraints, placement/linking behaviors, duplication/deletion cascade, undo/redo, lock guards, responsive checks, and FEC/homepage regression smoke.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "PoolTechnologyControls",
+        "issue": "React hydration warning repeats when home select renders option labels: invalid DOM nesting '<span>' inside '<option>'.",
+        "selector": "[data-testid='pb-pool-tech-home']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration57_tvr_detached_placement.py",
+    "/app/test_reports/pytest/pytest_results_iter57.xml",
+    "/root/.emergent/automation_output/20261008_142218/console_20261008_142218.log",
+    "/root/.emergent/automation_output/20261008_142339/console_20261008_142339.log",
+    "/root/.emergent/automation_output/20261008_142504/console_20261008_142504.log"
+  ],
+  "action_items": [
+    "Fix invalid option rendering in pool home selector to remove hydration warning and prevent potential SSR/client mismatch behavior.",
+    "Keep monitoring Three.js duplicate import warning; still non-blocking but noisy in console.",
+    "After fix, re-run detached placement UI regression for inside_home/beside_home/poolside selector flows."
+  ],
+  "critical_code_review_comments": [
+    "Backend validators in park_builder.py correctly enforce one-tech-unit-per-detached-pool, orphan rejection, anchor validity, and fixed dimensions for TVR pool technology.",
+    "Legacy combined TVR projects are backward compatible via default integrated technology_placement and preserve original combined footprint/model fields on load.",
+    "CRM create_lead path is registration-only (sets follow_up_sent false, no send-email call in create endpoint), matching requested behavior."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration57_tvr_detached_placement.py",
+    "/app/test_reports/iteration_57.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "95%"
+  },
+  "seed_data_creation": "Created and deleted TEST_iter57_* park-builder projects through API tests; UI save created transient project entries in preview environment.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Validated on https://lease-simulator.preview.emergentagent.com with chalet/fec/homepage flows. Confirmed: all 3 TVR sizes visible in chalet catalog, detached basin+technology GLBs and manifest bbox values (4x2/6x3/8x4 + tech 1.6x1.4), backend 422 for orphan/two-units/missing-unit/wrong-size/invalid-anchor/anchor-on-poolside, legacy combined project load preserved, indoor marker and pool link dataset counters updated, pb-select-parent-pool works, direct unit move clears anchor, anchored unit follows home move+rotation, pool delete cascades unit, unit duplicate/delete disabled with Delete key guard, undo/redo restores package atomically, lock disables placement control, responsive 390/768/1024/1440 no horizontal overflow, 2D marker selectable atop building.",
+  "rca of the issue": "Reproduced consistently by setting placement to inside_home and opening home select. Console shows invalid nesting warning originating from rendered option content (span child under option). Likely expression wrapping/instrumentation around option label rendering in PoolTechnologyControls, creating hydration mismatch risk. Mitigation: ensure option children are plain text nodes (string interpolation) and avoid wrapped JSX descendants inside option elements."
+}
