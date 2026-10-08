@@ -1,5 +1,21 @@
 .park-studio { --pb-ink:#304538; --pb-muted:#7f8c7a; --pb-line:#dce4d6; --pb-paper:#f8faf5; --pb-accent:#365840; color:var(--pb-ink); background:#eef1e8; height:100dvh; display:flex; flex-direction:column; overflow:hidden; width:100%; letter-spacing:0; }
 .park-studio * { box-sizing:border-box; letter-spacing:0; }
+.pb-pool-specs { border-top:1px solid var(--pb-line);border-bottom:1px solid var(--pb-line);padding:14px 0;margin:12px 0;font-size:11px;line-height:1.65;overflow-wrap:anywhere; }
+.pb-pool-specs h3 { font-size:13px;font-weight:700;margin-bottom:5px; }
+.pb-pool-specs p { margin:7px 0; }
+.pb-pool-basin { color:#237f8d;font-weight:700;font-size:14px; }
+.pb-pool-warning { padding:10px;border-left:3px solid #bb8b3c;background:#faf3e3;margin:12px 0;color:#69511f; }
+.pb-pool-warning strong { display:block;font-size:11px; }
+.pb-pool-specs select { width:100%;max-width:100%;height:34px;border:1px solid var(--pb-line);border-radius:4px;background:#fff;padding:0 7px;font-size:11px; }
+.pb-pool-specs label { margin-top:12px; }
+.pb-pool-specs dl { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;border-block:1px solid var(--pb-line);padding:12px 0;margin:14px 0 8px; }
+.pb-pool-specs dd { font-weight:600;text-align:right; }
+.pb-pool-pricing p { color:#657260;font-size:10px; }
+.pb-pool-specs summary { cursor:pointer;font-weight:600;margin-top:14px; }
+.pb-pool-specs a { display:block;text-decoration:underline;margin:8px 0; }
+.pb-pool-specs [role=alert] { color:#aa3f32; }
+.pb-pool-specs [role=alert] button { display:block;text-decoration:underline; }
+.pb-palette-item .pb-pool-catalog-included { color:#247783;font-weight:600;margin-top:4px; }
 .pb-palette-tabs { grid-template-columns:repeat(auto-fit,minmax(38px,1fr))!important; }
 .pb-relations { border-top:1px solid var(--pb-line);padding:14px 0;font-size:11px; }
 .pb-relations h3 { font-size:12px;font-weight:600;margin-bottom:8px; }

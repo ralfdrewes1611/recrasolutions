@@ -1,5 +1,6 @@
 """Versioned product definitions shared by the three builders. No scene-specific hardcoding."""
 from copy import deepcopy
+from pool_catalog import TVR_POOLS
 
 SOURCES = {
     "battle": "https://interactivexwall.nl/producten/battle-square/",
@@ -81,7 +82,7 @@ def scoped_palette(mode, base):
     base = deepcopy(base)
     if mode == "camping":
         facilities = [p for p in base["gebouwen"] if p["key"] in ["receptie", "horeca", "techniek_ruimte"]]
-        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "voorzieningen": facilities + base["wellness"]}
+        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "voorzieningen": TVR_POOLS + facilities + base["wellness"]}
     if mode == "chalet":
         stays = [p for p in base["gebouwen"] if p["key"] in ["chalet", "lodge_kap", "glamping"]]
         stays += [product("lodge_premium", "Lodge Premium met terras", "gebouw", "lodge-terras", (11, 8, 3.6)), *PODS]
@@ -89,7 +90,7 @@ def scoped_palette(mode, base):
         for p in furniture:
             p.update(catalog_id=f'supplier:{p["key"]}', catalog_version=1, asset_origin="supplier_unverified" if p.get("leverancier") == "Madino" else "concept", dimension_status="indicative", spec_note="Bestaand leveranciersmodel; plaatsingsmaten en gebruiksrechten nog te bevestigen." if p.get("leverancier") == "Madino" else "Ticra assortimentreferentie; geen officieel productmodel. Maten indicatief.")
         furniture += [product("ticra_sauna", "Ticra · buitensauna concept", "wellness", "barrel-sauna", (3.7,4.2,3.8), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; conceptmodel, geen officieel Ticra-model."), product("ticra_shower", "Ticra · buitendouche concept", "wellness", "outdoor-shower", (1.5,1.5,2.4), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; model en maten indicatief.")]
-        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"]}
+        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": TVR_POOLS + base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"]}
     if mode == "fec":
         from fec_engine import get_product_catalog
         products = [fec_builder_product(p) for p in get_product_catalog()]

@@ -14,6 +14,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from bson import BSON
 from builder_product_schema import BuilderCatalogProduct
 from builder_catalog import scoped_palette
+from pool_catalog import PoolConfiguration, POOL_COUNTRIES, TVR_POOLS
 
 logger = logging.getLogger("park_builder")
 park_router = APIRouter(prefix="/park-builder", tags=["Park Builder"])
@@ -172,6 +173,19 @@ class Element(BaseModel):
     linked_pitch_ids: List[str] = Field(default_factory=list, max_length=4)
     fec_product_id: str = ""
     pricing_status: str = "indicative"
+    pool: Optional[PoolConfiguration] = None
+
+    @model_validator(mode="after")
+    def validate_tvr_pool(self):
+        preset = next((p for p in TVR_POOLS if p["key"] == self.type_key), None)
+        if preset:
+            if self.pool is None:
+                self.pool = PoolConfiguration(**preset["pool"])
+            if (self.pool.basin_length_m, self.pool.basin_width_m) != (preset["pool"]["basin_length_m"], preset["pool"]["basin_width_m"]):
+                raise ValueError("Bassinmaat past niet bij het gekozen TVR-pakket.")
+            if any(abs(getattr(self, key) - preset[key]) > .001 for key in ["w_m", "h_m", "height_m"]):
+                raise ValueError("De plaatsingsmaten van dit TVR-pakket zijn vast; kies een andere pakketmaat.")
+        return self
 
 
 class Project(BaseModel):
@@ -250,10 +264,15 @@ async def validate_product(product: BuilderCatalogProduct):
     return product
 
 
+@park_router.get("/pool-country-profiles")
+async def pool_country_profiles():
+    return POOL_COUNTRIES
+
+
 @park_router.get("/supplier-suggestions")
 async def supplier_suggestions(type_key: str = "", categorie: str = ""):
     """Regel-gebaseerde leverancier-suggesties voor een product."""
-    hits = SUPPLIER_MATCH_TYPE.get(type_key)
+    hits = [_P(None, "Partner TVR")] if type_key.startswith("tvr_pool_") else SUPPLIER_MATCH_TYPE.get(type_key)
     if not hits:
         hits = SUPPLIER_MATCH_CAT.get(categorie, [])
     return {"suggestions": hits}

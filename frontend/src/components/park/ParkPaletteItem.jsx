@@ -1,0 +1,5 @@
+import React from 'react';
+import { Plus } from 'lucide-react';
+import { ModelThumbnail } from './ModelThumbnail';
+
+export const ParkPaletteItem=({item,active,onSelect})=><button onClick={onSelect} className={`pb-palette-item ${active?'active':''}`} data-testid={`pb-add-${item.key}`}><ModelThumbnail item={item}/><span><strong data-testid={`pb-catalog-label-${item.key}`}>{item.label}</strong><small data-testid={`pb-catalog-dimensions-${item.key}`}>{item.pool?`${item.pool.basin_length_m} × ${item.pool.basin_width_m} m bassin`:`${item.w_m} × ${item.h_m} m`}{item.leverancier?` · ${item.leverancier}`:''}</small>{item.pool&&<><small className="pb-pool-catalog-included" data-testid={`pb-catalog-tech-${item.key}`}>Nederland · inclusief techniek</small><small data-testid={`pb-catalog-price-${item.key}`}>Pakketprijs op aanvraag</small></>}</span><Plus size={14}/></button>;

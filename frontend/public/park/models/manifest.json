@@ -1,5 +1,41 @@
 [
   {
+    "name": "tvr-pool-4x2",
+    "file": "tvr-pool-4x2.glb",
+    "bytes": 205888,
+    "size_m": [
+      6.200000047683716,
+      1.3500000229477882,
+      2.5999999046325684
+    ],
+    "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "tvr-pool-6x3",
+    "file": "tvr-pool-6x3.glb",
+    "bytes": 215108,
+    "size_m": [
+      8.200000047683716,
+      1.3500000229477882,
+      3.5999999046325684
+    ],
+    "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "tvr-pool-8x4",
+    "file": "tvr-pool-8x4.glb",
+    "bytes": 224316,
+    "size_m": [
+      10.200000286102295,
+      1.3500000229477882,
+      4.599999904632568
+    ],
+    "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "pitch-motorhome",
     "file": "pitch-motorhome.glb",
     "bytes": 150248,
