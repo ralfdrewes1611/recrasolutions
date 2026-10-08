@@ -1,5 +1,10 @@
 .park-studio { --pb-ink:#304538; --pb-muted:#7f8c7a; --pb-line:#dce4d6; --pb-paper:#f8faf5; --pb-accent:#365840; color:var(--pb-ink); background:#eef1e8; height:100dvh; display:flex; flex-direction:column; overflow:hidden; width:100%; letter-spacing:0; }
 .park-studio * { box-sizing:border-box; letter-spacing:0; }
+.pb-pool-price-headline { display:grid;gap:3px;padding:10px 0 12px;border-bottom:1px solid var(--pb-line);margin-bottom:10px; }
+.pb-pool-price-headline strong { font-size:19px;color:#244628;font-weight:700; }
+.pb-pool-price-headline span { font-size:11px; }
+.pb-pool-price-headline small { font-size:10px;color:#6b7465; }
+.pb-palette-item .pb-pool-catalog-price { font-size:12px;color:#244628;margin-top:5px; }
 .pb-pool-location { margin:14px 0;padding:12px 0;border-block:1px solid var(--pb-line); }
 .pb-pool-location-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:10px; }
 .pb-pool-location-actions button { display:flex;gap:6px;align-items:center;font-size:11px;color:#247783;border:1px solid #9fbfc1;border-radius:4px;padding:7px 9px;transition:background-color .15s; }

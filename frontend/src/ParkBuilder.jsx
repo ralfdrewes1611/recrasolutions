@@ -10,6 +10,7 @@ import { ParkPlan2D } from './components/park/ParkPlan2D';
 import { ParkInspector } from './components/park/ParkInspector';
 import { ParkPaletteItem } from './components/park/ParkPaletteItem';
 import { poolQuoteSummary } from './components/park/PoolInspector';
+import { withCurrentPoolPrices } from './components/park/poolPricing';
 import { useParkHistory } from './components/park/useParkHistory';
 import { constrainPosition, elementFromPalette, parkId } from './components/park/parkData';
 import { BUILDER_MODES, CUSTOM_TAB, newBuilderProject, builderExample } from './components/park/builderModes';
@@ -42,6 +43,7 @@ export default function ParkBuilder({onBack,embedded=false,seedElements=null,bro
   const scene=useRef(null),fileInput=useRef(null);
   const loadPalette=useCallback(()=>{setPaletteError(false);axios.get(`${API}/park-builder/palette`,{params:{mode}}).then(r=>setPalette(r.data)).catch(()=>setPaletteError(true));},[mode]);
   useEffect(()=>{loadPalette();},[loadPalette]);
+  useEffect(()=>{if(palette)setProject(p=>withCurrentPoolPrices(p,palette));},[palette,setProject]);
   const example=useMemo(()=>palette?builderExample(palette,mode):null,[palette,mode]);
   const preview=!!example&&showExample&&!project.id&&!project.custom_products?.length&&!project.elements.length&&!project.base_image&&!pending;
   const displayed=preview?example:project,selected=project.elements.find(el=>el.id===selId),scale=project.scale_m_per_px;

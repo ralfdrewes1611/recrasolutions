@@ -50,3 +50,9 @@ Bevestigd: water in niet uitsluitend privégebruikte baden moet gezondheid besch
 - Nieuwe plaatsingen bestaan uit bassin plus gekoppelde techniekunit; binnenplaatsing alleen locatiemarkering, geen volledig interieur.
 - Oude gecombineerde ontwerpen behouden hun geometrie tot expliciete wijziging. Bronregels/veiligheid en onbekende prijzen blijven ongewijzigd.
 - Zie`iteration_57.json` plus`iteration_57_followup.md` voor testen en verholpen option-labelwaarschuwing.
+
+## Vanafprijzen bevestigd door gebruiker
+- Aanvulling2026-10-08:4×2€65.750,6×3€78.750,8×4€92.000, inclusief techniek, exclusief graafwerk en grondafvoer. Dit vervangt de eerdere status ‘basisprijs niet aangeleverd’ hierboven.
+- Btw-status, aanleg-/plaatsingsscope en land-/locatietarieven nog onbevestigd; geen prijsaanname of automatische toeslag.
+- Ondergrond/grondwater/bereikbaarheid nu invoer voor de aanvraag, nog geen prijsrekenregels. De vanafprijs is geen definitieve all-inprijs.
+-31/31regressietests incloudeTVR/lossetechniek ennieuweprijzen; zie`iteration_58.json`.

@@ -183,6 +183,7 @@ class Element(BaseModel):
         if preset:
             if self.pool is None:
                 self.pool = PoolConfiguration(**preset["pool"])
+            self.pricing_status = "starting_price"
             if (self.pool.basin_length_m, self.pool.basin_width_m) != (preset["pool"]["basin_length_m"], preset["pool"]["basin_width_m"]):
                 raise ValueError("Bassinmaat past niet bij het gekozen TVR-pakket.")
             dimensions = preset if self.pool.technology_placement == "integrated" else {"w_m": self.pool.basin_length_m + .6, "h_m": self.pool.basin_width_m + .6, "height_m": .865}

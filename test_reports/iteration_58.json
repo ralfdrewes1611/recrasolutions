@@ -1,0 +1,39 @@
+{
+  "summary": "Completed iteration 58 backend + frontend regression for TVR vanafprijzen, exclusions/VAT messaging, site-choice persistence, country profiles, CRM quote registration, and responsive behavior.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration55_builder_modes.py",
+    "/app/backend/tests/test_iteration56_tvr_pool_country.py",
+    "/app/backend/tests/test_iteration57_tvr_detached_placement.py",
+    "/app/backend/tests/test_iteration58_tvr_from_prices.py",
+    "/app/test_reports/pytest/pytest_results_iter58.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "No blocking code issues found in tested pricing/country/site-choice/CRM scope.",
+    "Reference doc file /app/auth_testing.md is missing in workspace; not blocking for this non-auth iteration but should be restored for auth playbook completeness."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration58_tvr_from_prices.py",
+    "/app/test_reports/iteration_58.json"
+  ],
+  "success_rate": {
+    "backend": "100% (31/31)",
+    "frontend": "100% (executed critical flows passed)"
+  },
+  "seed_data_creation": "Created TEST_iter58_* temporary projects (deleted during tests where applicable) and CRM leads using unique test_iter58_ui_* / test_iter58_* emails for verification.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Public URL from frontend/.env used. New iteration58 regression file validates strict base price mapping, rejection cases (wrong/0/NaN-like, forged surcharge, unsupported ground_type, claimed VAT/excavation flags), legacy enrichment, and CRM acceptance. UI run verified chalet + camping catalogs, FEC exclusion, lock behavior, save/load persistence, and responsive checks at 320/768/1024/1440.",
+  "rca of the issue": "No product defects reproduced in requested scope. One transient test-authoring issue occurred initially: Python requests rejects float NaN client-side before API call. Mitigation: send \"NaN\" string to exercise backend validation path; endpoint correctly returns validation error.",
+  "test_credentials": "Read /app/memory/test_credentials.md; login is intentionally disabled and not required for this test scope."
+}

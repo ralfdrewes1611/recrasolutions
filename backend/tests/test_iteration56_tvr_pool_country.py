@@ -36,7 +36,7 @@ def test_palette_contains_exact_three_tvr_pools_for_camping_and_chalet():
             assert item.get("leverancier") == "Partner TVR"
             assert pool.get("technology_included") is True
             assert pool.get("country") == "NL"
-            assert pool.get("base_price_eur") is None
+            assert pool.get("base_price_eur") == {4: 65750, 6: 78750, 8: 92000}[pool["basin_length_m"]]
             assert pool.get("country_technology_surcharge_eur") is None
 
 
@@ -144,7 +144,7 @@ def test_project_save_load_preserves_nested_pool_fields_and_null_prices():
     assert pool["water_depth_m"] == 1.4
     assert pool["sun_platform_depth_m"] == 0.2
     assert pool["technology_included"] is True
-    assert pool["base_price_eur"] is None
+    assert pool["base_price_eur"] == 78750  # Owner supplied the 6x3 starting price after iteration 56.
     assert pool["country_technology_surcharge_eur"] is None
 
     fetched = requests.get(f"{BASE_URL}/api/park-builder/projects/{project_id}", timeout=30)
@@ -155,7 +155,7 @@ def test_project_save_load_preserves_nested_pool_fields_and_null_prices():
     assert pool2["region"] == "vlaanderen"
     assert pool2["water_depth_m"] == 1.4
     assert pool2["sun_platform_depth_m"] == 0.2
-    assert pool2["base_price_eur"] is None
+    assert pool2["base_price_eur"] == 78750
     assert pool2["country_technology_surcharge_eur"] is None
 
     # Clear sun platform depth back to null and persist.
