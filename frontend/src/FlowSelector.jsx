@@ -1,17 +1,39 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Tent, Home, Gamepad2, ArrowRight, BarChart3, Map, Settings,
+  Tent, Home, Gamepad2, BarChart3, Map, Settings,
   Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead, CalendarHeart,
 } from 'lucide-react';
 
 const FLOWS = [
   {
     id: 'recreatie',
-    label: 'Recreatie Infra',
-    description: 'Campings, camperplaatsen, vakantieparken, sanitair, slagbomen, camera\'s, WiFi',
+    label: 'Parkontwerp & Inrichting',
+    description: 'Ontwerp je terrein, voorzieningen en infrastructuur.',
     icon: Tent,
     color: '#70C26C',
-    image: 'https://images.unsplash.com/photo-1496080174650-637e3f22fa03?w=1600&h=900&fit=crop',
+    image: '/modules/parkontwerp-concept.webp',
+    alt: 'Concepttekening van een camping met standplaatsen, wegen en voorzieningen in ontwikkeling',
+    credit: 'AI-conceptbeeld',
+  },
+  {
+    id: 'chalet',
+    label: 'Verblijf & Wellness',
+    description: 'Stel je verblijven en buitenruimte samen.',
+    icon: Home,
+    color: '#2563eb',
+    image: '/modules/verblijf-wellness-concept.webp',
+    alt: 'Conceptbeeld van een groen recreatiepark met houten lodges en een jacuzzi op het terras',
+    credit: 'AI-conceptbeeld',
+  },
+  {
+    id: 'fec',
+    label: 'Fun & Beleving',
+    description: 'Ontwerp je entertainmentcentrum en bereken de businesscase.',
+    icon: Gamepad2,
+    color: '#f59e0b',
+    image: '/modules/experience-antwerp-action.webp',
+    alt: 'Spelers in actie op de Magma Mayhem-lichtvloer bij Experience Factory Antwerp',
+    credit: 'Experience Factory Antwerp',
   },
   {
     id: 'sanitair',
@@ -20,22 +42,6 @@ const FLOWS = [
     icon: ShowerHead,
     color: '#0891b2',
     image: '/sanitair-twin.jpeg',
-  },
-  {
-    id: 'chalet',
-    label: 'Chalet & Stay',
-    description: 'Chalets, glamping, tiny houses, units configureren en plaatsen',
-    icon: Home,
-    color: '#2563eb',
-    image: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=1600&h=900&fit=crop',
-  },
-  {
-    id: 'fec',
-    label: 'FEC & Experience',
-    description: 'Fun & Entertainment Centers, attracties, horeca, beleving',
-    icon: Gamepad2,
-    color: '#f59e0b',
-    image: 'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=1600&h=900&fit=crop',
   },
   {
     id: 'horeca',
@@ -146,6 +152,27 @@ function useTheme() {
   return [theme, setTheme];
 }
 
+const ModuleTile = ({ flow, featured = false, onSelect, isDark }) => (
+  <button type="button" className={`group relative text-left rounded-3xl overflow-hidden backdrop-blur-xl border shadow-sm hover:shadow-2xl hover:-translate-y-1.5 duration-500 transition-[transform,box-shadow,border-color] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#70C26C] ${
+    isDark ? 'bg-white/[0.04] border-white/10 hover:border-white/20' : 'bg-white/55 border-white/80 hover:border-white'
+  }`} onClick={() => onSelect(flow.id)}
+    data-testid={`flow-${flow.id}`} aria-labelledby={`flow-title-${flow.id}`} aria-describedby={`flow-description-${flow.id}`}>
+    <div className="relative aspect-[16/9] overflow-hidden">
+      <img src={flow.image} alt={flow.alt || flow.label} loading={featured ? 'eager' : 'lazy'} decoding="async"
+        className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
+        data-testid={`flow-image-${flow.id}`} />
+      <div className={`absolute inset-0 bg-gradient-to-t pointer-events-none ${isDark ? 'from-black/60 via-black/10 to-transparent' : 'from-black/30 to-transparent'}`} />
+      {flow.credit && <span className="absolute bottom-2 right-3 text-[8px] text-white drop-shadow-sm" data-testid={`flow-image-credit-${flow.id}`}>{flow.credit}</span>}
+    </div>
+    <div className="p-5">
+      <h2 className={`text-lg font-bold mb-1.5 ${isDark ? 'text-white' : 'text-[#244628]'}`} id={`flow-title-${flow.id}`} data-testid={`flow-title-${flow.id}`}>{flow.label}</h2>
+      <p className={`text-xs leading-relaxed mb-4 ${isDark ? 'text-white/55' : 'text-[#244628]/65'}`} id={`flow-description-${flow.id}`} data-testid={`flow-description-${flow.id}`}>{flow.description}</p>
+    </div>
+    <div className="absolute bottom-0 left-0 right-0 h-1 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"
+      style={{ background: `linear-gradient(90deg, ${flow.color}, ${flow.color}55)` }} />
+  </button>
+);
+
 export function FlowSelector({ onSelect }) {
   const [theme, setTheme] = useTheme();
   const isDark = theme === 'dark';
@@ -153,18 +180,14 @@ export function FlowSelector({ onSelect }) {
   return (
     <div
       className={`min-h-screen relative overflow-hidden transition-colors duration-500 ${
-        isDark
-          ? 'bg-gradient-to-br from-[#050a08] via-[#0a1a13] to-[#0e2418]'
-          : 'bg-gradient-to-br from-[#fafaf8] via-[#f3f1e9] to-[#e9e2d3]'
+        isDark ? 'bg-gradient-to-br from-[#050a08] via-[#0a1a13] to-[#0e2418]' : 'bg-gradient-to-br from-[#fafaf8] via-[#f3f1e9] to-[#e9e2d3]'
       }`}
       data-testid="flow-selector"
       data-theme={theme}
     >
-      {/* Decorative blurred orbs */}
-      <div className={`absolute top-20 -left-40 w-[500px] h-[500px] rounded-full blur-3xl ${isDark ? 'bg-[#70C26C]/10' : 'bg-[#70C26C]/20'}`} />
-      <div className={`absolute bottom-20 -right-40 w-[600px] h-[600px] rounded-full blur-3xl ${isDark ? 'bg-[#244628]/40' : 'bg-[#244628]/20'}`} />
-      <div className={`absolute top-1/2 left-1/3 w-[400px] h-[400px] rounded-full blur-3xl ${isDark ? 'bg-[#fbbf24]/8' : 'bg-[#fbbf24]/15'}`} />
-
+      <div aria-hidden="true" className={`absolute top-20 -left-40 w-[500px] h-[500px] rounded-full blur-3xl pointer-events-none ${isDark ? 'bg-[#70C26C]/10' : 'bg-[#70C26C]/20'}`} />
+      <div aria-hidden="true" className={`absolute bottom-20 -right-40 w-[600px] h-[600px] rounded-full blur-3xl pointer-events-none ${isDark ? 'bg-[#244628]/40' : 'bg-[#244628]/20'}`} />
+      <div aria-hidden="true" className={`absolute top-1/2 left-1/3 w-[400px] h-[400px] rounded-full blur-3xl pointer-events-none ${isDark ? 'bg-[#fbbf24]/8' : 'bg-[#fbbf24]/15'}`} />
       {/* Header */}
       <header
         className={`relative z-30 px-6 py-4 sticky top-0 backdrop-blur-xl border-b transition-colors ${
@@ -182,7 +205,7 @@ export function FlowSelector({ onSelect }) {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className={`hidden md:flex items-center gap-2 text-xs ${isDark ? 'text-white/60' : 'text-[#244628]/60'}`}>
+            <div className={`hidden md:flex items-center gap-2 text-xs ${isDark ? 'text-white/60' : 'text-[#244628]/60'}`} data-testid="home-brand-tagline">
               <div className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
               Configurator v2.0 · Live
             </div>
@@ -194,7 +217,7 @@ export function FlowSelector({ onSelect }) {
                   : 'bg-white/70 border-white/80 text-[#244628] hover:bg-white shadow-sm'
               }`}
               data-testid="theme-toggle"
-              aria-label="Toggle theme"
+              aria-label={isDark ? 'Lichte weergave' : 'Donkere weergave'}
             >
               {isDark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
@@ -206,7 +229,7 @@ export function FlowSelector({ onSelect }) {
       <div className="relative z-10 px-6 py-16 lg:py-20">
         <div className="max-w-7xl mx-auto">
           {/* Hero */}
-          <div className="text-center mb-16 max-w-3xl mx-auto">
+          <div className="text-center mb-16 max-w-3xl mx-auto" data-testid="home-intro">
             <div
               className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full backdrop-blur-md border mb-6 shadow-sm ${
                 isDark ? 'bg-white/5 border-white/10' : 'bg-white/60 border-white/80'
@@ -219,107 +242,36 @@ export function FlowSelector({ onSelect }) {
             </div>
 
             <h1
-              className="text-5xl lg:text-7xl font-bold tracking-tighter mb-5 leading-[1.05]"
-              style={isDark ? {
-                color: '#ffffff',
-              } : {
+              className="text-5xl lg:text-7xl font-bold mb-5 leading-[1.05]"
+              style={isDark ? { color: '#ffffff' } : {
                 background: 'linear-gradient(135deg, #0a1f15 0%, #244628 50%, #70C26C 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               }}
+              data-testid="home-heading"
             >
               Bouw je park.<br />
-              <span className={isDark ? 'text-transparent bg-clip-text bg-gradient-to-r from-[#70C26C] to-[#c8e8c4]' : ''}>
-                In stappen.
-              </span>
+              <span className={isDark ? 'text-transparent bg-clip-text bg-gradient-to-r from-[#70C26C] to-[#c8e8c4]' : ''}>In stappen.</span>
             </h1>
 
-            <p className={`text-base leading-relaxed max-w-xl mx-auto ${isDark ? 'text-white/60' : 'text-[#244628]/65'}`}>
+            <p className={`text-base leading-relaxed max-w-xl mx-auto ${isDark ? 'text-white/60' : 'text-[#244628]/65'}`} data-testid="home-description">
               Kies een module en RECRA brengt je van eerste idee tot een compleet rapport, met partners, subsidies en investerings-analyse.
             </p>
           </div>
 
-          {/* Tiles */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FLOWS.map((flow, idx) => {
-              const Icon = flow.icon;
-              return (
-                <button
-                  key={flow.id}
-                  onClick={() => onSelect(flow.id)}
-                  className={`group relative text-left rounded-3xl overflow-hidden backdrop-blur-xl border shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 ${
-                    isDark
-                      ? 'bg-white/[0.04] border-white/10 hover:border-white/20'
-                      : 'bg-white/55 border-white/80 hover:border-white'
-                  }`}
-                  data-testid={`flow-${flow.id}`}
-                >
-                  {/* Top image */}
-                  <div className="relative aspect-[16/9] overflow-hidden">
-                    <img
-                      src={flow.image}
-                      alt={flow.label}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-t ${
-                        isDark ? 'from-black/60 via-black/10 to-transparent' : 'from-black/30 to-transparent'
-                      }`}
-                    />
-
-                    {/* Icon chip */}
-                    <div
-                      className="absolute top-3 right-3 w-9 h-9 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/80 shadow-sm"
-                      style={{ background: `linear-gradient(135deg, ${flow.color}EE, ${flow.color}88)` }}
-                    >
-                      <Icon size={16} className="text-white" />
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-5">
-                    <h2 className={`text-lg font-bold tracking-tight mb-1.5 ${isDark ? 'text-white' : 'text-[#244628]'}`}>
-                      {flow.label}
-                    </h2>
-                    <p className={`text-xs leading-relaxed mb-4 line-clamp-2 ${isDark ? 'text-white/55' : 'text-[#244628]/65'}`}>
-                      {flow.description}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <div className="text-[10px] uppercase tracking-widest font-semibold" style={{ color: flow.color }}>
-                        Open module
-                      </div>
-                      <div
-                        className="w-7 h-7 rounded-full flex items-center justify-center transition-all group-hover:translate-x-1"
-                        style={{ backgroundColor: `${flow.color}${isDark ? '30' : '18'}`, color: flow.color }}
-                      >
-                        <ArrowRight size={14} />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom gradient bar */}
-                  <div
-                    className="absolute bottom-0 left-0 right-0 h-1 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"
-                    style={{ background: `linear-gradient(90deg, ${flow.color}, ${flow.color}55)` }}
-                  />
-                </button>
-              );
-            })}
-          </div>
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Hoofdmodules" data-testid="primary-modules">
+            {FLOWS.slice(0, 3).map(flow => <ModuleTile key={flow.id} flow={flow} featured onSelect={onSelect} isDark={isDark} />)}
+          </section>
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4" aria-label="Overige modules" data-testid="secondary-modules">
+            {FLOWS.slice(3).map(flow => <ModuleTile key={flow.id} flow={flow} onSelect={onSelect} isDark={isDark} />)}
+          </section>
 
           {/* Footer status pill */}
-          <div className="mt-16 text-center">
-            <div
-              className={`inline-flex items-center gap-3 px-4 py-2 rounded-full backdrop-blur-md border text-xs ${
-                isDark ? 'bg-white/5 border-white/10 text-white/60' : 'bg-white/40 border-white/60 text-[#244628]/70'
-              }`}
-            >
-              <div className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
-              All systems operational · RECRA × Pleisureworld
+          <footer className="mt-16 text-center" data-testid="home-image-sources">
+            <div className={`inline-flex items-center gap-3 px-4 py-2 rounded-full backdrop-blur-md border text-xs ${isDark ? 'bg-white/5 border-white/10 text-white/60' : 'bg-white/40 border-white/60 text-[#244628]/70'}`}>
+              RECRA × Pleisureworld
             </div>
-          </div>
+            <p className={`text-[9px] mt-4 ${isDark ? 'text-white/55' : 'text-[#244628]/60'}`}>Actiefoto: <a className="underline" href="https://www.experience-factory.com/antwerp/nl/" target="_blank" rel="noreferrer" data-testid="experience-image-source">Experience Factory Antwerp</a> · Park- en verblijfsbeelden zijn AI-conceptvisualisaties.</p>
+          </footer>
         </div>
       </div>
     </div>

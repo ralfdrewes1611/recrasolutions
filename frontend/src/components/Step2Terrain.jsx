@@ -5,6 +5,7 @@ import axios from 'axios';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { InfraBudgetLauncher } from './infra/InfraBudgetLauncher';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -63,6 +64,7 @@ export function Step2Terrain({ project, setProject, isAnalyzing, setIsAnalyzing,
 
   return (
     <div className="space-y-4" data-testid="step-2-content">
+      <InfraBudgetLauncher project={project} setProject={setProject} />
       <div>
         <Label className="text-sm font-medium text-[#333333]">Plattegrond uploaden</Label>
         <input ref={fileInputRef} type="file" accept="image/*,.pdf" onChange={handleFileUpload} className="hidden" data-testid="floor-plan-input" />

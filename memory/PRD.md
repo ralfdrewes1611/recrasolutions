@@ -246,3 +246,48 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - **P1 technische bestaande risico's:** CRM-leads nog in-memory; auth/rollen nog bewust overgeslagen. Geen onderdeel van deze visuele opdracht; vóór bredere zakelijke inzet oppakken na akkoord.
 - **P2:** FecWizard verder splitsen in stappen/hooks (>1000 regels), echte bezoekersroutes/wachtrijen, leverancier-e-mailmeldingen, klantlogo in presentatie.
 - **Geparkeerd:** marktplaatsabonnementen/betalingen (QX/Viva/Stripe niet geïntegreerd). Geen 3D opnieuw introduceren zonder verzoek.
+
+## 2026-10-08 Hoofdmodules, infra-voorbereiding en herstel oorspronkelijke startpaginastijl
+### Expliciete keuzes van gebruiker
+- Drie hoofdmodules in deze volgorde: **Parkontwerp & Inrichting**, **Verblijf & Wellness**, **Fun & Beleving**.
+- Ondertitels goedgekeurd: “Ontwerp je terrein, voorzieningen en infrastructuur.” / “Stel je verblijven en buitenruimte samen.” / “Ontwerp je entertainmentcentrum en bereken de businesscase.”
+- Sanitair onder de drie hoofdmodules; losse ‘Open module’-labels/knopjes, pijlcirkel en icoonchips in tegels verwijderen. Hele tegel blijft klikbaar.
+- Beelden: campingplattegrond in ontwikkeling; recreatiepark met jacuzzi; actiefoto Experience Factory Antwerp (alternatief Grand Shuffle Utrecht).
+- Aanvullend gevraagd: voorbereiden infrastructuurprijzen en vuistregels voor grondwerk/waterleiding/elektra/riolering op een camping.
+
+### BELANGRIJK: gebruiker verwierp ongevraagde redesign
+- Agent wijzigde ongevraagd achtergrond, fonts, hero-uitlijning, hoekradius, raster en hovergedrag. Gebruiker: “maar waarom is nu de hele achter pagina ook anders dit heb ik toch niet gevraagd die vond ik juist super en de tegels reageren nu anders ik ben hier niet blij mee”.
+- Gerichte correctie expliciet goedgekeurd met “graag”: uitsluitend oorspronkelijke homepage-stijl en interacties herstellen, goedgekeurde inhoud behouden. **Geen verdere restyling zonder expliciet verzoek.**
+- Hersteld in `FlowSelector.jsx`: oorspronkelijke lichte/donkere achtergrond, gecentreerde tweeregelige kop en oorspronkelijke intro, afgeronde/glazige 24px tegels, 16:9 afbeeldingen, 3 kolommen desktop / 2 tablet / 1 mobiel, hoverlift 6px, beeldzoom 1.1 en gekleurde onderste hoverlijn. Originele source alleen als referentie gelezen; geen git reset/checkout of repo-rollback.
+- Nieuwe `components/home/module-selector.css` verwijderd; geen nieuw font of restyling meer op homepage. Geen ‘Meer voor je park’-tussenkop of vierkoloms-ondersectie. De drie hoofdmodules staan samen boven Sanitair/overige modules.
+- Nieuwe namen/media, lokale bronvermeldingen en verwijderde tegelknopjes behouden. Andere schermen/infra-raming ongemoeid in herstelpatch.
+- Nieuwe namen ook doorgevoerd in moduleheaders App/ChaletWizard/FecWizard en recreatie-PDF-badge. Interne flow-IDs en routes blijven `recreatie`, `chalet`, `fec`.
+
+### Media en rechten
+- Lokale assets onder `/app/frontend/public/modules/`: `parkontwerp-concept.webp`, `verblijf-wellness-concept.webp`, `experience-antwerp-action.webp`.
+- Eerste twee zijn AI-conceptvisualisaties, geen fotografie van een bestaand park. Tegenwoordig kleine credit op tegel en uitleg in footer.
+- Derde is echte Magma Mayhem/Time Mission actiefoto, rechtstreeks van officiële Experience Factory Antwerp website. Bron: https://www.experience-factory.com/antwerp/nl/ . Toestemming/licentie voor gebruik is **nog niet bevestigd**; bronvermelding alleen verleent geen rechten.
+- Twee extra lokale Antwerpse kandidaatfoto's (arcade/karting) gedownload maar niet gebruikt.
+- Laatste vraag gebruiker: moeten ‘AI-conceptbeeld’ en locatie in Antwerpen zichtbaar blijven, anders zoekt gebruiker Pexelsbeeld. **Nog geen opdracht uitgevoerd om credits of beelden opnieuw te wijzigen.**
+- Pexelslicentie gecontroleerd via https://www.pexels.com/license/ : website/commercieel gebruik toegestaan, naamsvermelding niet verplicht; geen impliciete endorsement door afgebeelde personen/merken. Gebruiker kan Pexelslink aanleveren voor uitsluitend beeldvervanging. AI-disclosure kan subtiel in beeldverantwoording blijven i.p.v. prominent op tegel.
+
+### Infra-werkraming (bewust voorbereidend, niet automatisch een offerte)
+- Nieuwe knop bij stap 2 Terrein: `components/infra/InfraBudgetLauncher.jsx` -> `InfraBudgetDialog.jsx`, `InfraBenchmarks.jsx`, `infraEstimate.js`, `infra-budget.css`.
+- Gedeelde sleufvolume lengte×breedte×diepte in m³. Water, elektra en riolering in strekkende meter. Alle eigen tarieven excl. btw, initieel leeg (geen verzonnen campingtarieven). Breedte0,6m/diepte0,8m zijn expliciete aanpasbare rekenaannames, geen aanlegvoorschrift.
+- Berekening per post, eigen reserve, subtotaal en per-plaatsindicatie; onbekende hoeveelheden/tarieven blijven ‘Nog open’. Nul is alleen expliciete invoer. Leiding/kabeltariefscope exclusief grondwerk om gedeelde sleuf niet dubbel te begroten. Ontbrekende posten en relevante projectexclusies expliciet zichtbaar.
+- Geen betrouwbare algemene campingnorm voor water/elektra gevonden. Publieke referenties uitsluitend als context, niet automatisch toegepast: Van Dorresteijn grondverzet €8–25/m³ (btw-basis niet vermeld, https://vandorresteijnbv.nl/kennisbank/wat-zijn-de-kosten-van-grondverzet-per-kubieke-meter/); Werkspot riool €150–200/m bij >10m incl.btw/materiaal, woningbouwreferentie/scope kan graafwerk omvatten (https://www.werkspot.nl/loodgieterswerk/prijzen-kosten/riolering-aanleggen).
+- Campingpraktijkbron zonder prijzen: Seijsener Siblu Meerwijck,33 all-electric chalets, https://www.seijsener.com/projecten/siblu-meerwijck . Offerte vereist o.a. diameters, kabeldoorsneden/vermogen, aansluitingen en bodemcondities.
+- `backend/infra_models.py`: gevalideerd Pydantic `InfraEstimateDraft` (geen negatieve/nonfinite/buitenbereik/extra velden). `server.py` ProjectBase/ProjectUpdate bewaren `infra_estimate` en `num_large_spots` via bestaande MongoDB-projectendpoints. Projectopslaan nodig; geen aparte opslag-API.
+- Infra wordt NIET aan bestaande productofferte/lease/PDF-totalen toegevoegd; voorbereiding blijft zichtbaar gescheiden.
+
+### Tests
+- Iteration52: `/app/test_reports/iteration_52.json`, `/app/backend/tests/test_iteration52_projects_infra.py`: 11/11 backend; frontend97%, geen functionele bugs. Raming48m³, posten960/3000/4000/7500, reserve1546, totaal17006,486 per35plaatsen; null/zero-validatie, save/reopen, projectCRUD/422-guards, quote/PDF-exclusie en routes getest. Enige bronlinkcaveat: Werkspot retourneert403 voor sommige automatische bots, bron was via crawl beschikbaar.
+- Iteration53: `/app/test_reports/iteration_53.json` frontend100% zonder gevonden bugs. Herstelde homepage-look, volgorde, hover, klik/Enter/Space, themaopslag, viewport320/768/1024/1440 zonder horizontale overflow, unieke testids en module/infra-bereikbaarheid gecontroleerd.
+- Zelfcontrole1920×800: computed radius24px, intro center, transformhover-6px, afbeeldingszoom1.1 en beide thema's bevestigd; screenshot oorspronkelijke stijl bekeken.
+- Geen nieuwe dependencies/authwijzigingen; geen MOCKED APIs. Bestaande niet-blokkerende hookwaarschuwingen en externe Three.js dubbelimportwaarschuwing niet uitgebreid aangepakt (buiten scope).
+
+### Volgende acties
+- **P0:** visuele bevestiging van gerichte herstelpatch; geen verdere ongevraagde UI-wijzigingen.
+- **P1:** wacht op keuze/beeldlink gebruiker voor verwijderen/verplaatsen credits en eventueel nieuwe Pexelsfoto. Antwerpse beeldrechten bevestigen of vervangen.
+- **P1:** campinginfra-richtprijzen laten valideren door installateur/aannemer vóór toepassing als standaardtarief; water/elektra daarom nog leeg.
+- **P2:** bestaande backlog (FEC opslaan/delen, CRM-persistentie, authrollen) blijft; betalingen geparkeerd.

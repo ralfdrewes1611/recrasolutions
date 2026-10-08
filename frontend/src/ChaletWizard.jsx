@@ -135,7 +135,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
             <span className="text-white font-bold text-lg tracking-wide">RECRA</span>
           </button>
           <span className="text-white/40">|</span>
-          <span className="text-[#70C26C] text-sm font-semibold">Chalet & Stay Configurator</span>
+          <span className="text-[#70C26C] text-sm font-semibold">Verblijf & Wellness</span>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setShowSubsidy(!showSubsidy)}

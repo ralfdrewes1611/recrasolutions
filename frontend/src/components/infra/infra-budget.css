@@ -1,0 +1,45 @@
+.infra-budget-launcher { width:100%; display:flex; align-items:center; gap:12px; text-align:left; padding:16px 12px; border-top:1px solid #d5dfcf; border-bottom:1px solid #d5dfcf; color:#2d5039; transition:background-color .2s; }
+.infra-budget-launcher:hover { background:#edf3e7; }
+.infra-budget-launcher>span { flex:1; }
+.infra-budget-launcher strong { display:block; font-size:13px; }
+.infra-budget-launcher small { font-size:10px; color:#74816b; display:block; margin-top:3px; }
+.infra-budget-dialog { max-width:900px!important; width:calc(100% - 24px)!important; max-height:90dvh; padding:0!important; gap:0!important; overflow-y:auto; background:#fff!important; border-radius:8px!important; color:#2a4130; z-index:80; }
+.infra-budget-dialog>button:last-child { display:none; }
+.infra-budget-heading { display:flex; justify-content:space-between; gap:18px; padding:26px 28px 20px; background:#f2f6ee; border-bottom:1px solid #dfe6d6; }
+.infra-budget-heading>div>span { font-size:9px; color:#7c8b71; font-weight:700; }
+.infra-budget-heading h2 { margin:6px 0 9px; font-size:18px; letter-spacing:0; }
+.infra-budget-heading p { font-size:12px; color:#77846d; }
+.infra-budget-heading button { align-self:flex-start; padding:6px; border-radius:4px; }
+.infra-budget-heading button:hover { background:#e0e8d8; }
+.infra-budget-body { padding:22px 28px; }
+.infra-budget-notice { display:flex; align-items:flex-start; gap:10px; font-size:11px; line-height:1.7; color:#7c693c; background:#faf6e9; padding:13px; border-left:3px solid #d1b771; }
+.infra-budget-notice svg { flex-shrink:0; margin-top:2px; }
+.infra-trench { padding:24px 0; border-bottom:1px solid #e0e6d9; }
+.infra-trench h3,.infra-line-name h3 { font-size:13px; font-weight:700; }
+.infra-dimensions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0; }
+.infra-budget-dialog label { font-size:10px; color:#6a7c60; }
+.infra-budget-dialog input { margin-top:5px; height:36px; background:#fff; border-color:#d7e0cd; min-width:0; font-size:12px; }
+.infra-volume { font-size:13px; font-weight:700; }
+.infra-volume small { display:block; font-size:10px; color:#859078; font-weight:400; margin-top:4px; line-height:1.6; }
+.infra-cost-line { display:grid; grid-template-columns:1.5fr 1fr 1fr .8fr; gap:16px; align-items:center; border-bottom:1px solid #e3e9de; padding:17px 0; }
+.infra-line-name p { font-size:9px; line-height:1.6; color:#7e8c72; margin-top:4px; }
+.infra-cost-line>strong { text-align:right; font-size:13px; font-variant-numeric:tabular-nums; }
+.infra-cost-line>strong.infra-open { font-size:11px; font-weight:400; color:#a28c5d; }
+.infra-budget-totals { display:flex; gap:30px; justify-content:space-between; padding:24px 0; border-bottom:1px solid #e0e6d9; }
+.infra-budget-totals>div:first-child { max-width:130px; }
+.infra-budget-totals>div:last-child { text-align:right; max-width:360px; }
+.infra-budget-totals small { display:block; font-size:10px; color:#7a8970; margin-top:5px; }
+.infra-budget-totals span { display:block; font-size:11px; color:#647458; }
+.infra-budget-totals strong { display:block; margin:8px 0; font-size:28px; font-weight:600; }
+.infra-budget-totals p { font-size:10px; line-height:1.6; color:#988254; margin-top:8px; }
+.infra-budget-exclusions { font-size:10px; line-height:1.8; color:#7c886f; padding:16px 0; }
+.infra-benchmarks { border-top:1px solid #e0e6d9; border-bottom:1px solid #e0e6d9; }
+.infra-benchmarks>button { display:flex; align-items:center; gap:8px; font-size:12px; width:100%; padding:16px 0; text-align:left; }
+.infra-benchmarks>button span { flex:1; }
+.infra-benchmarks article { padding:14px 0; border-top:1px solid #ebefe6; }
+.infra-benchmarks h3 { font-size:12px; font-weight:700; margin-bottom:6px; }
+.infra-benchmarks p { font-size:11px; line-height:1.8; color:#738167; }
+.infra-benchmarks a { display:inline-flex; align-items:center; gap:6px; font-size:10px; color:#3e6c40; text-decoration:underline; margin-top:8px; }
+.infra-benchmarks .infra-source-warning { margin-bottom:12px; color:#9b8050; }
+.infra-budget-footer { font-size:10px; color:#7d8973; line-height:1.7; padding-top:16px; }
+@media(max-width:600px) { .infra-budget-heading { padding:20px 16px 17px; } .infra-budget-body { padding:18px 16px; } .infra-cost-line { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .infra-line-name { grid-column:1/-1; } .infra-cost-line>strong { grid-column:1/-1; } .infra-dimensions { gap:8px; } .infra-budget-totals { flex-direction:column; gap:20px; } .infra-budget-totals>div:last-child { text-align:left; } .infra-budget-totals strong { font-size:25px; } }

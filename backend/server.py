@@ -101,6 +101,9 @@ class Zone(BaseModel):
     points: List[Dict[str, float]]  # Polygon points
     color: str = "#0ea5e9"
 
+from infra_models import InfraEstimateDraft
+
+
 class ProjectBase(BaseModel):
     model_config = ConfigDict(extra="ignore")
     name: str
@@ -116,6 +119,8 @@ class ProjectBase(BaseModel):
     placed_products: List[PlacedProduct] = Field(default_factory=list)
     zones: List[Zone] = Field(default_factory=list)
     num_spots: int = 0
+    num_large_spots: int = 0
+    infra_estimate: Optional[InfraEstimateDraft] = None
 
 class Project(ProjectBase):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -137,6 +142,8 @@ class ProjectUpdate(BaseModel):
     placed_products: Optional[List[PlacedProduct]] = None
     zones: Optional[List[Zone]] = None
     num_spots: Optional[int] = None
+    num_large_spots: Optional[int] = None
+    infra_estimate: Optional[InfraEstimateDraft] = None
 
 class QuoteResponse(BaseModel):
     capex_total: float
@@ -1336,7 +1343,7 @@ async def generate_quote_pdf(project_id: str):
     <div class="header">
         <div class="logo">RECRA</div>
         <div class="subtitle">S O L U T I O N S</div>
-        <div class="badge">Recreatie Infra - Offerte & Business Case</div>
+        <div class="badge">Parkontwerp &amp; Inrichting - Offerte &amp; Business Case</div>
     </div>
 
     <h1>{project_name}</h1>

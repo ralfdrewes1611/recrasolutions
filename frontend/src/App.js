@@ -653,7 +653,7 @@ function App() {
             // Glamping-parken openen we in de Chalet-flow (unit-catalog),
             // andere types in de Recreatie-flow met prefill.
             if (camping.type === 'glamping') {
-              toast.success(`Chalet & Stay configurator gestart voor ${camping.name}`);
+              toast.success(`Verblijf & Wellness gestart voor ${camping.name}`);
               setActiveFlow('chalet');
               return;
             }
@@ -846,7 +846,7 @@ function App() {
             </button>
             <span className="text-white/40 text-sm">|</span>
             <span className="text-[#70C26C] text-sm font-medium capitalize" data-testid="active-flow-label">
-              {activeFlow === 'fec' ? 'FEC & Experience' : activeFlow === 'chalet' ? 'Chalet & Stay' : 'Recreatie Infra'}
+              {activeFlow === 'fec' ? 'Fun & Beleving' : activeFlow === 'chalet' ? 'Verblijf & Wellness' : 'Parkontwerp & Inrichting'}
             </span>
             <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ backgroundColor: `${TIER_COLORS[userTier]}20`, color: TIER_COLORS[userTier] }} data-testid="user-tier-badge">
               {TIER_LABELS[userTier]}

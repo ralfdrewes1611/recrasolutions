@@ -512,7 +512,7 @@ export function FecWizard({ onBack, userTier }) {
           <button onClick={onBack} className="flex items-center gap-2 hover:opacity-80" data-testid="fec-back-btn">
             <img src="/recra-logo-white.png" alt="RECRA Connect" className="h-8" />
           </button>
-          <span data-testid="fec-studio-name">FEC ontwerpstudio</span>
+          <span data-testid="fec-studio-name">Fun & Beleving</span>
         </div>
         <div className="fec-header-actions">
           <button onClick={() => setShowPartners(true)}
@@ -897,10 +897,10 @@ export function FecWizard({ onBack, userTier }) {
                       </button>
                       <div className="h-px bg-white/10 my-2" />
                       <button onClick={onBack} className="flex items-center gap-2 text-white/50 text-xs hover:underline" data-testid="fec-crosssell-recreatie">
-                        <ArrowRight size={12} /> Bekijk Recreatie Infra voor buitenuitbreiding
+                        <ArrowRight size={12} /> Bekijk Parkontwerp & Inrichting voor buitenuitbreiding
                       </button>
                       <button onClick={onBack} className="flex items-center gap-2 text-white/50 text-xs hover:underline mt-1" data-testid="fec-crosssell-chalet">
-                        <ArrowRight size={12} /> Overweeg Chalet & Stay voor verblijfsomzet
+                        <ArrowRight size={12} /> Overweeg Verblijf & Wellness voor verblijfsomzet
                       </button>
                     </div>
                   </>
