@@ -297,3 +297,49 @@ Ticra Outdoor · Kunert Group · Arcabo · CampSolutions · BBS Systeembouw · E
 - Afbeeldingsbestanden/URLs, labels, volgorde, achtergrond, layout, thema's, altteksten en interacties niet gewijzigd. Interne creditmetadata bewaard; het verwijderen van vermeldingen verandert geen gebruiksrechten.
 - Zelftest via externe preview: geen zichtbare AI-conceptbeeld/Experience Factory Antwerp/AI-conceptvisualisatie-regels; alle drie oorspronkelijke image src's identiek en geladen; radius24px, hoverlift6px en zoom1.1 behouden. Screenshot1920×800 gecontroleerd; alle assertions geslaagd.
 - Geen verdere UI-aanpassingen gepland; nieuwe wensen alleen op expliciet verzoek.
+
+## 2026-10-08 ParkBuilder v2 — vijf goedgekeurde verbeteringen
+### Gebruikersvraag en scope
+- Gebruiker: “oke nu wil ik bij park ontwerp de 3d builder completer maken zoals het nu is vind ik het niks het moet wel even 5 stappen beter”.
+- Expliciet bevestigd: herkenbaar recreatiepark/voorbeeld **of eigen plan**, minder Paint-achtige objecten en betere 3D-units, direct 3D plaatsen/selecteren/verplaatsen/draaien/dupliceren, maatvoering/uitlijning/2D-sync, camerastandpunten en presentatiestand zonder bewerkpanelen.
+- **Alleen ParkBuilder en zijn backend/assets aangepast. Startpagina, tegels, FEC, infra-raming en overige wizardvormgeving niet gewijzigd.** Dezelfde ParkBuilder-component is ook ingebed bij Chalet & Stay; die component profiteert mee zonder omliggende Chalet-flow te verbouwen.
+- Geïmplementeerd en getest; **visuele acceptatie door gebruiker nog open**. Geen nieuwe generieke restyling buiten deze module beginnen.
+
+### Geïmplementeerd
+- Nieuwe volwaardige 3D-werkruimte met grote ongekaderde scène, inklapbare bibliotheek, zoekfunctie, categorieën, lijst van geplaatste objecten, contextuele inspector en schermvullende klantpresentatie.
+- **17 nieuwe lokale echte GLB-bestanden** met samengestelde architectuur/geometrie: lodge met terras, zadeldakchalet, sanitairunit, receptie, hottub, sauna, caravan/kampeerplaats, glamping, loofboom/den/haag, picknicktafel, speeltoestel, servicezuil, lichtmast, slagboom en camera. Slatende gevels, kozijnen/glas, daknaden/zonnepanelen, terrassen en meubels zijn geometrie, geen foto op een blok.
+- **Modellen zijn zelf opgebouwde gedetailleerde conceptmodellen, geen exact merkgebonden BIM/scans.** Dit staat in inspector/manifest/README; leverancierskeuze verandert model niet automatisch. Bestaande acht Madino-GLB's blijven beschikbaar; onbekende legacy-vrije objecten kunnen een generiek volume blijven.
+- Modelgenerator `frontend/scripts/build-park-models.mjs` gebruikt geïnstalleerde Three.js0.160.1 GLTFExporter, groepeert geometrie per materiaal. Geen extra dependencies geïnstalleerd. Reproduceerbaar via `node scripts/build-park-models.mjs` vanuit frontend. Assets/manifest/README: `frontend/public/park/models/`.
+- Materialen: eigen deterministische hout/gras/grind/straat/watertexturen, PBR-materialen, ACES tone mapping, omgeving/licht, zachte slagschaduwen. Bibliotheekthumbs worden vanuit de echte GLB-geometrie gerenderd, niet fictieve productfoto's.
+- Landschapspalet: asfaltweg, halfverhard pad, terras, vijver, grasveld, groen; wellness/picknick apart van gebouw/techniek/bestaande leverancierscollectie.
+- Expliciete **voorbeeldpreview Bosrand**,64×44m,48 objecten; aanvankelijk niet eigen/opgeslagen configuratie. ‘Gebruik dit voorbeeld’ neemt deze over. ‘Eigen plan’ of ‘Leeg beginnen’ blijven gelijkwaardige opties. Geen automatisch overschrijven: nieuw/openen/voorbeeld/import over huidig werk krijgt bevestiging; annuleren behoudt data.
+- Plaatsingsmodus met echt3D-ghostmodel; klik op terrein plaatst. Annuleren/Escape voegt niets toe. Direct objectselectie/grondvlakdrag, Three TransformControls assen/ring,0,5m/1m of vrij raster, fysieke maat-/positie-invoer,15° rotatie, dupliceren, lock, verwijderen, undo/redo en toetsencombinaties. Tekstvelden worden niet door shortcuts overgenomen.
+- Inspector werkt in zowel2D als3D: naam/leverancier, X/Y in meters, breedte/diepte/hoogte, rotatie, houtafwerking, focus, suggesties en modeldisclaimer. Mutaties reconciliëren scene-objecten zonder hele WebGL-scène/camera opnieuw te maken.
+- Schaalbare2D-plattegrond, dezelfde objectdata en drag/snap; behoud eigenPNG/JPG/WebP enDXF, calibratie op2punten, laagkeuze en optionele3D-muren. Importhelpers behouden `dxf` denormalise/entityToPolyline/applyTransforms i.p.v. nieuwe parser die lagen verliest. Afbeeldingsverhouding blijft intact.
+- Importmax8MB; beeld wordt aanclientkant tot1600px lange zijde teruggebracht, fouten niet-destructief. DXF-geometriebudget50000vertices; ondersteunde2D-geometrie blijft basis, geen native3D-CAD/BIMimport.
+- Camera's overzicht/bovenaanzicht/ooghoogte/objectfocus; daglicht/avondzon; presentatiemodus zonder editpanelen/gizmo; optionele rustige rondgang, echtePNGexport van huidigeWebGL-scène, Escape terug zonder indelingsverlies.
+- BestaandeMongoDB-projecten opslaan/openen/verwijderen en leverancierssuggesties/CRM-aanvraag behouden. Nieuwe optionele velden: element`finish`,`locked`; project`terrain_style`,`show_base_plan`,`snap_m`. Backwardscompatible defaults. Validatie positievefinite maten/schaal, projectmax2000objecten, BSONbudget14MiB met413 vóór databasewijziging; `_id` uitgesloten, opgeslagenobjectresponses viaPydantic.
+
+### Architectuur en referenties
+- `frontend/src/ParkBuilder.jsx`: coordinator/state, UI, imports, CRUD, aanvraag, bevestigingen; `components/park/useParkHistory.js` undo/redo.
+- `components/park/parkData.js`: defaults, palette→element, metrischsnappen/grenzen, voorbeeldpark.
+- `ParkScene.jsx` + `parkSceneEngine.js`: éénrenderer per gemonteerdeview, objectreconciliatie, raycasting, TransformControls, OrbitControls, laden/errorstatus en camerafit.
+- `parkGround.js`, `parkMaterials.js`, `parkModels.js`: landschap/DXF, procedurale textures, cachedGLTF/templates/clonedmaterials en cleanup.
+- `ModelThumbnail.jsx`: gedeelde thumbnailrenderer/cache; `ParkPlan2D.jsx`: responsive2D/projectcoördinaten; `ParkInspector.jsx`: properties; `parkImport.js`: bestaande importarchitectuur gerefactord; `park-studio.css`: uitsluitendParkBuilder-styling.
+- `backend/park_builder.py`: nieuwepaletcategorieën/models, modelvelden/validatie, budgetguard en opgeslagenresponsemodellen. Bestaande `/api/park-builder/*`routes enMongoDBconfig behouden.
+- Designblueprint: `/app/park_builder_design.md`; designagent heeft ook `/app/design_guidelines.json` bijgewerkt voorParkBuilder. Dit is géén opdracht anderemodules conform deze richtlijn opnieuw te ontwerpen.
+- Integratieplaybook geraadpleegd voor behoud van bestaandeimage/DXF→MongoDBopslag. Geen externehosting/provider/credentials, geen nieuweauth ofscheduledjobs door deze implementatie.
+
+### Tests en fixes
+- `/app/test_reports/iteration_54.json`: backend7/7; frontendkernflows getest incl.eigenDXF/layers,8MB-reject, lock/duplicate/shortcuts, plaatsingscancel,2D/3D-sync, presentatie, bevestigingen/responsiveness. Geen API/integratie-uitval. Geen MOCKED APIs.
+- Agent vond3issues: cameraoverzicht sneed terrein af, caravanmodel was geplet doorlegacy0,1mhoogte, Delete op lockedobject wiste selectie. **Alle drie gecorrigeerd en zelf opnieuw geverifieerd**.
+- Camerafit nu via hoekpunten van3D-boundingbox, verticaleFOV, aspectratio enUI-marge i.p.v. vasteafstand. Nieuwekampeerplaats/caravan heeft2,6mhoogte; bestaandedocumenten nietmassaal gewijzigd. Lockeddelete is no-op vóór mutatie/history/selection.
+- `/app/test_reports/iteration_54_followup.json`: actualcanvaspixels bij320/768/1024/1440/1920 tonen niet-lege3D-scène met alleterreinpixels binnenframe; geen horizontaledocumentoverflow. Caravaninspector2,6m,48objecten en selectie behouden bijDelete énBackspace, presentatieEscape behoudtwerk.
+- Backend herhaald: `/app/backend/tests/test_iteration54_park_builder_scope.py`, **7 passed in3.95s**. LegacyCRUD/newfields/validation/14MiBguard/suppliers/CRM getest. Finaldesktopbeeld gecontroleerd.
+- Niet-blokkerende bestaande multiple-Three.jswaarschuwing vanuitplatformscript en oudehookswaarschuwingen buitenParkBuilder niet aangepakt. Testagentwijzigingen beperkt tot nieuwpytestbestand/testreport en nagelezen. Geen nieuweauthcredentials.
+
+### Prioriteiten / vervolg
+- **P0:** gebruiker laten beoordelen of de nieuwe3D-units/bediening voldoende overtuigen; geen openbevindingen uit iteration54 nafollow-up.
+- **P1:** echte leveranciersspecifiekeGLB/BIMbestanden verkrijgen en hun maten/rechten valideren voor productgetrouwevarianten. Huidige modellen blijven herkenbarearchitectuurconcepten.
+- **P2:** route-/terreingrenzen alsvrije polylijnen, hoogteprofielen/hellingen, bulkselectie, automatischevrijeruimtechecks en deelbareklantpresentatie alleen na nieuwakkoord.
+- Bestaandeplatformrisico's (CRM in-memory, authbypass) onveranderd; betalingen geparkeerd. Geen wijzigingen aanstartpaginastijl of andere modules voorstellen/uitvoeren zonder verzoek.

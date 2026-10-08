@@ -1,0 +1,206 @@
+[
+  {
+    "name": "lodge-terras",
+    "file": "lodge-terras.glb",
+    "bytes": 498660,
+    "size_m": [
+      8.504000186920166,
+      3.53827928006649,
+      6.550000190734863
+    ],
+    "meshes": 11,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "chalet-kap",
+    "file": "chalet-kap.glb",
+    "bytes": 523476,
+    "size_m": [
+      8.600000381469727,
+      4.577431425452232,
+      6.550000190734863
+    ],
+    "meshes": 10,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "sanitair-unit",
+    "file": "sanitair-unit.glb",
+    "bytes": 326352,
+    "size_m": [
+      6.5,
+      3.528279284015298,
+      4.3999998569488525
+    ],
+    "meshes": 12,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "receptie",
+    "file": "receptie.glb",
+    "bytes": 542436,
+    "size_m": [
+      10.5,
+      3.53827928006649,
+      6.550000190734863
+    ],
+    "meshes": 11,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "wellness-hottub",
+    "file": "wellness-hottub.glb",
+    "bytes": 320064,
+    "size_m": [
+      3.0280001163482666,
+      1.1999999806284904,
+      3
+    ],
+    "meshes": 5,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "barrel-sauna",
+    "file": "barrel-sauna.glb",
+    "bytes": 319660,
+    "size_m": [
+      3.7139999866485596,
+      3.729999952018261,
+      4.199999809265137
+    ],
+    "meshes": 6,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "camperplaats",
+    "file": "camperplaats.glb",
+    "bytes": 184948,
+    "size_m": [
+      8.013999938964844,
+      2.5849999710917473,
+      5
+    ],
+    "meshes": 10,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "glamping-tent",
+    "file": "glamping-tent.glb",
+    "bytes": 89124,
+    "size_m": [
+      6.547999858856201,
+      4.001162700355053,
+      7.3999998569488525
+    ],
+    "meshes": 6,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "loofboom",
+    "file": "loofboom.glb",
+    "bytes": 549580,
+    "size_m": [
+      4.088943719863892,
+      5.220676469802857,
+      4.267512798309326
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "den",
+    "file": "den.glb",
+    "bytes": 114096,
+    "size_m": [
+      3.443947434425354,
+      6.29579930305481,
+      3.489080786705017
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "haag",
+    "file": "haag.glb",
+    "bytes": 112608,
+    "size_m": [
+      4.1600000858306885,
+      1.5659999838471412,
+      1.050000011920929
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "picknicktafel",
+    "file": "picknicktafel.glb",
+    "bytes": 12436,
+    "size_m": [
+      2,
+      0.8300000205636024,
+      1.7699999809265137
+    ],
+    "meshes": 2,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "speeltoestel",
+    "file": "speeltoestel.glb",
+    "bytes": 63596,
+    "size_m": [
+      2.500304877758026,
+      3.4999999761581417,
+      3.8892418146133423
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "servicezuil",
+    "file": "servicezuil.glb",
+    "bytes": 31948,
+    "size_m": [
+      0.4399999976158142,
+      1.25,
+      0.3525000065565109
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "lichtmast",
+    "file": "lichtmast.glb",
+    "bytes": 30100,
+    "size_m": [
+      0.6649999767541885,
+      3.7474999666213993,
+      0.2800000011920929
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "slagboom",
+    "file": "slagboom.glb",
+    "bytes": 13316,
+    "size_m": [
+      3.6999999284744263,
+      1,
+      0.4000000059604645
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "camera",
+    "file": "camera.glb",
+    "bytes": 45388,
+    "size_m": [
+      0.6649999767541885,
+      3.7474999666213993,
+      0.42749999463558197
+    ],
+    "meshes": 5,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  }
+]

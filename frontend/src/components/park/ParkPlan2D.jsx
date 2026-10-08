@@ -1,0 +1,18 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { constrainPosition } from './parkData';
+
+export const ParkPlan2D = ({project,selected,onSelect,onChange,pending,onPlace,calibration,onCalibratePoint,children,grid}) => {
+  const wrap=useRef(null),canvas=useRef(null),drag=useRef(null);const [scale,setScale]=useState(1),[moving,setMoving]=useState(null);
+  useEffect(()=>{const resize=()=>setScale(Math.min((wrap.current.clientWidth-48)/project.canvas_w,(wrap.current.clientHeight-60)/project.canvas_h));const obs=new ResizeObserver(resize);obs.observe(wrap.current);resize();return()=>obs.disconnect();},[project.canvas_w,project.canvas_h]);
+  const pt=ev=>{const r=canvas.current.getBoundingClientRect();return{x:(ev.clientX-r.left)/scale,y:(ev.clientY-r.top)/scale};};
+  const start=(ev,el)=>{ev.stopPropagation();if(calibration.active){onCalibratePoint(pt(ev));return;}if(pending){onPlace(pending,pt(ev));return;}onSelect(el.id);if(el.locked)return;const point=pt(ev);drag.current={el,x:point.x-el.x,y:point.y-el.y};ev.currentTarget.setPointerCapture(ev.pointerId);};
+  const move=ev=>{if(!drag.current)return;const p=pt(ev),d=drag.current;setMoving({id:d.el.id,...constrainPosition(d.el,p.x-d.x,p.y-d.y,project)});};
+  const end=()=>{if(moving)onChange(moving.id,{x:moving.x,y:moving.y});drag.current=null;setMoving(null);};
+  return <div ref={wrap} className="pb-plan-wrap" data-testid="pb-2d-stage"><div style={{width:project.canvas_w*scale,height:project.canvas_h*scale}} className="pb-plan-frame">
+    <div ref={canvas} className="pb-plan-canvas" data-testid="pb-canvas" style={{width:project.canvas_w,height:project.canvas_h,transform:`scale(${scale})`,backgroundImage:project.base_image&&project.show_base_plan!==false?`url(${project.base_image})`:grid?'linear-gradient(#64785520 1px,transparent 1px),linear-gradient(90deg,#64785520 1px,transparent 1px)':'none',backgroundSize:project.base_image&&project.show_base_plan!==false?'100% 100%':`${1/project.scale_m_per_px}px ${1/project.scale_m_per_px}px`,cursor:calibration.active||pending?'crosshair':'default'}}
+      onPointerDown={ev=>{const p=pt(ev);if(calibration.active)onCalibratePoint(p);else if(pending)onPlace(pending,p);else onSelect(null);}} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
+      {project.elements.map(el=><div key={el.id} tabIndex={0} role="button" aria-label={el.label} onKeyDown={ev=>{if(ev.key==='Enter')onSelect(el.id);}} onPointerDown={ev=>start(ev,el)} data-testid={`pb-el-${el.id}`} className={`pb-plan-item ${selected===el.id?'selected':''}`}
+        style={{left:moving?.id===el.id?moving.x:el.x,top:moving?.id===el.id?moving.y:el.y,width:el.w_m/project.scale_m_per_px,height:el.h_m/project.scale_m_per_px,transform:`rotate(${el.rotation||0}deg)`,background:el.color||'#8d9e7b',borderRadius:el.type_key==='vijver'?'45%':el.categorie==='groen'?'40%':2}}><span>{el.label}</span></div>)}
+      {calibration.active&&<svg className="pb-calibration-svg" width={project.canvas_w} height={project.canvas_h}>{calibration.p1&&<circle cx={calibration.p1.x} cy={calibration.p1.y} r="5" fill="#d89e45"/>}{calibration.p2&&<circle cx={calibration.p2.x} cy={calibration.p2.y} r="5" fill="#d89e45"/>}{calibration.p1&&calibration.p2&&<line x1={calibration.p1.x} y1={calibration.p1.y} x2={calibration.p2.x} y2={calibration.p2.y} stroke="#d89e45" strokeWidth="3" strokeDasharray="5 4"/>}</svg>}
+    </div></div>{children}</div>;
+};

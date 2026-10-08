@@ -1,0 +1,67 @@
+{
+  "summary": "Executed backend + frontend ParkBuilder regression on public preview URL for scoped 3D-builder changes. Backend API suite passed (7/7). Frontend core flows (example adoption, place/select/duplicate/lock, 2D-3D sync, presentation mode, DXF import/layers, oversized file rejection, confirm-cancel) are working, with two visual/behavioral issues found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ParkBuilder overview camera framing",
+        "issue": "Overview framing is too tight; lower terrain corner is clipped on desktop (confirmed visually at 1920-width runs).",
+        "selector": "[data-testid='pb-camera-iso'], [data-testid='pb-webgl-canvas']",
+        "priority": "HIGH"
+      },
+      {
+        "component": "Camperplaats model scaling",
+        "issue": "Camperplaats appears flattened/almost 2D in sample park because palette height_m is very low for a real caravan model.",
+        "selector": "[data-testid='pb-add-camperplaats'], [data-testid='pb-webgl-canvas']",
+        "priority": "HIGH"
+      },
+      {
+        "component": "Locked object keyboard delete interaction",
+        "issue": "When Delete is pressed on a locked selected object, object is not removed (correct) but selection/inspector clears unexpectedly.",
+        "selector": "[data-testid='pb-lock'], [data-testid='pb-delete']",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "ParkBuilder 3D stage (desktop)",
+        "issues": [
+          "Current overview composition crops part of terrain footprint; presentation framing feels too close."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration54_park_builder_scope.py",
+    "/app/test_reports/pytest/pytest_results_iter54.xml",
+    "/root/.emergent/automation_output/20261008_074832/console_20261008_074832.log",
+    "/root/.emergent/automation_output/20261008_075139/console_20261008_075139.log"
+  ],
+  "action_items": [
+    "Adjust overview camera fit distance/framing logic so full terrain is visible on desktop/mobile without clipping.",
+    "Increase camperplaats default height_m (backend palette and/or sample data) to match actual 3D caravan proportions.",
+    "Keep locked-object selection stable when Delete/Backspace is pressed (ignore delete shortcut if locked)."
+  ],
+  "critical_code_review_comments": [
+    "Backend validation and BSON guard are correctly implemented; no ObjectId leakage observed in project endpoints.",
+    "ParkBuilder testid coverage is strong and unique for new controls (duplicate check returned 0 conflicts).",
+    "Console repeatedly warns about multiple Three.js instances (pre-existing warning); monitor bundle/import boundaries to avoid runtime drift."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration54_park_builder_scope.py",
+    "/app/test_reports/iteration_54.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "88%"
+  },
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Public URL used: https://lease-simulator.preview.emergentagent.com/?flow=recreatie. Verified: preview mode shows 48/48 models loaded; explicit 'Gebruik dit voorbeeld' adoption required; no silent overwrite (replace confirm + cancel preserved plan); placement cancel via Escape works; place/select/duplicate/lock shortcuts work; Ctrl+D does not duplicate while typing in project name input; 2D drag updates 3D inspector coordinates; presentation enter/exit with Escape works; canvas PNG export path returns nonblank data URL; DXF import + layer toggle works; >8MB upload is rejected non-destructively with Dutch error toast; mobile 390 width had no horizontal overflow in tested state.",
+  "rca of the issue": "(1) Clipped overview likely from fit distance constant being too aggressive for current terrain aspect ratio and camera offset. (2) Flattened camperplaats is caused by data mismatch: realistic caravan mesh is scaled with legacy low height_m value (~0.1), compressing Y-scale. (3) Locked delete UX side-effect occurs because keyboard handler always triggers removeEl(selId), and removeEl clears selId even when locked object is retained."
+}

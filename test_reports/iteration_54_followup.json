@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-08",
+  "type": "Main-agent verification after iteration 54 findings",
+  "fixes": [
+    {"issue": "Overview clips terrain", "fix": "Fit camera using projected 3D bounding-box corners, vertical FOV, viewport aspect and reserved toolbar space rather than fixed distance", "verified": true},
+    {"issue": "Flattened caravan", "fix": "New camperplaats palette objects use height_m 2.6 instead of legacy footprint height 0.1", "verified": true},
+    {"issue": "Delete clears locked selection", "fix": "removeEl returns before any history/selection mutation when object is locked", "verified": true}
+  ],
+  "backend": {"command": "python -m pytest /app/backend/tests/test_iteration54_park_builder_scope.py -q", "result": "7 passed in 3.95s"},
+  "browser": {
+    "caravan_height_m": 2.6,
+    "locked_delete_and_backspace": "Object count stays 48 and same inspector stays selected",
+    "presentation_escape": "Returns to editor with layout retained",
+    "pixel_framing_checks": [
+      {"viewport_width": 320, "canvas": [320,706], "content_bounds": [18,285,306,450], "non_background_samples": 2595, "pass": true},
+      {"viewport_width": 768, "canvas": [768,728], "content_bounds": [102,237,675,588], "non_background_samples": 10691, "pass": true},
+      {"viewport_width": 1024, "canvas": [1024,728], "content_bounds": [177,219,861,648], "non_background_samples": 15629, "pass": true},
+      {"viewport_width": 1440, "canvas": [1440,728], "content_bounds": [387,219,1071,648], "non_background_samples": 15622, "pass": true},
+      {"viewport_width": 1920, "canvas": [1920,728], "content_bounds": [627,219,1311,648], "non_background_samples": 15622, "pass": true}
+    ],
+    "horizontal_document_overflow": "None at all five tested widths",
+    "final_desktop_screenshot": "/tmp/park-builder-corrected.jpg"
+  },
+  "remaining_reported_functional_bugs": [],
+  "limitations": ["New local models are authored architectural concepts, not supplier-accurate digital twins", "Generic legacy custom objects without a supported model still use a volume", "Existing unrelated multiple-Three.js warning remains", "Visual acceptance by the user is still pending"]
+}

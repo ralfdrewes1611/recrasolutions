@@ -7,10 +7,11 @@ import os
 import uuid
 import logging
 from datetime import datetime, timezone
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 from motor.motor_asyncio import AsyncIOMotorClient
+from bson import BSON
 
 logger = logging.getLogger("park_builder")
 park_router = APIRouter(prefix="/park-builder", tags=["Park Builder"])
@@ -38,7 +39,7 @@ BUILDING_TYPES = [
     {"key": "receptie", "label": "Receptie", "categorie": "gebouw", "w_m": 8, "h_m": 6, "height_m": 3.5, "color": "#334155"},
     {"key": "zwembad", "label": "Zwembad", "categorie": "gebouw", "w_m": 12, "h_m": 6, "height_m": 0.4, "color": "#38bdf8"},
     {"key": "techniek_ruimte", "label": "Technische ruimte", "categorie": "gebouw", "w_m": 4, "h_m": 3, "height_m": 2.8, "color": "#64748b"},
-    {"key": "camperplaats", "label": "Camperplaats", "categorie": "gebouw", "w_m": 8, "h_m": 5, "height_m": 0.1, "color": "#a3a380"},
+    {"key": "camperplaats", "label": "Kampeerplaats met caravan", "categorie": "gebouw", "w_m": 8, "h_m": 5, "height_m": 2.6, "color": "#a3a380"},
 ]
 
 TECHNIEK_TYPES = [
@@ -67,6 +68,38 @@ LEVERANCIER_TYPES = [
     {"key": "speeltoestel", "label": "Speeltoestel", "categorie": "meubilair", "w_m": 4, "h_m": 4, "height_m": 3, "color": "#f97316", "leverancier": ""},
     {"key": "boom", "label": "Boom / groen", "categorie": "groen", "w_m": 2, "h_m": 2, "height_m": 4, "color": "#16a34a"},
     {"key": "custom", "label": "Eigen product", "categorie": "custom", "w_m": 3, "h_m": 3, "height_m": 2, "color": "#9ca3af", "leverancier": "Leverancier gezocht"},
+]
+
+# Local authored concept models. Supplier matches do not imply a supplier-accurate BIM asset.
+MODEL_MAP = {
+    "chalet": "lodge-terras", "sanitair": "sanitair-unit", "horeca": "receptie", "receptie": "receptie",
+    "techniek_ruimte": "sanitair-unit", "camperplaats": "camperplaats", "hottub": "wellness-hottub",
+    "speeltoestel": "speeltoestel", "boom": "loofboom", "camera": "camera", "wifi_ap": "lichtmast",
+    "sensor_temp": "servicezuil", "sensor_energie": "servicezuil", "sensor_water": "servicezuil",
+    "laadpaal": "servicezuil", "slagboom": "slagboom", "lichtmast": "lichtmast", "sfeerlicht": "lichtmast", "afvalpunt": "servicezuil",
+}
+for _item in BUILDING_TYPES + TECHNIEK_TYPES + LEVERANCIER_TYPES:
+    if _item["key"] in MODEL_MAP:
+        _item["model_glb"] = f'/park/models/{MODEL_MAP[_item["key"]]}.glb'
+BUILDING_TYPES.extend([
+    {"key": "lodge_kap", "label": "Lodge met zadeldak", "categorie": "gebouw", "w_m": 9, "h_m": 7, "height_m": 4.5, "color": "#aa9578", "model_glb": "/park/models/chalet-kap.glb"},
+    {"key": "glamping", "label": "Glamping safaritent", "categorie": "gebouw", "w_m": 6.5, "h_m": 7.4, "height_m": 4, "color": "#b6b099", "model_glb": "/park/models/glamping-tent.glb"},
+])
+WELLNESS_TYPES = [
+    {"key": "hottub", "label": "Hottub met vlonder", "categorie": "wellness", "w_m": 3, "h_m": 3, "height_m": 1.2, "color": "#71989a", "model_glb": "/park/models/wellness-hottub.glb"},
+    {"key": "sauna", "label": "Barrel sauna", "categorie": "wellness", "w_m": 3.7, "h_m": 4.2, "height_m": 3.8, "color": "#aa9578", "model_glb": "/park/models/barrel-sauna.glb"},
+    {"key": "zwembad", "label": "Zwembad", "categorie": "wellness", "w_m": 12, "h_m": 6, "height_m": .15, "color": "#629f9d"},
+    {"key": "picknicktafel", "label": "Picknicktafel", "categorie": "meubilair", "w_m": 2, "h_m": 1.8, "height_m": .92, "color": "#a69478", "model_glb": "/park/models/picknicktafel.glb"},
+]
+LANDSCAPE_TYPES = [
+    {"key": "weg", "label": "Parkweg · asfalt", "categorie": "terrein", "w_m": 5, "h_m": 20, "height_m": .07, "color": "#7f8380"},
+    {"key": "pad", "label": "Wandelpad · halfverhard", "categorie": "terrein", "w_m": 2, "h_m": 12, "height_m": .045, "color": "#c2bba5"},
+    {"key": "terras", "label": "Terras · bestrating", "categorie": "terrein", "w_m": 6, "h_m": 4, "height_m": .06, "color": "#c3c2b6"},
+    {"key": "vijver", "label": "Natuurlijke vijver", "categorie": "terrein", "w_m": 12, "h_m": 8, "height_m": .025, "color": "#6eaaa5"},
+    {"key": "grasveld", "label": "Grasveld", "categorie": "terrein", "w_m": 10, "h_m": 8, "height_m": .015, "color": "#8b9e75"},
+    {"key": "boom", "label": "Loofboom", "categorie": "groen", "w_m": 4, "h_m": 4, "height_m": 5.4, "color": "#779663", "model_glb": "/park/models/loofboom.glb"},
+    {"key": "den", "label": "Den", "categorie": "groen", "w_m": 3.5, "h_m": 3.5, "height_m": 6.3, "color": "#5c7952", "model_glb": "/park/models/den.glb"},
+    {"key": "haag", "label": "Groene haag", "categorie": "groen", "w_m": 4, "h_m": 1.2, "height_m": 1.5, "color": "#6c8759", "model_glb": "/park/models/haag.glb"},
 ]
 
 
@@ -107,7 +140,7 @@ SUPPLIER_MATCH_CAT = {
 
 # ─── Models ─────────────────────────────────────────────────────
 class Element(BaseModel):
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     type_key: str
     label: str = ""
@@ -115,31 +148,47 @@ class Element(BaseModel):
     leverancier: str = ""
     x: float = 100          # px op canvas
     y: float = 100
-    w_m: float = 4          # afmeting in meters
-    h_m: float = 4
-    height_m: float = 3
+    w_m: float = Field(default=4, gt=0, le=1000)
+    h_m: float = Field(default=4, gt=0, le=1000)
+    height_m: float = Field(default=3, gt=0, le=1000)
     rotation: float = 0
     color: str = "#8B5E3C"
     model_glb: str = ""
+    finish: Literal["natural", "sand", "dark"] = "natural"
+    locked: bool = False
 
 
 class Project(BaseModel):
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
     name: str = "Nieuw park"
     base_image: str = ""            # data-url of URL van plattegrond/luchtfoto
-    scale_m_per_px: float = 0.1     # meters per pixel
-    canvas_w: int = 1200
-    canvas_h: int = 700
-    elements: List[Element] = []
+    scale_m_per_px: float = Field(default=0.1, gt=0, le=1000)
+    canvas_w: int = Field(default=1200, ge=1, le=16000)
+    canvas_h: int = Field(default=700, ge=1, le=16000)
+    elements: List[Element] = Field(default_factory=list, max_length=2000)
     dxf: Optional[Dict[str, Any]] = None          # {bbox:{minX,minY,maxX,maxY}, disp, polylines:[{layer,rgb,vertices}]}
     dxf_layers: Dict[str, bool] = {}
     dxf_walls: bool = True
     dxf_wall_height: float = 2.6
+    terrain_style: Literal["grass", "sand"] = "grass"
+    show_base_plan: bool = True
+    snap_m: float = Field(default=0.5, ge=0, le=10)
+
+
+class StoredProject(Project):
+    id: str
+    created_at: str
+    updated_at: str
+
+
+def check_document_size(document):
+    if len(BSON.encode(document)) > 14 * 1024 * 1024:
+        raise HTTPException(413, "Dit plan is te groot om op te slaan. Verminder de DXF-geometrie of afbeeldingsgrootte.")
 
 
 @park_router.get("/palette")
 async def get_palette():
-    return {"gebouwen": BUILDING_TYPES, "techniek": TECHNIEK_TYPES, "leveranciers": LEVERANCIER_TYPES}
+    return {"gebouwen": BUILDING_TYPES, "techniek": TECHNIEK_TYPES, "leveranciers": LEVERANCIER_TYPES, "wellness": WELLNESS_TYPES, "landschap": LANDSCAPE_TYPES}
 
 
 @park_router.get("/supplier-suggestions")
@@ -158,7 +207,7 @@ async def list_projects():
     return docs
 
 
-@park_router.get("/projects/{project_id}")
+@park_router.get("/projects/{project_id}", response_model=StoredProject)
 async def get_project(project_id: str):
     db = get_db()
     doc = await db.park_projects.find_one({"id": project_id}, {"_id": 0})
@@ -167,22 +216,24 @@ async def get_project(project_id: str):
     return doc
 
 
-@park_router.post("/projects")
+@park_router.post("/projects", response_model=StoredProject)
 async def create_project(project: Project):
     db = get_db()
     doc = {"id": str(uuid.uuid4()), **project.model_dump(), "created_at": _now(), "updated_at": _now()}
+    check_document_size(doc)
     await db.park_projects.insert_one(doc)
     doc.pop("_id", None)
     return doc
 
 
-@park_router.put("/projects/{project_id}")
+@park_router.put("/projects/{project_id}", response_model=StoredProject)
 async def update_project(project_id: str, project: Project):
     db = get_db()
-    existing = await db.park_projects.find_one({"id": project_id})
+    existing = await db.park_projects.find_one({"id": project_id}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Project niet gevonden")
     update = {**project.model_dump(), "updated_at": _now()}
+    check_document_size({**existing, **update})
     await db.park_projects.update_one({"id": project_id}, {"$set": update})
     doc = await db.park_projects.find_one({"id": project_id}, {"_id": 0})
     return doc
