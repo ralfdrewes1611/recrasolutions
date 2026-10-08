@@ -4,12 +4,13 @@ import { AttractionArt } from './AttractionArt';
 import { euros, FEC_COLORS } from './fecPlan';
 
 export const FecFinancials = ({ report, prefix = 'fec-live', showNote = true }) => <div className="fec-financials" data-testid={`${prefix}-financials`}>
-  <div className="fec-financial-heading"><span className="fec-eyebrow">INDICATIEVE BUSINESSCASE</span><span className="fec-live-dot" /></div>
+  <div className="fec-financial-heading"><span className="fec-eyebrow">{report?.financials_complete===false?'BEKENDE SUBTOTALEN':'INDICATIEVE BUSINESSCASE'}</span><span className="fec-live-dot" /></div>
+  {report?.financials_complete===false&&<p role="alert" data-testid={`${prefix}-incomplete`}>Onvolledig: prijs en omzet op aanvraag voor {report.unpriced_products.join(', ')}. Onbekende bedragen zijn niet nul.</p>}
   <dl>
     <div><dt>Investering incl. installatie</dt><dd data-testid={`${prefix}-investment`}>{euros(report?.total_investment)}</dd></div>
     <div><dt>Omzet per maand</dt><dd data-testid={`${prefix}-revenue`}>{euros(report?.total_monthly_revenue)}</dd></div>
-    <div className="fec-net-result"><dt>Operationeel resultaat / mnd</dt><dd className={report?.net_operating_monthly < 0 ? 'is-negative' : ''} data-testid={`${prefix}-net`}>{euros(report?.net_operating_monthly)}</dd></div>
-    <div className="fec-payback-row"><dt>Terugverdientijd op resultaat</dt><dd data-testid={`${prefix}-payback`}>{report ? report.payback_months >= 999 ? 'Niet rendabel' : `${report.payback_months.toLocaleString('nl-NL')} mnd` : '—'}</dd></div>
+    <div className="fec-net-result"><dt>Operationeel resultaat / mnd</dt><dd className={report?.net_operating_monthly < 0 ? 'is-negative' : ''} data-testid={`${prefix}-net`}>{report?.financials_complete===false?'Onbekend':euros(report?.net_operating_monthly)}</dd></div>
+    <div className="fec-payback-row"><dt>Terugverdientijd op resultaat</dt><dd data-testid={`${prefix}-payback`}>{report?.financials_complete===false?'Onbekend':report ? report.payback_months >= 999 ? 'Niet rendabel' : `${report.payback_months.toLocaleString('nl-NL')} mnd` : '—'}</dd></div>
   </dl>
   {showNote && <p data-testid={`${prefix}-assumptions`}>{report ? `${report.occupancy_pct}% bezetting · ${euros(report.total_opex_monthly)} kosten/mnd. Exclusief financiering en belasting; geen rendementsbelofte.` : 'Nog geen berekening. Plaats attracties voor je businesscase.'}</p>}
 </div>;

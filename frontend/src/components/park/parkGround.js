@@ -5,10 +5,11 @@ export const buildParkGround = (project, onError) => {
   const group = new T.Group(), sc = project.scale_m_per_px, w = project.canvas_w * sc, d = project.canvas_h * sc;
   const map = project.base_image && !project.dxf && project.show_base_plan !== false
     ? new T.TextureLoader().load(project.base_image, t => { t.colorSpace = T.SRGBColorSpace; }, undefined, () => onError?.('De eigen ondergrond kon niet worden geladen.'))
-    : parkTexture(project.dxf && project.show_base_plan !== false ? 'pavers' : project.terrain_style === 'sand' ? 'sand' : 'grass').clone();
+    : parkTexture(project.terrain_style==='indoor'||project.dxf && project.show_base_plan !== false ? 'pavers' : project.terrain_style === 'sand' ? 'sand' : 'grass').clone();
   if (!(project.base_image && !project.dxf && project.show_base_plan !== false)) map.repeat.set(w / 5, d / 5);
   const ground = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ map, color: '#ffffff', roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; group.add(ground);
+  if(project.terrain_style==='indoor'&&!project.dxf){const h=project.ceiling_height_m||5,mat=new T.MeshStandardMaterial({color:'#c4cbc9',roughness:.85});const back=new T.Mesh(new T.BoxGeometry(w,h,.16),mat),side=new T.Mesh(new T.BoxGeometry(.16,h,d),mat);back.position.set(0,h/2,-d/2);side.position.set(-w/2,h/2,0);group.add(back,side);}
   const base = new T.Mesh(new T.BoxGeometry(w, .4, d), new T.MeshStandardMaterial({ color: '#b4b29e', roughness: 1 })); base.position.y = -.21; group.add(base);
   if (project.dxf && project.show_base_plan !== false) {
     const dx = project.dxf, units = sc * dx.disp;

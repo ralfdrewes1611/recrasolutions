@@ -1,5 +1,293 @@
 [
   {
+    "name": "pitch-motorhome",
+    "file": "pitch-motorhome.glb",
+    "bytes": 150248,
+    "size_m": [
+      10,
+      2.8599998944252727,
+      10
+    ],
+    "meshes": 10,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "pitch-camping",
+    "file": "pitch-camping.glb",
+    "bytes": 188104,
+    "size_m": [
+      10,
+      2.654999970719218,
+      10
+    ],
+    "meshes": 11,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "sanitary-single",
+    "file": "sanitary-single.glb",
+    "bytes": 79236,
+    "size_m": [
+      3.059999942779541,
+      2.8900000378489494,
+      3.257499933242798
+    ],
+    "meshes": 11,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "sanitary-duo",
+    "file": "sanitary-duo.glb",
+    "bytes": 116876,
+    "size_m": [
+      4.059999942779541,
+      2.8900000378489494,
+      3.257499933242798
+    ],
+    "meshes": 11,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "sanitary-quad",
+    "file": "sanitary-quad.glb",
+    "bytes": 245184,
+    "size_m": [
+      6.083999872207642,
+      2.8900000378489494,
+      5.434999942779541
+    ],
+    "meshes": 11,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "pod-compact",
+    "file": "pod-compact.glb",
+    "bytes": 415628,
+    "size_m": [
+      3.4342379570007324,
+      3.6096190735697746,
+      5.8145623207092285
+    ],
+    "meshes": 6,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "pod-family",
+    "file": "pod-family.glb",
+    "bytes": 596368,
+    "size_m": [
+      4.534237861633301,
+      3.6096190735697746,
+      8.014562129974365
+    ],
+    "meshes": 6,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "outdoor-shower",
+    "file": "outdoor-shower.glb",
+    "bytes": 44024,
+    "size_m": [
+      1.5139999985694885,
+      2.3799999244511127,
+      1.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-battle-square",
+    "file": "fec-battle-square.glb",
+    "bytes": 603620,
+    "size_m": [
+      4,
+      2.7999999761581424,
+      5
+    ],
+    "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-shuffle",
+    "file": "fec-shuffle.glb",
+    "bytes": 106092,
+    "size_m": [
+      4.739999771118164,
+      1.6900000565499067,
+      1.7999999523162842
+    ],
+    "meshes": 8,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-formula",
+    "file": "fec-formula.glb",
+    "bytes": 126440,
+    "size_m": [
+      4,
+      1.7599999897927046,
+      3
+    ],
+    "meshes": 8,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-mission-floor",
+    "file": "fec-mission-floor.glb",
+    "bytes": 89068,
+    "size_m": [
+      5,
+      2.7999999516457317,
+      5
+    ],
+    "meshes": 7,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-mission-laser",
+    "file": "fec-mission-laser.glb",
+    "bytes": 159540,
+    "size_m": [
+      5,
+      2.7999999516457317,
+      6
+    ],
+    "meshes": 6,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-kart-s",
+    "file": "fec-kart-s.glb",
+    "bytes": 666560,
+    "size_m": [
+      30,
+      0.8050000064820051,
+      20
+    ],
+    "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-kart-m",
+    "file": "fec-kart-m.glb",
+    "bytes": 666588,
+    "size_m": [
+      50,
+      0.8050000064820051,
+      30
+    ],
+    "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-kart-xl",
+    "file": "fec-kart-xl.glb",
+    "bytes": 666572,
+    "size_m": [
+      70,
+      0.8050000064820051,
+      45
+    ],
+    "meshes": 9,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-arcade",
+    "file": "fec-arcade.glb",
+    "bytes": 113316,
+    "size_m": [
+      3,
+      1.7400000088661909,
+      2
+    ],
+    "meshes": 7,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-hockey",
+    "file": "fec-hockey.glb",
+    "bytes": 37912,
+    "size_m": [
+      2.5,
+      1.0275000327080488,
+      1.600000023841858
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-vr",
+    "file": "fec-vr.glb",
+    "bytes": 81364,
+    "size_m": [
+      5,
+      2.555000066757202,
+      4
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-wall",
+    "file": "fec-wall.glb",
+    "bytes": 30384,
+    "size_m": [
+      6,
+      2.7999999516457317,
+      5
+    ],
+    "meshes": 5,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-ballpit",
+    "file": "fec-ballpit.glb",
+    "bytes": 764488,
+    "size_m": [
+      6,
+      2.7999999516457317,
+      5
+    ],
+    "meshes": 6,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-softplay",
+    "file": "fec-softplay.glb",
+    "bytes": 68512,
+    "size_m": [
+      6,
+      2.7999999516457317,
+      5
+    ],
+    "meshes": 6,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-trampoline",
+    "file": "fec-trampoline.glb",
+    "bytes": 42220,
+    "size_m": [
+      6,
+      2.7999999516457317,
+      5
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "fec-cafe",
+    "file": "fec-cafe.glb",
+    "bytes": 104292,
+    "size_m": [
+      6,
+      1.580000042244792,
+      4
+    ],
+    "meshes": 8,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "lodge-terras",
     "file": "lodge-terras.glb",
     "bytes": 498660,

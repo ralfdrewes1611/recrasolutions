@@ -1,0 +1,42 @@
+{
+  "summary": "Executed backend + frontend regression for mode-split ParkBuilder (camping/chalet/fec), FEC incomplete economics, and project-scoped supplier products on public preview URL. Backend pytest passed 5/5; UI flows passed across camping/chalet/fec including save/reload, sanitary links, FEC builder bridge, unknown-pricing UI, responsive overflow checks, and custom-product placement persistence.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration55_builder_modes.py",
+    "/app/test_reports/pytest/pytest_results_iter55.xml",
+    "/root/.emergent/automation_output/20261008_090504/console_20261008_090504.log",
+    "/root/.emergent/automation_output/20261008_090743/console_20261008_090743.log",
+    "/root/.emergent/automation_output/20261008_090944/console_20261008_090944.log",
+    "/root/.emergent/automation_output/20261008_091040/console_20261008_091040.log"
+  ],
+  "action_items": [
+    "No blocking defects found in tested scope; proceed with optional broader exploratory tests only if new changes land.",
+    "Refactor very large frontend modules (FecWizard.jsx, ChaletWizard.jsx) into smaller components/hooks to reduce regression risk and improve maintainability."
+  ],
+  "critical_code_review_comments": [
+    "No ObjectId serialization leakage observed in tested project APIs.",
+    "FecWizard.jsx (~1061 lines) and ChaletWizard.jsx (~1001 lines) exceed maintainability threshold; split into focused modules.",
+    "Mode-scoped palette architecture is clean and consistent with shared-builder intent; catalog metadata fields persist correctly in API roundtrips."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration55_builder_modes.py",
+    "/app/test_reports/iteration_55.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "96%"
+  },
+  "seed_data_creation": "Created UI test projects with TEST_iter55_* names on public preview environment (camping/fec/custom-product scenarios).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Public URL tested: https://lease-simulator.preview.emergentagent.com. Verified: mode-scoped palette keys and mandatory products; GLB model URLs return 200; project mode isolation and 409 on incompatible updates; sanitary invalid links return 422; validate-product accepts local /park/models/*.glb and rejects private/non-https; FEC calculate-revenue and PDF show incomplete state for unpriced products (F1) without bogus ROI. UI verified for ?flow=camping-builder, ?flow=chalet-builder, ?flow=chalet, ?flow=fec, ?flow=fec-builder including example gating, sanitary duplicate/delete/undo, save/reload, embedded Chalet terrain tab persistence, FEC bridge reopen with rotation snap at 90°, unknown economics labels (Op aanvraag/Onbekend), and no horizontal overflow at 320/768/1024/1440.",
+  "rca of the issue": "No functional blocking issue reproduced in this iteration. One mid-run Playwright failure was test-script-only (invalid has_text usage with page.click) and not an application defect; rerun with locator-based selector passed."
+}

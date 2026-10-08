@@ -1,5 +1,28 @@
 .park-studio { --pb-ink:#304538; --pb-muted:#7f8c7a; --pb-line:#dce4d6; --pb-paper:#f8faf5; --pb-accent:#365840; color:var(--pb-ink); background:#eef1e8; height:100dvh; display:flex; flex-direction:column; overflow:hidden; width:100%; letter-spacing:0; }
 .park-studio * { box-sizing:border-box; letter-spacing:0; }
+.pb-palette-tabs { grid-template-columns:repeat(auto-fit,minmax(38px,1fr))!important; }
+.pb-relations { border-top:1px solid var(--pb-line);padding:14px 0;font-size:11px; }
+.pb-relations h3 { font-size:12px;font-weight:600;margin-bottom:8px; }
+.pb-relations p { margin-bottom:8px;line-height:1.6; }
+.pb-relations label { display:flex;align-items:center;gap:8px;margin:10px 0; }
+.pb-relations input[type=checkbox] { width:15px;height:15px;margin:0;flex-shrink:0; }
+.pb-relations select { max-width:100%;font-size:10px; }
+.pb-relations label:has(select) { display:block; }
+.pb-link-lines { position:absolute;inset:0;pointer-events:none;z-index:4; }
+.pb-source { display:block;font-size:11px;text-decoration:underline;margin:8px 0; }
+.pb-manage-products { display:flex;align-items:center;gap:7px;font-size:10px;margin-bottom:12px;text-decoration:underline; }
+.pb-library-bottom { max-height:42%;overflow:auto; }
+.pb-library-bottom .pb-number-pair label { display:block; }
+.pb-library-bottom .pb-number-pair input { width:100%; }
+.pb-product-dimensions { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0; }
+.pb-product-form label { font-size:12px;display:block; }
+.pb-product-form input { margin-top:5px; }
+.pb-product-form .pb-rights { display:flex;gap:8px;align-items:center;margin-top:18px; }
+.pb-custom-list>div { display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #dbe2d7;font-size:12px; }
+.pb-custom-list span { flex:1;min-width:0;overflow-wrap:anywhere; }
+.pb-supplier-render { width:100%;aspect-ratio:4/3;object-fit:contain;margin-top:12px; }
+.pb-product-form [role=alert] { color:#a33d35;margin-top:10px; }
+.park-studio[data-builder-mode=fec] .pb-plan-canvas { background-color:#d8ddda; }
 .park-studio button,.pb-dialog button { transition:background-color .18s,color .18s,border-color .18s; }
 .park-studio button:focus-visible { outline:2px solid #719564;outline-offset:2px; }
 .park-studio button:disabled { opacity:.35;cursor:not-allowed; }

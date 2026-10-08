@@ -60,6 +60,7 @@ class FecProductRevenue(BaseModel):
     monthly_revenue: float
     roi_months: float
     revenue_per_m2: float
+    pricing_status: str = "indicative"
 
 class FecRevenueReport(BaseModel):
     total_investment: float
@@ -80,6 +81,8 @@ class FecRevenueReport(BaseModel):
     all_products: List[FecProductRevenue]
     zone_summary: List[Dict[str, Any]]
     suggestions: List[Dict[str, str]]
+    financials_complete: bool = True
+    unpriced_products: List[str] = Field(default_factory=list)
 
 # ==================== FEC ZONE TYPES ====================
 
@@ -468,6 +471,30 @@ FEC_PRODUCTS = [
 ]
 
 
+from builder_catalog import FEC_EXPANSIONS
+
+
+def get_product_catalog():
+    return [{**p, "id": p.get("id", f"fec-{i}")} for i, p in enumerate(FEC_PRODUCTS + FEC_EXPANSIONS)]
+
+
+def resolve_fec_selections(selections):
+    catalog = {p["id"]: p for p in get_product_catalog()}
+    return [{"id": s["product_id"], "product": catalog[s["product_id"]], "quantity": max(1, min(1000, int(s.get("quantity", 1))))}
+            for s in selections if s.get("product_id") in catalog]
+
+
+def mark_custom_financials(report, data):
+    names = data.get("unpriced_custom_products", [])
+    if isinstance(names, list):
+        names = [name[:150] for name in names[:100] if isinstance(name, str) and name.strip()]
+        if names:
+            report.financials_complete = False
+            report.unpriced_products.extend(names)
+            report.payback_months = 999
+    return report
+
+
 # ==================== REVENUE ENGINE ====================
 
 # Realistische standaarden voor bezetting & operationele kosten (aanpasbaar in UI)
@@ -544,7 +571,7 @@ def calculate_fec_revenue(
         quantity = sel.get("quantity", 1)
 
         investment = (product["price_purchase"] + product["installation_cost"]) * quantity
-        lease = calc_lease_monthly(investment)
+        lease = calc_lease_monthly(investment) if product.get("pricing_status") != "on_request" else 0
         theo_daily = product["revenue_per_hour"] * operating_hours * quantity
         daily_rev = theo_daily * occ_frac
         monthly_rev = daily_rev * operating_days
@@ -567,6 +594,7 @@ def calculate_fec_revenue(
             monthly_revenue=round(monthly_rev),
             roi_months=roi_months,
             revenue_per_m2=rev_per_m2,
+            pricing_status=product.get("pricing_status", "indicative"),
         )
         all_products.append(entry)
         total_investment += investment
@@ -579,7 +607,7 @@ def calculate_fec_revenue(
     theoretical_monthly_revenue = round(theoretical_monthly_revenue)
     total_daily_revenue = round(total_daily_revenue)
 
-    top_performers = sorted(all_products, key=lambda x: -x.monthly_revenue)[:5]
+    top_performers = sorted([p for p in all_products if p.pricing_status != "on_request"], key=lambda x: -x.monthly_revenue)[:5]
     break_even = round(total_investment / total_monthly_revenue, 1) if total_monthly_revenue > 0 else 0
     total_footprint = sum(p.footprint_m2 for p in all_products)
     rev_per_m2 = round(total_monthly_revenue / total_footprint, 2) if total_footprint > 0 else 0
@@ -589,7 +617,8 @@ def calculate_fec_revenue(
     total_opex = sum(opex_breakdown.values())
     net_monthly = total_monthly_revenue - total_opex
     net_margin = round(net_monthly / total_monthly_revenue * 100, 1) if total_monthly_revenue > 0 else 0
-    payback = round(total_investment / net_monthly, 1) if net_monthly > 0 else 999
+    complete = all(p["product"].get("pricing_status") != "on_request" for p in products_selected)
+    payback = round(total_investment / net_monthly, 1) if net_monthly > 0 and complete else 999
 
     return FecRevenueReport(
         total_investment=total_investment,
@@ -609,6 +638,8 @@ def calculate_fec_revenue(
         all_products=all_products,
         zone_summary=[],
         suggestions=[],
+        financials_complete=all(p["product"].get("pricing_status") != "on_request" for p in products_selected),
+        unpriced_products=[p["product"]["name"] for p in products_selected if p["product"].get("pricing_status") == "on_request"],
     )
 
 
@@ -725,7 +756,7 @@ def generate_fec_recommendations(project_data: dict, products_selected: list) ->
 async def get_fec_products():
     """Return all FEC products with revenue, lease data and supplier contact."""
     products = []
-    for i, p in enumerate(FEC_PRODUCTS):
+    for p in get_product_catalog():
         monthly_rev = p["revenue_per_hour"] * 10 * 30
         investment = p["price_purchase"] + p["installation_cost"]
         website = p.get("website", "")
@@ -735,7 +766,6 @@ async def get_fec_products():
             if domain:
                 contact_email = f"info@{domain}"
         products.append({
-            "id": f"fec-{i}",
             **p,
             "contact_email": contact_email,
             "daily_revenue_10h": p["revenue_per_hour"] * 10,
@@ -809,19 +839,9 @@ async def calculate_revenue(data: dict):
     project_data = data.get("project", {})
     total_area = project_data.get("total_area_m2", 500)
 
-    # Map product IDs to actual products
-    mapped = []
-    for sel in products_selected:
-        pid = sel.get("product_id", "")
-        idx = pid.replace("fec-", "") if pid.startswith("fec-") else None
-        if idx is not None and idx.isdigit() and int(idx) < len(FEC_PRODUCTS):
-            mapped.append({
-                "id": pid,
-                "product": FEC_PRODUCTS[int(idx)],
-                "quantity": sel.get("quantity", 1),
-            })
+    mapped = resolve_fec_selections(products_selected)
 
-    report = calculate_fec_revenue(mapped, operating_hours, operating_days, occupancy, opex, total_area)
+    report = mark_custom_financials(calculate_fec_revenue(mapped, operating_hours, operating_days, occupancy, opex, total_area), data)
 
     # Add AI recommendations
     suggestions = generate_fec_recommendations(project_data, mapped)
@@ -842,19 +862,14 @@ async def generate_fec_pdf(data: dict):
     project = data.get("project", {})
     total_area = project.get("total_area_m2", 500)
 
-    mapped = []
-    for sel in products_selected:
-        pid = sel.get("product_id", "")
-        idx = pid.replace("fec-", "") if pid.startswith("fec-") else None
-        if idx is not None and idx.isdigit() and int(idx) < len(FEC_PRODUCTS):
-            mapped.append({
-                "id": pid,
-                "product": FEC_PRODUCTS[int(idx)],
-                "quantity": sel.get("quantity", 1),
-            })
+    mapped = resolve_fec_selections(products_selected)
 
-    report = calculate_fec_revenue(mapped, operating_hours, operating_days, occupancy, opex, total_area)
+    report = mark_custom_financials(calculate_fec_revenue(mapped, operating_hours, operating_days, occupancy, opex, total_area), data)
     suggestions = generate_fec_recommendations(project, mapped)
+    if not report.financials_complete:
+        from html import escape
+        rows = "".join(f"<tr><td>{escape(p.product_name)}</td><td>{p.footprint_m2:g} m²</td><td>{'Op aanvraag' if p.pricing_status == 'on_request' else f'€ {p.investment:,.0f}'}</td></tr>" for p in report.all_products)
+        return {"html": f"<!doctype html><html lang='nl'><meta charset='utf-8'><title>FEC Business Case</title><body><h1>FEC Business Case · onvolledig</h1><p>Investering, omzet en terugverdientijd kunnen nog niet volledig worden berekend. Prijs en exploitatiegegevens ontbreken voor: {escape(', '.join(report.unpriced_products))}.</p><table><tr><th>Product</th><th>Ruimte</th><th>Investering</th></tr>{rows}</table><p>Bekend investeringssubtotaal: € {report.total_investment:,.0f}. Onbekende bedragen zijn niet nul. Conceptmaten en veiligheid afstemmen met leverancier.</p></body></html>"}
 
     products_html = ""
     for p in report.all_products:

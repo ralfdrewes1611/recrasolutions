@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import {
@@ -37,6 +37,8 @@ export function ChaletWizard({ onBack, onRoadmap }) {
   const [suppliers, setSuppliers] = useState([]);
   const [selectedModel, setSelectedModel] = useState(null);
   const [activeTab, setActiveTab] = useState('plattegrond');
+  const builderDrafts=useRef({});
+  const [showOutdoorBuilder,setShowOutdoorBuilder]=useState(false);
   const [selectedStijl, setSelectedStijl] = useState('modern');
   const [imageIndex, setImageIndex] = useState(0);
   const [upgradeSelections, setUpgradeSelections] = useState({});
@@ -124,6 +126,8 @@ export function ChaletWizard({ onBack, onRoadmap }) {
   const chaletCount = models.filter(m => m.categorie === 'chalet').length;
   const glampingCount = models.filter(m => m.categorie === 'glamping').length;
 
+  if(showOutdoorBuilder)return <ParkBuilder mode="chalet" bron="chalet" initialProject={builderDrafts.current.general} onProjectChange={p=>{builderDrafts.current.general=p;}} onBack={()=>setShowOutdoorBuilder(false)}/>;
+
   return (
     <>
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#FDF9ED]" data-testid="chalet-wizard">
@@ -138,6 +142,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
           <span className="text-[#70C26C] text-sm font-semibold">Verblijf & Wellness</span>
         </div>
         <div className="flex items-center gap-2">
+          <button onClick={()=>setShowOutdoorBuilder(true)} className="text-xs px-3 py-1.5 rounded-full text-white flex items-center gap-1" data-testid="chalet-open-builder"><Map size={14}/>Buiteninrichter 3D</button>
           <button onClick={() => setShowSubsidy(!showSubsidy)}
             className={`text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-all ${showSubsidy ? 'bg-[#f59e0b] text-white font-bold' : 'text-white/70 hover:text-white'}`}
             data-testid="chalet-subsidy-btn">
@@ -380,7 +385,7 @@ export function ChaletWizard({ onBack, onRoadmap }) {
                   const seed = [{ type_key: 'chalet', label: selectedModel.name, categorie: 'gebouw', leverancier: selectedModel.supplier_name || '', w_m: w, h_m: h, height_m: 3.2, color: '#8B5E3C', locked_seed: true }];
                   return (
                     <div className="h-full min-h-[75vh]">
-                      <ParkBuilder embedded seedElements={seed} bron="chalet" contextLabel={selectedModel.name} key={selectedModel.id} />
+                      <ParkBuilder mode="chalet" embedded initialProject={builderDrafts.current[selectedModel.id]} onProjectChange={p=>{builderDrafts.current[selectedModel.id]=p;}} seedElements={seed} bron="chalet" contextLabel={selectedModel.name} key={selectedModel.id} />
                     </div>
                   );
                 })()}

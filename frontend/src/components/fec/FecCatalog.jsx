@@ -25,7 +25,7 @@ export const FecCatalog = ({ products, selected, category, setCategory, search, 
           <div className="fec-product-drawing"><AttractionArt product={product} testId={`fec-catalog-art-${product.id}`} /></div>
           <div><small data-testid={`fec-product-supplier-${product.id}`}>{product.supplier}</small><h3 data-testid={`fec-product-name-${product.id}`}>{product.name}</h3><span data-testid={`fec-product-footprint-${product.id}`}>{product.footprint_m2} m² <span className="fec-product-separator">/</span> {FEC_LABELS[product.category]}</span></div><ChevronRight size={14} />
         </button>
-        <div className="fec-product-bottom"><span data-testid={`fec-product-price-${product.id}`}>{euros(product.price_purchase)}<small>excl. installatie</small></span>
+        <div className="fec-product-bottom"><span data-testid={`fec-product-price-${product.id}`}>{product.pricing_status==='on_request'?'Op aanvraag':euros(product.price_purchase)}<small>{product.pricing_status==='on_request'?'concept · maten indicatief':'excl. installatie'}</small></span>
           {quantity ? <div className="fec-quantity"><button title="Verwijder één" onClick={() => onRemove(product.id)} data-testid={`fec-product-remove-${product.id}`}><Minus size={14} /></button><b data-testid={`fec-product-qty-${product.id}`}>{quantity}</b><button title="Plaats nog één" onClick={() => onAdd(product.id)} data-testid={`fec-product-place-more-${product.id}`}><Plus size={14} /></button></div>
             : <button className="fec-add-button" onClick={() => onAdd(product.id)} data-testid={`fec-product-place-${product.id}`}><Plus size={14} /> Plaatsen</button>}
         </div>

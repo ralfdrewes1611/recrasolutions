@@ -9,9 +9,11 @@ import logging
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any, Literal
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, model_validator
 from motor.motor_asyncio import AsyncIOMotorClient
 from bson import BSON
+from builder_product_schema import BuilderCatalogProduct
+from builder_catalog import scoped_palette
 
 logger = logging.getLogger("park_builder")
 park_router = APIRouter(prefix="/park-builder", tags=["Park Builder"])
@@ -154,8 +156,22 @@ class Element(BaseModel):
     rotation: float = 0
     color: str = "#8B5E3C"
     model_glb: str = ""
+    render_url: str = ""
     finish: Literal["natural", "sand", "dark"] = "natural"
     locked: bool = False
+    catalog_id: str = ""
+    catalog_version: int = 1
+    asset_origin: str = "concept"
+    dimension_status: str = "indicative"
+    source_urls: List[str] = Field(default_factory=list)
+    spec_note: str = ""
+    role: str = "object"
+    pitch_kind: str = ""
+    pitch_tier: Literal["basic", "private", "luxury"] = "basic"
+    sanitary_capacity: Literal[0, 1, 2, 4] = 0
+    linked_pitch_ids: List[str] = Field(default_factory=list, max_length=4)
+    fec_product_id: str = ""
+    pricing_status: str = "indicative"
 
 
 class Project(BaseModel):
@@ -170,15 +186,51 @@ class Project(BaseModel):
     dxf_layers: Dict[str, bool] = {}
     dxf_walls: bool = True
     dxf_wall_height: float = 2.6
-    terrain_style: Literal["grass", "sand"] = "grass"
+    terrain_style: Literal["grass", "sand", "indoor"] = "grass"
     show_base_plan: bool = True
     snap_m: float = Field(default=0.5, ge=0, le=10)
+    builder_mode: Literal["camping", "chalet", "fec"] = "camping"
+    catalog_schema_version: int = 2
+    custom_products: List[BuilderCatalogProduct] = Field(default_factory=list, max_length=100)
+    fec_context: Optional[Dict[str, Any]] = None
+    ceiling_height_m: float = Field(default=5, gt=0, le=30)
+
+    @model_validator(mode="after")
+    def validate_sanitary_links(self):
+        elements = {e.id: e for e in self.elements}
+        if len(elements) != len(self.elements):
+            raise ValueError("Object-ID's moeten uniek zijn.")
+        used = set()
+        for unit in self.elements:
+            if unit.linked_pitch_ids and unit.role != "sanitary":
+                raise ValueError("Alleen privé-sanitairunits kunnen standplaatsen koppelen.")
+            if len(unit.linked_pitch_ids) > unit.sanitary_capacity:
+                raise ValueError("Meer standplaatsen gekoppeld dan privéruimtes beschikbaar.")
+            if len(set(unit.linked_pitch_ids)) != len(unit.linked_pitch_ids):
+                raise ValueError("Een plaats kan niet tweemaal aan dezelfde unit gekoppeld zijn.")
+            for pitch_id in unit.linked_pitch_ids:
+                if pitch_id not in elements or elements[pitch_id].role != "pitch":
+                    raise ValueError("Sanitair mag alleen aan bestaande standplaatsen gekoppeld zijn.")
+                if pitch_id in used:
+                    raise ValueError("Een standplaats kan maar aan één privé-sanitairunit gekoppeld zijn.")
+                used.add(pitch_id)
+        return self
 
 
 class StoredProject(Project):
     id: str
     created_at: str
     updated_at: str
+    legacy_project: bool = False
+
+
+class ProjectSummary(BaseModel):
+    id: str
+    name: str
+    created_at: str
+    updated_at: str
+    builder_mode: Optional[Literal["camping", "chalet", "fec"]] = None
+    legacy_project: bool = False
 
 
 def check_document_size(document):
@@ -187,8 +239,15 @@ def check_document_size(document):
 
 
 @park_router.get("/palette")
-async def get_palette():
-    return {"gebouwen": BUILDING_TYPES, "techniek": TECHNIEK_TYPES, "leveranciers": LEVERANCIER_TYPES, "wellness": WELLNESS_TYPES, "landschap": LANDSCAPE_TYPES}
+async def get_palette(mode: Optional[Literal["camping", "chalet", "fec"]] = None):
+    base = {"gebouwen": BUILDING_TYPES, "techniek": TECHNIEK_TYPES, "leveranciers": LEVERANCIER_TYPES, "wellness": WELLNESS_TYPES, "landschap": LANDSCAPE_TYPES}
+    palette = scoped_palette(mode, base) if mode else base
+    return {category: [{"catalog_id": f'recra:{p["key"]}', "catalog_version": 1, "asset_origin": "concept", "dimension_status": "indicative", "source_urls": [], "spec_note": "Conceptmodel; maatvoering, vrije ruimte en gebruiksrechten met leverancier afstemmen.", **p} for p in items] for category, items in palette.items()}
+
+
+@park_router.post("/validate-product", response_model=BuilderCatalogProduct)
+async def validate_product(product: BuilderCatalogProduct):
+    return product
 
 
 @park_router.get("/supplier-suggestions")
@@ -200,10 +259,13 @@ async def supplier_suggestions(type_key: str = "", categorie: str = ""):
     return {"suggestions": hits}
 
 
-@park_router.get("/projects")
-async def list_projects():
+@park_router.get("/projects", response_model=List[ProjectSummary])
+async def list_projects(mode: Optional[Literal["camping", "chalet", "fec"]] = None):
     db = get_db()
-    docs = await db.park_projects.find({}, {"_id": 0, "elements": 0}).sort("updated_at", -1).to_list(100)
+    query = {} if not mode else {"builder_mode": mode} if mode == "fec" else {"$or": [{"builder_mode": mode}, {"builder_mode": {"$exists": False}}]}
+    docs = await db.park_projects.find(query, {"_id": 0, "id": 1, "name": 1, "created_at": 1, "updated_at": 1, "builder_mode": 1}).sort("updated_at", -1).to_list(100)
+    for doc in docs:
+        doc["legacy_project"] = "builder_mode" not in doc
     return docs
 
 
@@ -213,6 +275,7 @@ async def get_project(project_id: str):
     doc = await db.park_projects.find_one({"id": project_id}, {"_id": 0})
     if not doc:
         raise HTTPException(status_code=404, detail="Project niet gevonden")
+    doc["legacy_project"] = "builder_mode" not in doc
     return doc
 
 
@@ -232,6 +295,8 @@ async def update_project(project_id: str, project: Project):
     existing = await db.park_projects.find_one({"id": project_id}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Project niet gevonden")
+    if existing.get("builder_mode") and existing["builder_mode"] != project.builder_mode:
+        raise HTTPException(409, "Dit project hoort bij een andere builder. Maak een nieuwe kopie.")
     update = {**project.model_dump(), "updated_at": _now()}
     check_document_size({**existing, **update})
     await db.park_projects.update_one({"id": project_id}, {"$set": update})

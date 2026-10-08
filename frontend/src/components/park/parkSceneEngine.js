@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { makeParkModel, disposeParkObject } from './parkModels';
 import { buildParkGround, disposeGround } from './parkGround';
 import { constrainPosition, elementFromPalette, modelUrl } from './parkData';
+import { buildSanitaryLines } from './parkLinks';
 
 export const createParkScene = (mount, callbacks) => {
   const scene = new T.Scene(); scene.background = new T.Color('#edf0e9');
@@ -23,7 +24,7 @@ export const createParkScene = (mount, callbacks) => {
   gizmo.addEventListener('dragging-changed', e => { orbit.enabled=!e.value; if(!e.value) commit(gizmo.object); });
   const ray = new T.Raycaster(), pointer = new T.Vector2(), plane = new T.Plane(new T.Vector3(0,1,0),0), point = new T.Vector3();
   const groups = new Map(); let project=null, ground=null, groundSig='', selected=null, tool='select', pending=null, ghost=null, alive=true, frame=0, raf;
-  let drag=null, presentation=false, showGrid=false, autoRotate=false, tween=null, bounds=null, ghostVersion=0;
+  let drag=null, presentation=false, showGrid=false, autoRotate=false, tween=null, bounds=null, ghostVersion=0, links=null;
   const dimensions = () => [project.canvas_w*project.scale_m_per_px,project.canvas_h*project.scale_m_per_px];
   const setWorld = (group,e) => { const [w,d]=dimensions();group.position.set(e.x*project.scale_m_per_px+e.w_m/2-w/2,0,e.y*project.scale_m_per_px+e.h_m/2-d/2);group.rotation.y=-(e.rotation||0)*Math.PI/180; };
   const projectPoint = (event) => { const r=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);return ray.ray.intersectPlane(plane,point); };
@@ -31,7 +32,7 @@ export const createParkScene = (mount, callbacks) => {
   const highlight = () => {
     removeBounds();gizmo.detach(); const group=groups.get(selected);if(!group||presentation)return;
     bounds=new T.BoxHelper(group,'#cfa854');bounds.material.depthTest=false;bounds.material.transparent=true;bounds.material.opacity=.85;bounds.renderOrder=5;scene.add(bounds);
-    if(tool!=='select'&&!group.userData.element.locked){gizmo.attach(group);gizmo.setMode(tool);gizmo.showX=tool==='translate';gizmo.showY=tool==='rotate';gizmo.showZ=tool==='translate';gizmo.setTranslationSnap(project.snap_m||null);gizmo.setRotationSnap(Math.PI/12);}
+    if(tool!=='select'&&!group.userData.element.locked){gizmo.attach(group);gizmo.setMode(tool);gizmo.showX=tool==='translate';gizmo.showY=tool==='rotate';gizmo.showZ=tool==='translate';gizmo.setTranslationSnap(project.snap_m||null);gizmo.setRotationSnap(project.builder_mode==='fec'?Math.PI/2:Math.PI/12);}
   };
   const report = () => { if(alive) callbacks.status?.({ loaded:[...groups.values()].filter(g=>g.userData.ready).length, total:groups.size, errors:[...groups.values()].filter(g=>g.userData.error).map(g=>g.userData.element.label) }); };
   const commit = (group) => {
@@ -53,19 +54,21 @@ export const createParkScene = (mount, callbacks) => {
   };
   const update = (next) => {
     project=next;const [w,d]=dimensions();
-    const signature=JSON.stringify([next.canvas_w,next.canvas_h,next.scale_m_per_px,next.base_image,next.dxf,next.dxf_layers,next.dxf_walls,next.dxf_wall_height,next.terrain_style,next.show_base_plan]);
+    const signature=JSON.stringify([next.canvas_w,next.canvas_h,next.scale_m_per_px,next.base_image,next.dxf,next.dxf_layers,next.dxf_walls,next.dxf_wall_height,next.terrain_style,next.show_base_plan,next.ceiling_height_m]);
     if(signature!==groundSig){if(ground){scene.remove(ground);disposeGround(ground);}ground=buildParkGround(next,callbacks.error);ground.getObjectByName('metric-grid').visible=showGrid&&!presentation;scene.add(ground);groundSig=signature;
       const size=Math.max(w,d);sun.position.set(-size*.4,size*.85,size*.3);Object.assign(sun.shadow.camera,{left:-size*.7,right:size*.7,top:size*.7,bottom:-size*.7,near:.1,far:size*3});sun.shadow.camera.updateProjectionMatrix();orbit.maxDistance=size*4;camera.far=Math.max(1000,size*7);camera.updateProjectionMatrix();fit('overview',false);
     }
     const ids=new Set(next.elements.map(e=>e.id));
     for(const [id,g] of groups){if(!ids.has(id)){scene.remove(g);disposeParkObject(g);groups.delete(id);}}
     next.elements.forEach(e=>{let group=groups.get(e.id);if(!group){group=new T.Group();group.userData.elId=e.id;groups.set(e.id,group);scene.add(group);}group.userData.element=e;setWorld(group,e);requestModel(group,e);});
+    if(links){scene.remove(links);disposeGround(links);}links=buildSanitaryLines(next);scene.add(links);
+    renderer.domElement.dataset.sanitaryLinks=String(links.children.length);
     report();highlight();
   };
   const fit = (view='overview', animate=true) => {
     if(!project)return;const [w,d]=dimensions();let target=new T.Vector3(0,0,0),span=Math.max(w,d);
     const chosen=groups.get(selected);
-    let box=new T.Box3(new T.Vector3(-w/2,-.4,-d/2),new T.Vector3(w/2,Math.max(1,...project.elements.map(e=>e.height_m)),d/2));
+    let box=new T.Box3(new T.Vector3(-w/2,-.4,-d/2),new T.Vector3(w/2,Math.max(project.builder_mode==='fec'?project.ceiling_height_m||5:1,...project.elements.map(e=>e.height_m)),d/2));
     if(view==='focus'&&chosen){box=new T.Box3().setFromObject(chosen);span=Math.max(chosen.userData.element.w_m,chosen.userData.element.h_m);}
     box.getCenter(target);
     const direction=(view==='top'?new T.Vector3(0,1,.001):new T.Vector3(.64,.67,.78)).normalize();
@@ -122,6 +125,6 @@ export const createParkScene = (mount, callbacks) => {
     setOrbit(value){autoRotate=value;},
     setLight(value){sun.color.set(value==='golden'?'#ffe1ac':'#fff6df');sun.intensity=value==='golden'?2.5:3;renderer.toneMappingExposure=value==='golden'?1.1:1.05;},
     exportImage(){renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');},
-    dispose(){alive=false;ghostVersion++;cancelAnimationFrame(raf);observer.disconnect();drag=null;gizmo.dispose();orbit.dispose();removeBounds();for(const g of groups.values())disposeParkObject(g);if(ground)disposeGround(ground);if(ghost)disposeParkObject(ghost);env.dispose();sun.shadow.map?.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();},
+    dispose(){alive=false;ghostVersion++;cancelAnimationFrame(raf);observer.disconnect();drag=null;gizmo.dispose();orbit.dispose();removeBounds();for(const g of groups.values())disposeParkObject(g);if(ground)disposeGround(ground);if(links)disposeGround(links);if(ghost)disposeParkObject(ghost);env.dispose();sun.shadow.map?.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();},
   };
 };

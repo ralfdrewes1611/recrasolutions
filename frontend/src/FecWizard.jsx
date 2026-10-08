@@ -19,6 +19,7 @@ import { FecCatalog } from './components/fec/FecCatalog';
 import { FecStudioStage } from './components/fec/FecStudioStage';
 import { FecConceptSummary } from './components/fec/FecConceptSummary';
 import { FecPresentation } from './components/fec/FecPresentation';
+import { FecBuilderPanel, fecBuilderResult } from './components/fec/FecBuilderPanel';
 import { createExamplePlan, getProductDims, FEC_COLORS } from './components/fec/fecPlan';
 import './components/fec/fec-studio.css';
 
@@ -53,6 +54,9 @@ export function FecWizard({ onBack, userTier }) {
   const [showSubsidy, setShowSubsidy] = useState(false);
   const [showPartners, setShowPartners] = useState(false);
   const [showPresentation, setShowPresentation] = useState(false);
+  const [showBuilder,setShowBuilder]=useState(false);
+  const [builderProject,setBuilderProject]=useState(null);
+  const extraUnpriced=useMemo(()=>(builderProject?.elements||[]).filter(e=>!e.fec_product_id).map(e=>e.label),[builderProject]);
   const [productSearch, setProductSearch] = useState('');
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState(false);
@@ -85,8 +89,8 @@ export function FecWizard({ onBack, userTier }) {
   const canvasRef = useRef(null);
 
   // Canvas dimensions
-  const CANVAS_W = Math.max(700, Math.sqrt(project.total_area_m2) * 22);
-  const CANVAS_H = Math.max(450, Math.sqrt(project.total_area_m2) * 15);
+  const CANVAS_W = project.layout_width_m ? project.layout_width_m*20 : Math.max(700, Math.sqrt(project.total_area_m2) * 22);
+  const CANVAS_H = project.layout_depth_m ? project.layout_depth_m*20 : Math.max(450, Math.sqrt(project.total_area_m2) * 15);
   const PX_PER_M2 = (CANVAS_W * CANVAS_H) / project.total_area_m2;
   const pxPerM = Math.sqrt(PX_PER_M2);
 
@@ -136,10 +140,11 @@ export function FecWizard({ onBack, userTier }) {
   const calculateRevenue = useCallback(async () => {
     const requestId = ++revenueRequest.current;
     setRevenueReport(null);
-    if (selectedProducts.length === 0) { setRevenueReport(null); return; }
+    if (selectedProducts.length === 0&&!extraUnpriced.length) { setRevenueReport(null); return; }
     try {
       const res = await axios.post(`${API}/fec/calculate-revenue`, {
         products: selectedProducts.map(sp => ({ product_id: sp.product_id, quantity: sp.quantity })),
+        unpriced_custom_products:extraUnpriced,
         operating_hours: project.operating_hours,
         operating_days: project.operating_days,
         occupancy,
@@ -148,7 +153,7 @@ export function FecWizard({ onBack, userTier }) {
       });
       if (requestId === revenueRequest.current) setRevenueReport(res.data);
     } catch { if (requestId === revenueRequest.current) setRevenueReport(null); }
-  }, [selectedProducts, project.operating_hours, project.operating_days, project.total_area_m2, project.ceiling_height_m, project.zones, occupancy, opex]);
+  }, [selectedProducts, project.operating_hours, project.operating_days, project.total_area_m2, project.ceiling_height_m, project.zones, occupancy, opex,extraUnpriced]);
 
   useEffect(() => { calculateRevenue(); }, [calculateRevenue]);
 
@@ -181,8 +186,8 @@ export function FecWizard({ onBack, userTier }) {
 
     // Bestaande tegel-rechthoeken (px) voor botsingvrije plaatsing
     const rects = placedItems.map(it => {
-      const w = it.rotation === 90 ? it.h_m * pxPerM : it.w_m * pxPerM;
-      const h = it.rotation === 90 ? it.w_m * pxPerM : it.h_m * pxPerM;
+      const w = it.rotation % 180 === 90 ? it.h_m * pxPerM : it.w_m * pxPerM;
+      const h = it.rotation % 180 === 90 ? it.w_m * pxPerM : it.h_m * pxPerM;
       return { x: it.x, y: it.y, w, h };
     });
     const collides = (x, y) => rects.some(r => x < r.x + r.w + 4 && x + wpx + 4 > r.x && y < r.y + r.h + 4 && y + hpx + 4 > r.y);
@@ -233,9 +238,9 @@ export function FecWizard({ onBack, userTier }) {
   const rotatePlaced = (uid) => {
     setPlacedItems(prev => prev.map(it => {
       if (it.uid !== uid) return it;
-      const rotation = (it.rotation + 90) % 180;
-      const w = (rotation === 90 ? it.h_m : it.w_m) * pxPerM;
-      const h = (rotation === 90 ? it.w_m : it.h_m) * pxPerM;
+      const rotation = (it.rotation + 90) % 360;
+      const w = (rotation % 180 === 90 ? it.h_m : it.w_m) * pxPerM;
+      const h = (rotation % 180 === 90 ? it.w_m : it.h_m) * pxPerM;
       if (w > CANVAS_W || h > CANVAS_H) return it;
       return { ...it, rotation, x: Math.max(0, Math.min(it.x, CANVAS_W - w)), y: Math.max(0, Math.min(it.y, CANVAS_H - h)) };
     }));
@@ -331,7 +336,7 @@ export function FecWizard({ onBack, userTier }) {
   // ============ PLACED ATTRACTIE DRAG ============
   const tileSize = useCallback((it) => {
     const wpx = it.w_m * pxPerM, hpx = it.h_m * pxPerM;
-    return it.rotation === 90 ? { w: hpx, h: wpx } : { w: wpx, h: hpx };
+    return it.rotation % 180 === 90 ? { w: hpx, h: wpx } : { w: wpx, h: hpx };
   }, [pxPerM]);
 
   const handlePlacedMouseDown = useCallback((e, it) => {
@@ -349,7 +354,7 @@ export function FecWizard({ onBack, userTier }) {
     const cat = product?.category;
     const zone = project.zones.find(z => z.type === cat);
     if (!zone) return it;
-    const { w, h } = it.rotation === 90
+    const { w, h } = it.rotation % 180 === 90
       ? { w: it.h_m * pxPerM, h: it.w_m * pxPerM }
       : { w: it.w_m * pxPerM, h: it.h_m * pxPerM };
     const cx = it.x + w / 2, cy = it.y + h / 2;
@@ -393,7 +398,7 @@ export function FecWizard({ onBack, userTier }) {
       const cat = product?.category;
       const matching = project.zones.filter(z => z.type === cat);
       if (matching.length === 0) return;
-      const { w, h } = it.rotation === 90
+      const { w, h } = it.rotation % 180 === 90
         ? { w: it.h_m * pxPerM, h: it.w_m * pxPerM }
         : { w: it.w_m * pxPerM, h: it.h_m * pxPerM };
       const inside = matching.some(z => it.x >= z.x - 3 && it.y >= z.y - 3 && it.x + w <= z.x + z.w + 3 && it.y + h <= z.y + z.h + 3);
@@ -405,7 +410,7 @@ export function FecWizard({ onBack, userTier }) {
   // Overlap-detectie (AABB) tussen geplaatste tegels
   const overlapUids = useMemo(() => {
     const boxes = placedItems.map(it => {
-      const { w, h } = it.rotation === 90
+      const { w, h } = it.rotation % 180 === 90
         ? { w: it.h_m * pxPerM, h: it.w_m * pxPerM }
         : { w: it.w_m * pxPerM, h: it.h_m * pxPerM };
       return { uid: it.uid, x1: it.x, y1: it.y, x2: it.x + w, y2: it.y + h };
@@ -428,8 +433,8 @@ export function FecWizard({ onBack, userTier }) {
       await axios.post(`${API}/crm/leads`, {
         naam: quoteForm.naam, email: quoteForm.email, telefoon: quoteForm.telefoon, bedrijf: quoteForm.bedrijf,
         flow_type: 'fec', bron: 'fec',
-        project_beschrijving: `FEC offerteaanvraag: ${detailProduct.name} (${detailProduct.supplier}) - investering ca. € ${detailProduct.price_purchase?.toLocaleString()}.`,
-        investering: `€ ${detailProduct.price_purchase?.toLocaleString()}`,
+        project_beschrijving: `FEC offerteaanvraag: ${detailProduct.name} (${detailProduct.supplier}) - investering ${detailProduct.pricing_status==='on_request'?'op aanvraag':`ca. € ${detailProduct.price_purchase?.toLocaleString()}`}.`,
+        investering: detailProduct.pricing_status==='on_request'?'Op aanvraag':`€ ${detailProduct.price_purchase?.toLocaleString()}`,
       });
       toast.success('Offerteaanvraag verstuurd, RECRA koppelt u aan de leverancier');
       // Open mailto naar leverancier (of RECRA als fallback)
@@ -437,7 +442,7 @@ export function FecWizard({ onBack, userTier }) {
       const subject = encodeURIComponent(`Offerteaanvraag: ${detailProduct.name}`);
       const body = encodeURIComponent(
         `Beste ${detailProduct.supplier || 'team'},\n\nVia RECRA Connect wil ik graag een offerte aanvragen voor:\n` +
-        `Product: ${detailProduct.name}\nLeverancier: ${detailProduct.supplier}\nIndicatie investering: € ${detailProduct.price_purchase?.toLocaleString()}\n\n` +
+        `Product: ${detailProduct.name}\nLeverancier: ${detailProduct.supplier}\nIndicatie investering: ${detailProduct.pricing_status==='on_request'?'Op aanvraag':`€ ${detailProduct.price_purchase?.toLocaleString()}`}\n\n` +
         `Naam: ${quoteForm.naam}\nBedrijf: ${quoteForm.bedrijf}\nE-mail: ${quoteForm.email}\nTelefoon: ${quoteForm.telefoon}\n\nMet vriendelijke groet,\n${quoteForm.naam}`
       );
       window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank');
@@ -465,6 +470,7 @@ export function FecWizard({ onBack, userTier }) {
       setLoading(true);
       const res = await axios.post(`${API}/fec/pdf`, {
         products: selectedProducts.map(sp => ({ product_id: sp.product_id, quantity: sp.quantity })),
+        unpriced_custom_products:extraUnpriced,
         operating_hours: project.operating_hours,
         operating_days: project.operating_days,
         occupancy,
@@ -488,6 +494,8 @@ export function FecWizard({ onBack, userTier }) {
       setLoading(false);
     }
   };
+
+  if(showBuilder)return <FecBuilderPanel project={project} items={placedItems} occupancy={occupancy} opex={opex} width={CANVAS_W} height={CANVAS_H} pxPerM={pxPerM} cached={builderProject} onClose={p=>{if(p){const result=fecBuilderResult(p,project);setProject(result.project);setPlacedItems(result.items);setBuilderProject(p);if(p.fec_context?.occupancy)setOccupancy(p.fec_context.occupancy);if(p.fec_context?.opex)setOpex(p.fec_context.opex);}setSelectedPlaced(null);setShowBuilder(false);}}/>;
 
   if (showRoadmap) {
     const { RoadmapView } = require('./RoadmapView');
@@ -515,6 +523,7 @@ export function FecWizard({ onBack, userTier }) {
           <span data-testid="fec-studio-name">Fun & Beleving</span>
         </div>
         <div className="fec-header-actions">
+          <button className="fec-report-button" onClick={()=>setShowBuilder(true)} data-testid="fec-open-builder"><Building2 size={14}/>FEC builder 3D</button>
           <button onClick={() => setShowPartners(true)}
             className="text-white/60 hover:text-white text-xs flex items-center gap-1 px-3 py-1.5 rounded-full hover:bg-white/10 transition-all"
             data-testid="fec-partners-btn">
@@ -570,7 +579,7 @@ export function FecWizard({ onBack, userTier }) {
                 </div>
                 <div>
                   <Label className="text-sm text-[#333]">Totale oppervlakte (m²)</Label>
-                  <Input type="number" value={project.total_area_m2} onChange={(e) => setProject(prev => ({ ...prev, total_area_m2: parseInt(e.target.value) || 100 }))}
+                  <Input type="number" value={project.total_area_m2} onChange={(e) => setProject(prev => ({ ...prev, layout_width_m:null,layout_depth_m:null,total_area_m2: parseInt(e.target.value) || 100 }))}
                     className="mt-1 bg-white border-[#e5e2d9]" data-testid="fec-area-input" />
                 </div>
                 <div>
@@ -762,6 +771,7 @@ export function FecWizard({ onBack, userTier }) {
 
                 {revenueReport ? (
                   <>
+                    {revenueReport.financials_complete===false&&<div role="alert" className="p-3 bg-amber-50 text-amber-900 text-xs" data-testid="fec-incomplete-warning">Onvolledige businesscase. Prijs en omzet op aanvraag voor {revenueReport.unpriced_products.join(', ')}. Onderstaande bedragen zijn alleen bekende subtotalen; geen volledige rendementsberekening.</div>}
                     {/* Key metrics */}
                     <div className="grid grid-cols-2 gap-2">
                       <div className="p-3 rounded-xl bg-[#f59e0b]/10 border border-[#f59e0b]/20">
@@ -774,18 +784,18 @@ export function FecWizard({ onBack, userTier }) {
                       </div>
                       <div className="p-3 rounded-xl bg-[#244628]/10 border border-[#244628]/20">
                         <div className="text-[10px] text-[#777]">Netto resultaat/mnd</div>
-                        <div className={`font-bold ${revenueReport.net_operating_monthly >= 0 ? 'text-[#244628]' : 'text-red-500'}`} data-testid="fec-net-monthly">€ {revenueReport.net_operating_monthly.toLocaleString()}</div>
-                        <div className="text-[9px] text-[#777]">{revenueReport.net_margin_pct}% marge</div>
+                        <div className={`font-bold ${revenueReport.net_operating_monthly >= 0 ? 'text-[#244628]' : 'text-red-500'}`} data-testid="fec-net-monthly">{revenueReport.financials_complete===false?'Onbekend':`€ ${revenueReport.net_operating_monthly.toLocaleString()}`}</div>
+                        <div className="text-[9px] text-[#777]">{revenueReport.financials_complete===false?'Gegevens ontbreken':`${revenueReport.net_margin_pct}% marge`}</div>
                       </div>
                       <div className="p-3 rounded-xl bg-[#8b5cf6]/10 border border-[#8b5cf6]/20">
                         <div className="text-[10px] text-[#777]">Terugverdientijd</div>
-                        <div className="font-bold text-[#8b5cf6]" data-testid="fec-payback">{revenueReport.payback_months >= 999 ? 'n.v.t.' : `${revenueReport.payback_months} mnd`}</div>
+                        <div className="font-bold text-[#8b5cf6]" data-testid="fec-payback">{revenueReport.financials_complete===false?'Onbekend':revenueReport.payback_months >= 999 ? 'n.v.t.' : `${revenueReport.payback_months} mnd`}</div>
                         <div className="text-[9px] text-[#777]">op netto resultaat</div>
                       </div>
                     </div>
 
                     {/* Hint bij negatief netto resultaat: ruimte onderbenut */}
-                    {revenueReport.net_operating_monthly < 0 && (
+                    {revenueReport.financials_complete!==false&&revenueReport.net_operating_monthly < 0 && (
                       <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 flex items-start gap-2" data-testid="fec-negative-hint">
                         <AlertTriangle size={14} className="text-amber-500 mt-0.5 flex-shrink-0" />
                         <div className="text-[11px] text-[#92600a]">
@@ -992,10 +1002,10 @@ export function FecWizard({ onBack, userTier }) {
                   {[
                     ['Footprint', `${detailProduct.footprint_m2} m²`],
                     ['Min. hoogte', `${detailProduct.min_height_m} m`],
-                    ['Capaciteit', `${detailProduct.capacity_per_hour}/uur`],
+                    ['Capaciteit', detailProduct.pricing_status==='on_request'?'Nog te bevestigen':`${detailProduct.capacity_per_hour}/uur`],
                     detailProduct.players_max ? ['Max spelers', detailProduct.players_max] : null,
                     detailProduct.session_min ? ['Sessieduur', `${detailProduct.session_min} min`] : null,
-                    ['Omzet/uur', `€ ${detailProduct.revenue_per_hour}`],
+                    ['Omzet/uur', detailProduct.pricing_status==='on_request'?'Op aanvraag':`€ ${detailProduct.revenue_per_hour}`],
                   ].filter(Boolean).map(([label, val], i) => (
                     <div key={i} className="p-2 rounded-lg bg-[#FDF9ED] border border-[#f59e0b]/15">
                       <div className="text-[10px] text-[#777]">{label}</div>
@@ -1008,15 +1018,15 @@ export function FecWizard({ onBack, userTier }) {
                 <div className="grid grid-cols-3 gap-2">
                   <div className="p-2.5 rounded-lg bg-[#f59e0b]/10 border border-[#f59e0b]/20">
                     <div className="text-[10px] text-[#777]">Investering</div>
-                    <div className="text-sm font-bold text-[#f59e0b]">€ {detailProduct.price_purchase?.toLocaleString()}</div>
+                    <div className="text-sm font-bold text-[#f59e0b]" data-testid="fec-detail-investment">{detailProduct.pricing_status==='on_request'?'Op aanvraag':`€ ${detailProduct.price_purchase?.toLocaleString()}`}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#244628]/10 border border-[#244628]/20">
                     <div className="text-[10px] text-[#777]">Lease/mnd</div>
-                    <div className="text-sm font-bold text-[#244628]">€ {detailProduct.price_lease_monthly?.toLocaleString()}</div>
+                    <div className="text-sm font-bold text-[#244628]" data-testid="fec-detail-lease">{detailProduct.pricing_status==='on_request'?'Op aanvraag':`€ ${detailProduct.price_lease_monthly?.toLocaleString()}`}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#10b981]/10 border border-[#10b981]/20">
                     <div className="text-[10px] text-[#777]">Investering / omzet</div>
-                    <div className="text-sm font-bold text-[#10b981]" data-testid="fec-detail-roi">{realisticRoi(detailProduct)} mnd</div>
+                    <div className="text-sm font-bold text-[#10b981]" data-testid="fec-detail-roi">{detailProduct.pricing_status==='on_request'?'Onbekend':`${realisticRoi(detailProduct)} mnd`}</div>
                     <div className="text-[9px] text-[#777]">bij {Math.round(blendedOcc * 100)}% bezetting, vóór operationele kosten</div>
                   </div>
                 </div>

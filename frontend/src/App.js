@@ -122,6 +122,7 @@ function App() {
   const [acquisitionPrefill, setAcquisitionPrefill] = useState(null);
   const [rekreationPrefill, setRekreationPrefill] = useState(null);
   const [showParkBuilder, setShowParkBuilder] = useState(false);
+  const campingDraft = useRef(null);
 
   const canvasRef = useRef(null);
 
@@ -138,7 +139,7 @@ function App() {
       setTimeout(() => toast.success('Welkom vanuit de community! Veel succes met de tools 🎉'), 800);
     }
     const flow = params.get('flow');
-    if (flow && ['recreatie', 'chalet', 'fec', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard'].includes(flow)) {
+    if (flow && ['recreatie', 'chalet', 'fec', 'camping-builder', 'chalet-builder', 'fec-builder', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard'].includes(flow)) {
       setActiveFlow(flow);
     }
   }, []);
@@ -595,6 +596,7 @@ function App() {
   }
 
   // FEC gets its own dedicated wizard (revenue-driven, not asset-driven)
+  if (['camping-builder','chalet-builder','fec-builder'].includes(activeFlow)) return <><ParkBuilder key={activeFlow} mode={activeFlow.replace('-builder','')} bron={activeFlow.replace('-builder','')} onBack={()=>setActiveFlow(null)}/><Toaster position="bottom-right"/></>;
   if (activeFlow === 'fec') {
     return (
       <>
@@ -1020,7 +1022,7 @@ function App() {
                   </Button>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setShowParkBuilder(true)} className="text-xs px-2 h-7 text-[#244628] border border-[#dfe4dc] bg-white hover:bg-[#f4f6f3]" data-testid="open-park-builder">
-                  <Box size={14} className="mr-1" /> Park Builder 3D
+                  <Box size={14} className="mr-1" /> Camping builder 3D
                 </Button>
                 <span>{project.name} · {project.placed_products.length} producten</span>
                 <Tooltip><TooltipTrigger asChild>
@@ -1442,7 +1444,7 @@ function App() {
       )}
       {showParkBuilder && (
         <div className="fixed inset-0 z-[60] bg-white" data-testid="park-builder-overlay">
-          <ParkBuilder onBack={() => setShowParkBuilder(false)} bron="recreatie" contextLabel={project.name} />
+          <ParkBuilder mode="camping" initialProject={campingDraft.current} onProjectChange={p=>{campingDraft.current=p;}} onBack={() => setShowParkBuilder(false)} bron="recreatie" contextLabel={project.name} />
         </div>
       )}
     </TooltipProvider>

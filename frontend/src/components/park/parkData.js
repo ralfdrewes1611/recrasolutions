@@ -20,7 +20,7 @@ export const constrainPosition = (el, x, y, project) => {
   return { x: cx - el.w_m / sc / 2, y: cy - el.h_m / sc / 2 };
 };
 export const elementFromPalette = (item, project, point) => {
-  const el = { id: parkId(), type_key: item.key, label: item.label, categorie: item.categorie, leverancier: item.leverancier || '', w_m: item.w_m, h_m: item.h_m, height_m: item.height_m, rotation: 0, color: item.color, model_glb: modelUrl(item), finish: 'natural', locked: false };
+  const el = { ...item, id: parkId(), type_key: item.key, label: item.label, categorie: item.categorie, leverancier: item.leverancier || '', w_m: item.w_m, h_m: item.h_m, height_m: item.height_m, rotation: 0, color: item.color, model_glb: modelUrl(item), finish: 'natural', locked: false, linked_pitch_ids: [] };
   return { ...el, ...constrainPosition(el, (point?.x ?? project.canvas_w / 2) - el.w_m / project.scale_m_per_px / 2, (point?.y ?? project.canvas_h / 2) - el.h_m / project.scale_m_per_px / 2, project) };
 };
 export const examplePark = (palette) => {

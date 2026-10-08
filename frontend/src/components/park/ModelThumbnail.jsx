@@ -18,5 +18,5 @@ const thumbnail = item => {
 export const ModelThumbnail = ({item}) => {
   const [src,setSrc]=useState('');
   useEffect(()=>{let alive=true;thumbnail(item).then(url=>{if(alive)setSrc(url);}).catch(()=>{});return()=>{alive=false;};},[item]);
-  return <span className="pb-thumbnail">{src?<img src={src} alt="" data-testid={`pb-thumbnail-${item.key}`} />:<Box size={22} />}</span>;
+  return <span className="pb-thumbnail">{item.render_url||src?<img src={item.render_url||src} alt="" onError={e=>{if(src)e.currentTarget.src=src;}} data-testid={`pb-thumbnail-${item.key}`} />:<Box size={22} />}</span>;
 };

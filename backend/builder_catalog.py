@@ -1,0 +1,100 @@
+"""Versioned product definitions shared by the three builders. No scene-specific hardcoding."""
+from copy import deepcopy
+
+SOURCES = {
+    "battle": "https://interactivexwall.nl/producten/battle-square/",
+    "shuffle": "https://shuffly.com/nl/shuffleboards/interactief-shuffleboard",
+    "mission": "https://www.timemission.com/licensing",
+    "simulator": "https://simulatorracing.co.uk/faqs.html",
+    "karting": "https://360karting.com/project/big-time-entertainment/",
+}
+
+
+def product(key, label, category, model, size, **extra):
+    w, d, h = size
+    return {"key": key, "catalog_id": f"recra:{key}", "catalog_version": 1, "label": label,
+            "categorie": category, "model_glb": f"/park/models/{model}.glb" if model else "",
+            "w_m": w, "h_m": d, "height_m": h, "color": "#8c9b7d", "leverancier": "",
+            "asset_origin": "concept", "dimension_status": "indicative", "source_urls": [],
+            "spec_note": "Conceptmaat; leverancier en benodigde vrije ruimte nog te bevestigen.", **extra}
+
+
+CAMPING_PITCHES = [
+    product(f"{kind}_{tier}", f"{label} · {tier_label}", "plaats", model, (10, 10, height),
+            role="pitch", pitch_kind=kind, pitch_tier=tier, color=color)
+    for kind, label, model, height in [("camper", "Camperplaats", "pitch-motorhome", 3.1), ("camping", "Kampeerplaats", "pitch-camping", 2.65)]
+    for tier, tier_label, color in [("basic", "Basis", "#8d9e76"), ("private", "Privésanitair", "#93a787"), ("luxury", "Luxe", "#b3a17a")]
+]
+SANITARY_PRODUCTS = [
+    product("sanitary_single", "Privésanitair · enkele unit", "sanitair", "sanitary-single", (3, 2.5, 3), role="sanitary", sanitary_capacity=1),
+    product("sanitary_duo", "Privésanitair · duounit", "sanitair", "sanitary-duo", (4, 3, 3), role="sanitary", sanitary_capacity=2),
+    product("sanitary_quad", "Privésanitair · 4-unit", "sanitair", "sanitary-quad", (6, 5, 3), role="sanitary", sanitary_capacity=4),
+    product("sanitary_common", "Algemeen sanitairgebouw", "sanitair", "sanitair-unit", (8, 5, 3.5), role="communal_sanitary"),
+    product("sanitary_luxe", "Luxe sanitairgebouw", "sanitair", "sanitary-quad", (10, 8, 3.2), role="communal_sanitary"),
+]
+PODS = [
+    product("pod_compact", "Pod Compact · 2 personen", "gebouw", "pod-compact", (3.4, 5.8, 3.2)),
+    product("pod_family", "Pod Family · 4 personen", "gebouw", "pod-family", (4.5, 8, 3.6)),
+]
+
+# Stable FEC IDs, independent of array position. These products have no invented financials.
+FEC_EXPANSIONS = [
+    {"id": "fec-f1-simulator", "name": "F1-stijl racingsimulator", "category": "interactive", "supplier": "Leverancier nog te kiezen", "footprint_m2": 12, "min_height_m": 2.5, "builder_model": "fec-formula", "builder_size": [4, 3, 1.8], "source_urls": [SOURCES["simulator"]], "description": "Formule-cockpit met drie schermen. Conceptopstelling 4 × 3 m inclusief plaatsingsruimte; geen officieel F1-product."},
+    {"id": "fec-time-floor", "name": "Time Mission · vloerchallengeconcept", "category": "interactive", "supplier": "Time Mission · conceptreferentie", "footprint_m2": 25, "min_height_m": 3, "builder_model": "fec-mission-floor", "builder_size": [5, 5, 2.8], "source_urls": [SOURCES["mission"]], "description": "Opengewerkt kamerconcept met interactieve lichtvloer. Individuele kamermaten en inrichting zijn niet door Time Mission bevestigd."},
+    {"id": "fec-time-laser", "name": "Time Mission · laserchallengeconcept", "category": "interactive", "supplier": "Time Mission · conceptreferentie", "footprint_m2": 30, "min_height_m": 3, "builder_model": "fec-mission-laser", "builder_size": [5, 6, 2.8], "source_urls": [SOURCES["mission"]], "description": "Opengewerkt kamerconcept met laserhindernissen. Geen officiële Time Mission-bouwtekening; ruimte, techniek en licentie op aanvraag."},
+    *[{"id": f"fec-kart-{key}", "name": f"Kartbaan {label} · {w*d} m²", "category": "karting", "supplier": "Kartbaanontwerper nog te kiezen", "footprint_m2": w*d, "min_height_m": 4, "builder_model": f"fec-kart-{key}", "builder_size": [w, d, 1.8], "source_urls": [SOURCES["karting"]], "description": "Indicatieve baanindeling met barriers, karts en pitstrook. Geen gecertificeerd baanontwerp; baanbreedte, voertuigen, routing en veiligheidszones laten ontwerpen."} for key,label,w,d in [("s","S / compact",30,20),("m","M",50,30),("xl","XL",70,45)]]
+]
+for _p in FEC_EXPANSIONS:
+    _p.update(price_purchase=0, installation_cost=0, price_lease_monthly=0, revenue_per_hour=0, capacity_per_hour=0, tier="premium", pricing_status="on_request", dimension_status="indicative")
+
+
+def fec_builder_product(p):
+    name = p["name"].lower()
+    w, d, height = p.get("builder_size", [max(1, p["footprint_m2"] ** .5 * 1.3), max(1, p["footprint_m2"] ** .5 / 1.3), 2.2])
+    model = p.get("builder_model", "fec-arcade")
+    source, status, note = p.get("source_urls", []), "indicative", "Indelingsmaat is indicatief; geen fabrikantmodel."
+    if "battle square" in name:
+        model, w, d, height = "fec-battle-square", 4, 5, 2.8
+        source, status, note = [SOURCES["battle"]], "partly_verified", "4 × 5 m basisopstelling bevestigd door X-Wall. Modelvorm en hoogte zijn conceptueel."
+    elif "shuffle" in name:
+        model, w, d, height = "fec-shuffle", 4.74, max(1.7, p["footprint_m2"] / 4.74), 1.7
+        source, status, note = [SOURCES["shuffle"]], "partly_verified", "Shuffly 9ft: tafel 2,74 × 0,80 × 0,90 m; speellengte 4,74 m bevestigd. Gereserveerde breedte en schermopstelling zijn indicatief."
+        if "showdown" in name:
+            status, note = "indicative", "Concept op basis van de Shuffly 9ft-referentie. Exacte Showdown-variant, maten en schermopstelling nog te bevestigen."
+    elif "hockey" in name: model, w, d, height = "fec-hockey", 2.5, 1.6, 1
+    elif "vr " in name: model, height = "fec-vr", 2.5
+    elif "trampoline" in name: model, height = "fec-trampoline", 1.8
+    elif "ball pit" in name: model, height = "fec-ballpit", 1.7
+    elif p["category"] == "indoor_play": model, height = "fec-softplay", 3
+    elif "wall" in name: model, height = "fec-wall", 2.8
+    elif p["category"] == "horeca": model, height = "fec-cafe", 1.8
+    elif p["category"] == "entree": model, height = "servicezuil", 1.5
+    elif p["category"] == "karting" and not p.get("builder_model"): model, height = "fec-kart-s", 1.8
+    elif "escape" in name: model, height = "fec-mission-laser", 2.8
+    return product(p["id"], p["name"], p["category"], model, (w, d, height),
+                   fec_product_id=p["id"], leverancier=p.get("supplier", ""), role="attraction", color="#749d9c",
+                   dimension_status=status, source_urls=source, spec_note=note if not p.get("builder_model") else p["description"],
+                   pricing_status=p.get("pricing_status", "indicative"))
+
+
+def scoped_palette(mode, base):
+    base = deepcopy(base)
+    if mode == "camping":
+        facilities = [p for p in base["gebouwen"] if p["key"] in ["receptie", "horeca", "techniek_ruimte"]]
+        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "voorzieningen": facilities + base["wellness"]}
+    if mode == "chalet":
+        stays = [p for p in base["gebouwen"] if p["key"] in ["chalet", "lodge_kap", "glamping"]]
+        stays += [product("lodge_premium", "Lodge Premium met terras", "gebouw", "lodge-terras", (11, 8, 3.6)), *PODS]
+        furniture = [p for p in base["leveranciers"] if p.get("leverancier") in ["Madino", "Ticra Outdoor"]]
+        for p in furniture:
+            p.update(catalog_id=f'supplier:{p["key"]}', catalog_version=1, asset_origin="supplier_unverified" if p.get("leverancier") == "Madino" else "concept", dimension_status="indicative", spec_note="Bestaand leveranciersmodel; plaatsingsmaten en gebruiksrechten nog te bevestigen." if p.get("leverancier") == "Madino" else "Ticra assortimentreferentie; geen officieel productmodel. Maten indicatief.")
+        furniture += [product("ticra_sauna", "Ticra · buitensauna concept", "wellness", "barrel-sauna", (3.7,4.2,3.8), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; conceptmodel, geen officieel Ticra-model."), product("ticra_shower", "Ticra · buitendouche concept", "wellness", "outdoor-shower", (1.5,1.5,2.4), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; model en maten indicatief.")]
+        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"]}
+    if mode == "fec":
+        from fec_engine import get_product_catalog
+        products = [fec_builder_product(p) for p in get_product_catalog()]
+        return {"interactief": [p for p in products if p["categorie"] in ["interactive", "indoor_play"]],
+                "socialgaming": [p for p in products if p["categorie"] == "arcade"],
+                "karting": [p for p in products if p["categorie"] == "karting"],
+                "horeca": [p for p in products if p["categorie"] in ["horeca", "entree"]]}
+    return base

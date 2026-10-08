@@ -4,6 +4,7 @@ import path from 'node:path';
 import * as T from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { builderModels } from './builder-models.mjs';
 
 globalThis.FileReader = class {
   async readAsArrayBuffer(blob) { this.result = await blob.arrayBuffer(); this.onloadend?.(); }
@@ -176,6 +177,7 @@ function optimize(group) {
   return result;
 }
 const definitions = {
+  ...builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}),
   'lodge-terras': () => lodge(), 'chalet-kap': () => lodge(true), 'sanitair-unit': () => lodge(false, true), 'receptie': () => lodge(false, false, true),
   'wellness-hottub': tub, 'barrel-sauna': sauna, 'camperplaats': caravan, 'glamping-tent': tent,
   'loofboom': () => tree(), 'den': () => tree(true), 'haag': hedge, 'picknicktafel': picnic, 'speeltoestel': playground,

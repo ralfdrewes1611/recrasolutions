@@ -53,8 +53,8 @@ export const FecFloorplan = ({ products, items, zones, width, height, pxPerM, ca
         {items.map((it, i) => {
           const product = products.find(p => p.id === it.product_id);
           if (!product) return null;
-          const w = (it.rotation === 90 ? it.h_m : it.w_m) * pxPerM;
-          const h = (it.rotation === 90 ? it.w_m : it.h_m) * pxPerM;
+          const w = (it.rotation % 180 === 90 ? it.h_m : it.w_m) * pxPerM;
+          const h = (it.rotation % 180 === 90 ? it.w_m : it.h_m) * pxPerM;
           const isSelected = selected === it.uid && !readOnly;
           const problem = overlap.has(it.uid) || zoneWarnings.has(it.uid);
           return <div key={it.uid} className={`fec-plan-attraction ${isSelected ? 'is-selected' : ''} ${problem ? 'has-warning' : ''}`}

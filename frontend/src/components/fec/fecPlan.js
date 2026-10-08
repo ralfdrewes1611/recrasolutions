@@ -2,6 +2,7 @@ export const FEC_COLORS = { arcade: '#4e91a9', karting: '#d97665', interactive: 
 export const FEC_LABELS = { arcade: 'Social gaming', karting: 'Karting', interactive: 'Interactief', indoor_play: 'Spelen & bewegen', horeca: 'Food & drinks', entree: 'Entree', routing: 'Loopruimte' };
 export const euros = (value) => Number.isFinite(value) ? new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value) : '—';
 export const getProductDims = (product) => {
+  if(product.builder_size)return {w_m:product.builder_size[0],h_m:product.builder_size[1]};
   const fp = Math.max(1, product.footprint_m2 || 4);
   // Footprint is known; width/depth are indicative, never installation specifications.
   const ratio = /shuffle/i.test(product.name) ? 3 : /ball pit/i.test(product.name) ? 1 : 1.69;
