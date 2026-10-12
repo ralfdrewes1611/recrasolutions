@@ -50,7 +50,7 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
     const P=t=>{const p=Ph(t);p.y=H*prof(t);return p;};
     const Tn=t=>{const a=Ph(t-e),b=Ph(t+e),d2=b.sub(a);d2.y=0;return d2.lengthSq()<1e-9?new T.Vector3(1,0,0):d2.normalize();};
     const bankAt=t=>{const a=Tn(t-e),b=Tn(t+e);return a.z*b.x-a.x*b.z;};   // signed curvature
-    const roadW=Math.min(7.4,Math.max(5,minD*O.road)), half=roadW/2, count=320;
+    const roadW=6.5, half=roadW/2, count=320;   // FIXED track width (m) for every size; only circuit length scales
     // dark race-resin ribbon with banked corners
     const pos=[];let pL=null,pR=null;
     for(let i=0;i<=count;i++){const t=i/count*TWO,p=P(t),v=Tn(t),n=new T.Vector3(-v.z,0,v.x);
@@ -81,7 +81,7 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
       put(.36,0,.45,.3,.05,.26,M.steel);put(-.12,0,.5,.44,.42,.5,M.rubber);
       const dc=p.clone().addScaledVector(v,-.08);box(.4,.44,.46,col,dc.x,p.y+.58,dc.z,ry);mesh(new T.IcosahedronGeometry(.17,1),hc,dc.x,p.y+.92,dc.z);
       put(.72,.6,.18,.42,.36,.26,M.rubber);put(.72,-.6,.18,.42,.36,.26,M.rubber);put(-.72,.64,.2,.5,.42,.32,M.rubber);put(-.72,-.64,.2,.5,.42,.32,M.rubber);};
-    for(let k=0;k<8;k++){const t=k/8*TWO+.2;kart1(P(t),Tn(t),liv[k%5],helm[k%3]);}
+    const nK=Math.max(6,Math.round((w+d)/12));for(let k=0;k<nK;k++){const t=k/nK*TWO+.2;kart1(P(t),Tn(t),liv[k%5],helm[k%3]);}
     // start/finish grid on the ground-level straight
     const gp=P(0),gv=Tn(0),gn=new T.Vector3(-gv.z,0,gv.x),gRy=Math.atan2(-gv.z,gv.x);
     for(let a=0;a<8;a++)for(let b=0;b<6;b++){const c=gp.clone().addScaledVector(gv,(a-4)*.8).addScaledVector(gn,(b-2.5)*(roadW/6));box(.66,.016,roadW/6*.84,(a+b)%2?barrier:M.frame,c.x,.17,c.z,gRy);}
