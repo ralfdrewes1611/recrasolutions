@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { parkTexture, surfaceModel } from './parkMaterials';
 import { isSurface, modelUrl } from './parkData';
 import { makePoolLocationMarker } from './poolLocationMarker';
+import { buildKartTrack, KART_TRACK_RE, kartLayoutFromUrl } from './kartTrackRuntime';
 
 const cache = new Map();
 export const loadParkModel = (url) => {
@@ -13,6 +14,10 @@ export const makeParkModel = async (item) => {
   if(item.interior_marker)return makePoolLocationMarker();
   if (isSurface(item)) return surfaceModel(item);
   const url = modelUrl(item);
+  if (url && KART_TRACK_RE.test(url)) {
+    const g = buildKartTrack(item.w_m, item.h_m, kartLayoutFromUrl(url));
+    g.userData.generic = true; g.userData.modelUrl = url; return g;
+  }
   if (!url) {
     const g = new T.Group(); const mesh = new T.Mesh(new T.BoxGeometry(item.w_m, item.height_m, item.h_m), new T.MeshStandardMaterial({ color: item.color || '#9b9f93', roughness: .8 }));
     mesh.position.y = item.height_m / 2; mesh.castShadow = true; g.add(mesh); g.userData.generic = true; return g;

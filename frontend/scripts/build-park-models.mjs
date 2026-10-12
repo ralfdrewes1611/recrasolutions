@@ -4,7 +4,7 @@ import path from 'node:path';
 import * as T from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { builderModels } from './builder-models.mjs';
+import { builderModels } from '../src/components/park/builderModels.mjs';
 import { tvrPoolModels } from './tvr-pool-models.mjs';
 
 globalThis.FileReader = class {
@@ -187,6 +187,7 @@ const definitions = {
 };
 const manifest = [];
 for (const [name, build] of Object.entries(definitions)) {
+  if (name.startsWith('_')) continue;
   root = new T.Group(); build(); const model = optimize(root); model.name = name;
   const bounds = new T.Box3().setFromObject(model); const size = bounds.getSize(new T.Vector3());
   const data = await new GLTFExporter().parseAsync(model, { binary: true, onlyVisible: true });
