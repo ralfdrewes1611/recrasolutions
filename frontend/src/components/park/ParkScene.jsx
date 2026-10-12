@@ -6,7 +6,7 @@ export const ParkScene = forwardRef(function ParkScene({ project, selected, pend
   const mount = useRef(null), engine=useRef(null), latest=useRef({onChange,onSelect,onPlace});
   latest.current={onChange,onSelect,onPlace};
   const [status,setStatus]=useState({loaded:0,total:0,errors:[]}),[error,setError]=useState('');
-  useImperativeHandle(ref,()=>({fit:mode=>engine.current?.fit(mode),exportImage:()=>engine.current?.exportImage()}),[]);
+  useImperativeHandle(ref,()=>({fit:mode=>engine.current?.fit(mode),exportImage:()=>engine.current?.exportImage(),ledAnimation:v=>engine.current?.setLedAnimation(v),tour:v=>engine.current?.tour(v)}),[]);
   useEffect(()=>{
     try {engine.current=createParkScene(mount.current,{change:(...args)=>latest.current.onChange(...args),select:id=>latest.current.onSelect(id),place:(...args)=>latest.current.onPlace(...args),status:setStatus,error:setError});}
     catch(e){setError('3D kon niet worden gestart. De 2D-plattegrond blijft beschikbaar.');}

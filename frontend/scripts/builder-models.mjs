@@ -27,7 +27,7 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
   function shuffle(){platform(4.74,1.8);box(2.74,.25,.8,M.oak,0,.83,0);box(2.57,.035,.59,M.deck,0,.98,0);for(const z of [-.37,.37])box(2.74,.13,.065,M.frame,0,1,z);for(const x of [-.95,.95]){box(.18,.74,.58,M.frame,x,.42,0);for(let a=0;a<3;a++)box(.025,.008,.55,M.frame,x+(a-1)*.13,1.004,0);}for(let i=0;i<6;i++)cyl(.044,.018,i%2?red:blue,-1+i*.21,1.02,i%2?.12:-.1);box(.09,1.35,.09,M.frame,1.7,.71,-.5);screen(.68,.4,1.7,1.44,-.5);}
   function formula(){platform(4,3);box(2.4,.25,.92,red,-.25,.4,.3);box(.85,.28,.43,red,1.18,.31,.3);box(.14,.08,1.45,M.frame,1.66,.26,.3);box(.4,.56,.54,M.rubber,-.6,.65,.3);box(.38,.6,.15,M.rubber,-.92,.9,.3);beam([-.3,.65,.3],[.1,1.02,.3],.04,M.steel);mesh(new T.TorusGeometry(.18,.027,8,20),M.frame,.12,1.06,.3,0,Math.PI/2);for(const x of [-1.2,1.14])for(const z of [-.33,.93])cyl(.29,.2,M.rubber,x,.31,z,Math.PI/2);for(let i=0;i<3;i++){screen(.8,.5,-1.05+i*.86,1.46,-1);box(.05,1.15,.05,M.frame,-1.05+i*.86,.6,-1);} }
   function mission(laser=false){room(5,laser?6:5);screen(1,.6,-.9,2.15,laser?-2.84:-2.34);if(laser){for(let i=0;i<8;i++){const z=-2.4+i*.64,y=.35+(i%3)*.75;beam([-2.35,y,z],[2.35,2.4-y,-z],.018,i%2?red:teal);cyl(.09,.1,M.frame,-2.32,y,z,0,Math.PI/2);}box(1,.45,1,M.frame,0,.25,1);}else{for(let x=0;x<7;x++)for(let z=0;z<7;z++)box(.62,.05,.62,(x+z)%4===0?yellow:(x*z)%3===0?red:teal,-2+x*.67,.12,-2+z*.67);for(const x of [-2,2])box(.45,1.3,.45,M.frame,x,.7,1.7);}}
-  function kart(w,d){
+  function kart(w,d,layout){
     // dark industrial hall floor
     const hall=mat('Hall_floor','#17191e'),resin=mat('Race_resin','#202228'),barrier=mat('Impact_barrier','#e6e9ec'),bdark=mat('Barrier_base','#343841'),skin=mat('Skin','#c79a72');
     const neonC=mat('LED_cyan','#24cfe0',true),neonM=mat('LED_magenta','#e23fb0',true),neonW=mat('LED_white','#fff1d8',true);neonC.emissiveIntensity=1.4;neonM.emissiveIntensity=1.4;neonW.emissiveIntensity=1.2;
@@ -35,17 +35,22 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
     const helm=[mat('Helmet_a','#e8eaec'),mat('Helmet_b','#20252e'),mat('Helmet_c','#e0b020')];
     resin.side=T.DoubleSide;
     box(w,.08,d,hall,0,.04,0);
-    const TWO=Math.PI*2, e=TWO/320, H=Math.min(3.1,Math.max(2.4,d*.075)), A=w*.4, B=d*.82;
-    const angGap=t=>{const dd=Math.abs(t-Math.PI/2);return Math.min(dd,TWO-dd);};
-    const prof=t=>{const g=angGap(t),flat=.5,ramp=.65;if(g<flat)return 1;if(g<flat+ramp){const u=(g-flat)/ramp;return 1-u*u*(3-2*u);}return 0;};  // flat-top bridge deck with smooth ramps
+    const TWO=Math.PI*2, PI=Math.PI, e=TWO/320, H=Math.min(3.1,Math.max(2.4,d*.075));
+    const gap=(t,c)=>{const dd=Math.abs(t-c);return Math.min(dd,TWO-dd);};
+    const plate=(g,f,r)=>{if(g<f)return 1;if(g<f+r){const u=(g-f)/r;return 1-u*u*(3-2*u);}return 0;};
+    const O={acht:{ax:.4,bz:.82,bank:20,road:.17,prof:t=>plate(gap(t,PI/2),.5,.65)},
+             lagune:{ax:.44,bz:.7,bank:16,road:.19,prof:t=>plate(gap(t,PI/2),.95,.5)},
+             spiraal:{ax:.38,bz:.86,bank:26,road:.16,prof:t=>Math.max(plate(gap(t,PI/2),.42,.5),.52*plate(gap(t,3*PI/2),.42,.5))}}[layout]
+            ||{ax:.4,bz:.82,bank:20,road:.17,prof:t=>plate(gap(t,PI/2),.5,.65)};
+    const A=w*O.ax, B=d*O.bz, prof=O.prof;
     const P=t=>new T.Vector3(A*Math.cos(t), H*prof(t), (B/2)*Math.sin(2*t));
     const Tn=t=>{const v=new T.Vector3(-A*Math.sin(t),0,B*Math.cos(2*t));return v.lengthSq()<1e-6?new T.Vector3(1,0,0):v.normalize();};
     const bankAt=t=>{const a=Tn(t-e),b=Tn(t+e);return a.z*b.x-a.x*b.z;};   // signed curvature
-    const roadW=Math.min(7.4,Math.max(5,Math.min(w,d)*.17)), half=roadW/2, count=320;
+    const roadW=Math.min(7.4,Math.max(5,Math.min(w,d)*O.road)), half=roadW/2, count=300;
     // dark race-resin ribbon with banked corners
     const pos=[];let pL=null,pR=null;
     for(let i=0;i<=count;i++){const t=i/count*TWO,p=P(t),v=Tn(t),n=new T.Vector3(-v.z,0,v.x);
-      const turn=bankAt(t),bank=Math.min(.9,Math.abs(turn)*20);
+      const turn=bankAt(t),bank=Math.min(.9,Math.abs(turn)*O.bank);
       const yL=p.y+.14+(turn<0?bank:0),yR=p.y+.14+(turn>0?bank:0);
       const L=p.clone().addScaledVector(n,half),R=p.clone().addScaledVector(n,-half);
       if(pL){pos.push(pL.x,pL.yy,pL.z, pR.x,pR.yy,pR.z, R.x,yR,R.z);
@@ -90,5 +95,5 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
   function play(kind){room(6,5);if(kind==='wall'){screen(5,2.4,0,1.5,-2.36);return;}if(kind==='trampoline'){for(let x=-2;x<=2;x+=2)for(let z=-1.5;z<=1.5;z+=1.5){box(1.85,.32,1.35,blue,x,.23,z);box(1.62,.04,1.12,M.frame,x,.42,z);}return;}for(const x of [-2.8,2.8])box(.15,1.1,5,red,x,.6,0);box(5.6,1.1,.15,red,0,.6,2.4);if(kind==='ballpit'){for(let i=0;i<160;i++)mesh(new T.SphereGeometry(.13,6,5),[red,teal,yellow,blue][i%4],-2.5+(i%16)*.33,.3+((i*7)%3)*.12,-2.1+Math.floor(i/16)*.45);}else{for(let i=0;i<3;i++){box(1.4,1.5,.8,[red,blue,teal][i],-1.8+i*1.8,.83,-1);cyl(.2,2.6,yellow,-2.5+i*2.5,1.3,1.5);}box(4.8,.2,1.2,teal,0,2.2,-1);}}
   function cafe(){platform(6,4);for(const x of [-1.5,1.5]){cyl(.65,.08,M.deck,x,.82,0);cyl(.06,.7,M.frame,x,.43,0);chair(x,-.9);chair(x,.9,Math.PI);}box(5,1.15,.65,M.oak,0,.6,-1.65);screen(.45,.3,1,1.38,-1.6);}
   function shower(){deck(1.5,1.5);cyl(.055,2.35,M.steel,0,1.2,-.4);beam([0,2.36,-.4],[0,2.36,.25],.045,M.steel);cyl(.17,.045,M.steel,0,2.34,.25);box(.2,.3,.12,M.steel,0,1.15,-.32);}
-  return {'pitch-motorhome':motorhome,'pitch-camping':pitch,'sanitary-single':()=>sanitary(1),'sanitary-duo':()=>sanitary(2),'sanitary-quad':()=>sanitary(4),'pod-compact':()=>pod(),'pod-family':()=>pod(true),'outdoor-shower':shower,'fec-battle-square':battle,'fec-shuffle':shuffle,'fec-formula':formula,'fec-mission-floor':()=>mission(),'fec-mission-laser':()=>mission(true),'fec-kart-s':()=>kart(30,20),'fec-kart-m':()=>kart(50,30),'fec-kart-xl':()=>kart(70,45),'fec-arcade':arcade,'fec-hockey':hockey,'fec-vr':vr,'fec-wall':()=>play('wall'),'fec-ballpit':()=>play('ballpit'),'fec-softplay':()=>play('softplay'),'fec-trampoline':()=>play('trampoline'),'fec-cafe':cafe};
+  return {'pitch-motorhome':motorhome,'pitch-camping':pitch,'sanitary-single':()=>sanitary(1),'sanitary-duo':()=>sanitary(2),'sanitary-quad':()=>sanitary(4),'pod-compact':()=>pod(),'pod-family':()=>pod(true),'outdoor-shower':shower,'fec-battle-square':battle,'fec-shuffle':shuffle,'fec-formula':formula,'fec-mission-floor':()=>mission(),'fec-mission-laser':()=>mission(true),'fec-kart-s':()=>kart(30,20,'acht'),'fec-kart-m':()=>kart(50,30,'acht'),'fec-kart-xl':()=>kart(70,45,'acht'),'fec-kart-s-lagune':()=>kart(30,20,'lagune'),'fec-kart-m-lagune':()=>kart(50,30,'lagune'),'fec-kart-xl-lagune':()=>kart(70,45,'lagune'),'fec-kart-s-spiraal':()=>kart(30,20,'spiraal'),'fec-kart-m-spiraal':()=>kart(50,30,'spiraal'),'fec-kart-xl-spiraal':()=>kart(70,45,'spiraal'),'fec-arcade':arcade,'fec-hockey':hockey,'fec-vr':vr,'fec-wall':()=>play('wall'),'fec-ballpit':()=>play('ballpit'),'fec-softplay':()=>play('softplay'),'fec-trampoline':()=>play('trampoline'),'fec-cafe':cafe};
 }
