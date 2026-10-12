@@ -242,11 +242,11 @@
   {
     "name": "fec-kart-s",
     "file": "fec-kart-s.glb",
-    "bytes": 1872640,
+    "bytes": 1924016,
     "size_m": [
-      30.70318031311035,
-      5.861755135469139,
-      22.17069435119629
+      30,
+      5.8642385033890605,
+      20.951934814453125
     ],
     "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
@@ -254,11 +254,11 @@
   {
     "name": "fec-kart-m",
     "file": "fec-kart-m.glb",
-    "bytes": 1872700,
+    "bytes": 1924076,
     "size_m": [
       50,
-      5.914039853028953,
-      30.423524856567383
+      5.866124871186912,
+      30
     ],
     "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
@@ -266,10 +266,10 @@
   {
     "name": "fec-kart-xl",
     "file": "fec-kart-xl.glb",
-    "bytes": 1875004,
+    "bytes": 1924044,
     "size_m": [
       70,
-      7.762581589631736,
+      7.664933922700584,
       45
     ],
     "meshes": 20,
@@ -278,11 +278,11 @@
   {
     "name": "fec-kart-s-lagune",
     "file": "fec-kart-s-lagune.glb",
-    "bytes": 1879588,
+    "bytes": 1930916,
     "size_m": [
-      33.103179931640625,
-      5.866627457551658,
-      20.432833671569824
+      30.259057998657227,
+      5.866935494355857,
+      20.300000190734863
     ],
     "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
@@ -290,10 +290,10 @@
   {
     "name": "fec-kart-m-lagune",
     "file": "fec-kart-m-lagune.glb",
-    "bytes": 1879636,
+    "bytes": 1930968,
     "size_m": [
-      51.40317916870117,
-      6.217965844087303,
+      50,
+      5.918181660585105,
       30
     ],
     "meshes": 20,
@@ -302,10 +302,10 @@
   {
     "name": "fec-kart-xl-lagune",
     "file": "fec-kart-xl-lagune.glb",
-    "bytes": 1879588,
+    "bytes": 1930960,
     "size_m": [
-      70.70317840576172,
-      7.7671387223526835,
+      70,
+      7.767414811067283,
       45
     ],
     "meshes": 20,
@@ -314,11 +314,11 @@
   {
     "name": "fec-kart-s-spiraal",
     "file": "fec-kart-s-spiraal.glb",
-    "bytes": 1881904,
+    "bytes": 1933232,
     "size_m": [
       30,
-      5.8635671166703105,
-      22.931013107299805
+      5.862708332948387,
+      20.300000190734863
     ],
     "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
@@ -326,11 +326,11 @@
   {
     "name": "fec-kart-m-spiraal",
     "file": "fec-kart-m-spiraal.glb",
-    "bytes": 1881924,
+    "bytes": 1933224,
     "size_m": [
       50,
-      5.861904385499656,
-      31.488327026367188
+      5.864869835786521,
+      30
     ],
     "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
@@ -338,11 +338,11 @@
   {
     "name": "fec-kart-xl-spiraal",
     "file": "fec-kart-xl-spiraal.glb",
-    "bytes": 1884240,
+    "bytes": 1935588,
     "size_m": [
       70,
-      7.662825825624168,
-      46.386905670166016
+      7.438495400361717,
+      45
     ],
     "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"

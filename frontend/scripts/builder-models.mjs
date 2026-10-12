@@ -35,18 +35,22 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
     const helm=[mat('Helmet_a','#e8eaec'),mat('Helmet_b','#20252e'),mat('Helmet_c','#e0b020')];
     resin.side=T.DoubleSide;
     box(w,.08,d,hall,0,.04,0);
-    const TWO=Math.PI*2, PI=Math.PI, e=TWO/320, H=Math.min(3.1,Math.max(2.4,d*.075));
+    const TWO=Math.PI*2, PI=Math.PI, e=.004, H=Math.min(3.1,Math.max(2.4,d*.075)), minD=Math.min(w,d);
     const gap=(t,c)=>{const dd=Math.abs(t-c);return Math.min(dd,TWO-dd);};
     const plate=(g,f,r)=>{if(g<f)return 1;if(g<f+r){const u=(g-f)/r;return 1-u*u*(3-2*u);}return 0;};
-    const O={acht:{ax:.4,bz:.82,bank:20,road:.17,prof:t=>plate(gap(t,PI/2),.5,.65)},
-             lagune:{ax:.44,bz:.7,bank:16,road:.19,prof:t=>plate(gap(t,PI/2),.95,.5)},
-             spiraal:{ax:.38,bz:.86,bank:26,road:.16,prof:t=>Math.max(plate(gap(t,PI/2),.42,.5),.52*plate(gap(t,3*PI/2),.42,.5))}}[layout]
-            ||{ax:.4,bz:.82,bank:20,road:.17,prof:t=>plate(gap(t,PI/2),.5,.65)};
+    const base={ax:.34,bz:.62,bank:18,road:.16,k1:.05,k2:.03,k3:.018,f1:3,f2:5,f3:8,p1:.6,p2:1.8,p3:.3,prof:t=>plate(gap(t,PI/2),.5,.6)};
+    const O=Object.assign({},base,{
+      acht:{},
+      lagune:{ax:.37,bz:.58,bank:15,road:.17,k1:.06,k2:.02,k3:.015,f1:2,f2:6,f3:9,p1:1.1,p2:.3,p3:1.4,prof:t=>plate(gap(t,PI/2),.95,.5)},
+      spiraal:{ax:.33,bz:.64,bank:24,road:.15,k1:.04,k2:.04,k3:.022,f1:4,f2:7,f3:11,p1:.2,p2:2.1,p3:.9,prof:t=>Math.max(plate(gap(t,PI/2),.42,.5),.55*plate(gap(t,3*PI/2),.42,.5))}}[layout]||{});
     const A=w*O.ax, B=d*O.bz, prof=O.prof;
-    const P=t=>new T.Vector3(A*Math.cos(t), H*prof(t), (B/2)*Math.sin(2*t));
-    const Tn=t=>{const v=new T.Vector3(-A*Math.sin(t),0,B*Math.cos(2*t));return v.lengthSq()<1e-6?new T.Vector3(1,0,0):v.normalize();};
+    const Traw=t=>{const v=new T.Vector3(-A*Math.sin(t),0,B*Math.cos(2*t));return v.lengthSq()<1e-6?new T.Vector3(1,0,0):v.normalize();};
+    const wob=t=>{const protect=Math.min(1,Math.min(gap(t,PI/2),gap(t,3*PI/2))/.45);return protect*minD*(O.k1*Math.sin(O.f1*t+O.p1)+O.k2*Math.sin(O.f2*t+O.p2)+O.k3*Math.sin(O.f3*t+O.p3));};
+    const Ph=t=>{const p=new T.Vector3(A*Math.cos(t),0,(B/2)*Math.sin(2*t)),v=Traw(t),n=new T.Vector3(-v.z,0,v.x);return p.addScaledVector(n,wob(t));};  // organic circuit centreline (corners, esses, straights)
+    const P=t=>{const p=Ph(t);p.y=H*prof(t);return p;};
+    const Tn=t=>{const a=Ph(t-e),b=Ph(t+e),d2=b.sub(a);d2.y=0;return d2.lengthSq()<1e-9?new T.Vector3(1,0,0):d2.normalize();};
     const bankAt=t=>{const a=Tn(t-e),b=Tn(t+e);return a.z*b.x-a.x*b.z;};   // signed curvature
-    const roadW=Math.min(7.4,Math.max(5,Math.min(w,d)*O.road)), half=roadW/2, count=300;
+    const roadW=Math.min(7.4,Math.max(5,minD*O.road)), half=roadW/2, count=320;
     // dark race-resin ribbon with banked corners
     const pos=[];let pL=null,pR=null;
     for(let i=0;i<=count;i++){const t=i/count*TWO,p=P(t),v=Tn(t),n=new T.Vector3(-v.z,0,v.x);
