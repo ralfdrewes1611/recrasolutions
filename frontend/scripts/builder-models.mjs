@@ -28,52 +28,61 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
   function formula(){platform(4,3);box(2.4,.25,.92,red,-.25,.4,.3);box(.85,.28,.43,red,1.18,.31,.3);box(.14,.08,1.45,M.frame,1.66,.26,.3);box(.4,.56,.54,M.rubber,-.6,.65,.3);box(.38,.6,.15,M.rubber,-.92,.9,.3);beam([-.3,.65,.3],[.1,1.02,.3],.04,M.steel);mesh(new T.TorusGeometry(.18,.027,8,20),M.frame,.12,1.06,.3,0,Math.PI/2);for(const x of [-1.2,1.14])for(const z of [-.33,.93])cyl(.29,.2,M.rubber,x,.31,z,Math.PI/2);for(let i=0;i<3;i++){screen(.8,.5,-1.05+i*.86,1.46,-1);box(.05,1.15,.05,M.frame,-1.05+i*.86,.6,-1);} }
   function mission(laser=false){room(5,laser?6:5);screen(1,.6,-.9,2.15,laser?-2.84:-2.34);if(laser){for(let i=0;i<8;i++){const z=-2.4+i*.64,y=.35+(i%3)*.75;beam([-2.35,y,z],[2.35,2.4-y,-z],.018,i%2?red:teal);cyl(.09,.1,M.frame,-2.32,y,z,0,Math.PI/2);}box(1,.45,1,M.frame,0,.25,1);}else{for(let x=0;x<7;x++)for(let z=0;z<7;z++)box(.62,.05,.62,(x+z)%4===0?yellow:(x*z)%3===0?red:teal,-2+x*.67,.12,-2+z*.67);for(const x of [-2,2])box(.45,1.3,.45,M.frame,x,.7,1.7);}}
   function kart(w,d){
-    platform(w,d);
-    box(w,.03,d,apron,0,.1,0);                                   // facility tarmac apron
-    const TWO=Math.PI*2, H=Math.min(2.9,Math.max(2.2,d*.07)), A=w*.4, B=d*.82;
+    // dark industrial hall floor
+    const hall=mat('Hall_floor','#17191e'),resin=mat('Race_resin','#202228'),barrier=mat('Impact_barrier','#e6e9ec'),bdark=mat('Barrier_base','#343841'),skin=mat('Skin','#c79a72');
+    const neonC=mat('LED_cyan','#24cfe0',true),neonM=mat('LED_magenta','#e23fb0',true),neonW=mat('LED_white','#fff1d8',true);neonC.emissiveIntensity=1.4;neonM.emissiveIntensity=1.4;neonW.emissiveIntensity=1.2;
+    const liv=[mat('Livery_red','#c22a3a'),mat('Livery_blue','#1f55c8'),mat('Livery_lime','#9bbf25'),mat('Livery_orange','#df7a1e'),mat('Livery_cyan','#14b4c8')];
+    const helm=[mat('Helmet_a','#e8eaec'),mat('Helmet_b','#20252e'),mat('Helmet_c','#e0b020')];
+    resin.side=T.DoubleSide;
+    box(w,.08,d,hall,0,.04,0);
+    const TWO=Math.PI*2, e=TWO/320, H=Math.min(3.1,Math.max(2.4,d*.075)), A=w*.4, B=d*.82;
     const angGap=t=>{const dd=Math.abs(t-Math.PI/2);return Math.min(dd,TWO-dd);};
-    const P=t=>new T.Vector3(A*Math.cos(t), H*Math.exp(-(((angGap(t))/.95)**2)), (B/2)*Math.sin(2*t));
+    const prof=t=>{const g=angGap(t),flat=.5,ramp=.65;if(g<flat)return 1;if(g<flat+ramp){const u=(g-flat)/ramp;return 1-u*u*(3-2*u);}return 0;};  // flat-top bridge deck with smooth ramps
+    const P=t=>new T.Vector3(A*Math.cos(t), H*prof(t), (B/2)*Math.sin(2*t));
     const Tn=t=>{const v=new T.Vector3(-A*Math.sin(t),0,B*Math.cos(2*t));return v.lengthSq()<1e-6?new T.Vector3(1,0,0):v.normalize();};
-    const roadW=Math.min(3.4,Math.max(2.2,Math.min(w,d)*.095)), half=roadW/2, count=300;
-    // asphalt ribbon following the 3D flyover curve
+    const bankAt=t=>{const a=Tn(t-e),b=Tn(t+e);return a.z*b.x-a.x*b.z;};   // signed curvature
+    const roadW=Math.min(7.4,Math.max(5,Math.min(w,d)*.17)), half=roadW/2, count=320;
+    // dark race-resin ribbon with banked corners
     const pos=[];let pL=null,pR=null;
     for(let i=0;i<=count;i++){const t=i/count*TWO,p=P(t),v=Tn(t),n=new T.Vector3(-v.z,0,v.x);
+      const turn=bankAt(t),bank=Math.min(.9,Math.abs(turn)*20);
+      const yL=p.y+.14+(turn<0?bank:0),yR=p.y+.14+(turn>0?bank:0);
       const L=p.clone().addScaledVector(n,half),R=p.clone().addScaledVector(n,-half);
-      if(pL){pos.push(pL.x,pL.y+.14,pL.z, pR.x,pR.y+.14,pR.z, R.x,R.y+.14,R.z);
-             pos.push(pL.x,pL.y+.14,pL.z, R.x,R.y+.14,R.z, L.x,L.y+.14,L.z);}
-      pL=L;pR=R;}
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();mesh(geo,asphalt,0,0,0);
-    // kerbs, armco barriers, tyre stacks, support pillars
-    for(let i=0;i<count;i+=3){const t=i/count*TWO,p=P(t),v=Tn(t),n=new T.Vector3(-v.z,0,v.x),ry=Math.atan2(-v.z,v.x);
-      for(const s of [1,-1]){const q=p.clone().addScaledVector(n,s*(half+.1));box(.62,.07,.3,(i/3)%2?red:M.white,q.x,p.y+.18,q.z,ry);}
-      if(p.y>.55)for(const s of [1,-1]){const q=p.clone().addScaledVector(n,s*(half+.08));box(.5,.5,.12,blue,q.x,p.y+.45,q.z,ry);}  // glowing parapet marks the raised deck
-      else if(i%12===0)for(const s of [1,-1]){const q=p.clone().addScaledVector(n,s*(half+.45));box(1.3,.44,.1,M.steel,q.x,p.y+.45,q.z,ry);box(.1,.6,.1,M.frame,q.x,p.y+.3,q.z,ry);}
-      if(i%30===0&&p.y<.55)for(const s of [1,-1]){const q=p.clone().addScaledVector(n,s*(half+.75));for(let k=0;k<3;k++)cyl(.26,.2,M.rubber,q.x,p.y+.1+k*.22,q.z,Math.PI/2);}
-      if(p.y>.45&&i%8===0)box(.5,p.y+.14,.5,M.concrete,p.x,(p.y+.14)/2,p.z);}        // support pillars under the flyover
-    // a field of karts on both levels, oriented to the racing line
-    const kart1=(p,v,col)=>{const n=new T.Vector3(-v.z,0,v.x),ry=Math.atan2(-v.z,v.x),
+      if(pL){pos.push(pL.x,pL.yy,pL.z, pR.x,pR.yy,pR.z, R.x,yR,R.z);
+             pos.push(pL.x,pL.yy,pL.z, R.x,yR,R.z, L.x,yL,L.z);}
+      pL=L;pL.yy=yL;pR=R;pR.yy=yR;}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();mesh(geo,resin,0,0,0);
+    // continuous impact barriers with programmable LED strip (signature perimeter lighting)
+    for(let i=0;i<count;i+=2){const t=i/count*TWO,p=P(t),v=Tn(t),n=new T.Vector3(-v.z,0,v.x),ry=Math.atan2(-v.z,v.x);
+      const led=(Math.floor(t/(TWO/8))%2)?neonC:neonM;
+      for(const s of [1,-1]){const q=p.clone().addScaledVector(n,s*(half+.14));
+        box(.44,.52,.12,(i%10<5)?barrier:bdark,q.x,p.y+.4,q.z,ry);
+        box(.44,.07,.15,led,q.x,p.y+.68,q.z,ry);}
+      if(p.y>.6&&i%6===0)box(.42,p.y+.14,.42,M.steel,p.x,(p.y+.14)/2,p.z);}   // steel columns under flyover
+    // illuminated track arches spanning the circuit at key points
+    const arch=(t,col)=>{const p=P(t),v=Tn(t),n=new T.Vector3(-v.z,0,v.x),R=half+.7,segs=18;let pr=null;
+      for(let a=0;a<=segs;a++){const ang=Math.PI*a/segs,pt=p.clone().addScaledVector(n,R*Math.cos(ang));pt.y=p.y+.1+R*Math.sin(ang);
+        if(pr){beam([pr.x,pr.y,pr.z],[pt.x,pt.y,pt.z],.16,M.frame);beam([pr.x,pr.y+.001,pr.z],[pt.x,pt.y+.001,pt.z],.09,col);}pr=pt;}};
+    [[0,neonC],[Math.PI*.5,neonM],[Math.PI,neonC],[Math.PI*1.3,neonM],[Math.PI*1.72,neonW]].forEach(([t,c])=>arch(t,c));
+    // sleek electric karts with drivers, oriented to the racing line
+    const kart1=(p,v,col,hc)=>{const n=new T.Vector3(-v.z,0,v.x),ry=Math.atan2(-v.z,v.x),
       put=(lf,ls,ly,a,h,b,m)=>{const c=p.clone().addScaledVector(v,lf).addScaledVector(n,ls);box(a,h,b,m,c.x,p.y+ly,c.z,ry);};
-      put(0,0,.26,1.55,.1,.8,col);put(.82,0,.28,.52,.12,.52,col);put(-.64,0,.36,.55,.26,.62,M.rubber);
-      put(-.08,0,.46,.44,.34,.46,M.frame);put(0,.44,.28,.95,.16,.3,col);put(0,-.44,.28,.95,.16,.3,col);
-      put(-.22,0,.72,.1,.52,.1,M.steel);put(.22,0,.5,.26,.06,.22,M.frame);
-      for(const lf of [.56,-.56])for(const ls of [.52,-.52])put(lf,ls,.25,.52,.36,.3,M.rubber);};
-    const cols=[red,teal,yellow,blue,M.white];
-    for(let k=0;k<9;k++){const t=k/9*TWO+.18;kart1(P(t),Tn(t),cols[k%5]);}
-    // start/finish gantry + grid over the ground-level straight
-    const gp=P(0),gv=Tn(0),gn=new T.Vector3(-gv.z,0,gv.x),gry=Math.atan2(-gn.z,gn.x);
-    for(const s of [1,-1]){const q=gp.clone().addScaledVector(gn,s*(half+.8));box(.3,4.6,.3,M.frame,q.x,2.3,q.z);}
-    box((half+.95)*2,.5,.4,M.frame,gp.x,4.55,gp.z,gry);box((half+.9)*2,.78,.14,red,gp.x,3.95,gp.z,gry);box((half+.5)*2,.4,.16,M.white,gp.x,3.95,gp.z+.02,gry);
-    for(let a=0;a<8;a++)for(let b=0;b<4;b++){const c=gp.clone().addScaledVector(gv,(a-4)*.72).addScaledVector(gn,(b-1.5)*(roadW/4));box(.6,.015,roadW/4*.86,(a+b)%2?M.white:M.frame,c.x,.16,c.z,Math.atan2(-gv.z,gv.x));}
-    // grandstand on the near long side, tiers rising outward
-    const gz=d*.46;
-    for(let r=0;r<4;r++){const z=gz-r*.9,lift=(4-r)*.46;box(w*.52,lift,.9,M.concrete,0,lift/2,z);for(let s=0;s<9;s++)box(.5,.3,.56,[red,blue,M.white][(r+s)%3],-w*.23+s*(w*.46/8),lift+.16,z-.08);}
-    const canz=gz+.6;for(const sx of [-1,1])cyl(.13,4,M.frame,sx*w*.26,2,canz);box(w*.6,.12,2.4,M.roof,0,4.1,canz,0,.12);
-    // infield pit lane building with parked karts under a canopy
-    const bx=-A*.52;box(3.2,2.6,8,M.ivory,bx,1.4,0);box(3.7,.16,8.5,M.roof,bx,2.78,0);box(2.4,.05,2.2,M.blue,bx,2.86,-1.8);
-    for(let z=-3;z<=3;z+=3)cyl(.1,3,M.frame,bx+2.4,1.5,z);box(1.8,.1,8.2,M.roof,bx+2.4,3.05,0);
-    for(const z of [-2,0,2])kart1(new T.Vector3(bx+2.4,0,z),new T.Vector3(0,0,1),[red,teal,yellow][(z+2)/2]);
-    // floodlight masts at the four corners
-    for(const sx of [-1,1])for(const sz of [-1,1]){const x=sx*w*.46,z=sz*d*.45;cyl(.1,5,M.frame,x,2.5,z);box(1.8,.32,.5,M.frame,x,5.1,z);box(1.5,.2,.3,M.warm,x,4.98,z-sz*.28);}
+      put(0,0,.14,1.9,.1,1.0,M.frame);put(.95,0,.18,.5,.14,.86,col);put(1.18,0,.16,.22,.1,.5,col);
+      put(0,.5,.2,1.0,.2,.26,col);put(0,-.5,.2,1.0,.2,.26,col);put(-.78,0,.28,.52,.3,.72,M.frame);put(-1.02,0,.2,.2,.16,1.0,col);
+      put(.36,0,.45,.3,.05,.26,M.steel);put(-.12,0,.5,.44,.42,.5,M.rubber);
+      const dc=p.clone().addScaledVector(v,-.08);box(.4,.44,.46,col,dc.x,p.y+.58,dc.z,ry);mesh(new T.IcosahedronGeometry(.17,1),hc,dc.x,p.y+.92,dc.z);
+      put(.72,.6,.18,.42,.36,.26,M.rubber);put(.72,-.6,.18,.42,.36,.26,M.rubber);put(-.72,.64,.2,.5,.42,.32,M.rubber);put(-.72,-.64,.2,.5,.42,.32,M.rubber);};
+    for(let k=0;k<8;k++){const t=k/8*TWO+.2;kart1(P(t),Tn(t),liv[k%5],helm[k%3]);}
+    // start/finish grid on the ground-level straight
+    const gp=P(0),gv=Tn(0),gn=new T.Vector3(-gv.z,0,gv.x),gRy=Math.atan2(-gv.z,gv.x);
+    for(let a=0;a<8;a++)for(let b=0;b<6;b++){const c=gp.clone().addScaledVector(gv,(a-4)*.8).addScaledVector(gn,(b-2.5)*(roadW/6));box(.66,.016,roadW/6*.84,(a+b)%2?barrier:M.frame,c.x,.17,c.z,gRy);}
+    // sleek spectator deck with glass balustrade on the near long side
+    const sz=d*.46;box(w*.5,.8,2.2,bdark,0,.4,sz);box(w*.5,.06,2.1,M.steel,0,.83,sz);glazing(w*.5,1,0,1.35,sz-1.05);
+    box(w*.52,.1,.1,neonC,0,1.88,sz-1.05);
+    for(let s=0;s<9;s++){const x=-w*.2+s*(w*.4/8);box(.32,.6,.32,liv[s%5],x,1.15,sz-.2);mesh(new T.IcosahedronGeometry(.13,1),skin,x,1.56,sz-.2);}
+    // pit lane: dark building with neon sign and a row of charging karts
+    const px=-A*.54;box(3,3,9,bdark,px,1.5,0);box(3.3,.16,9.4,M.frame,px,3.06,0);box(.12,.5,8,neonM,px+1.52,2.3,0);
+    for(let z=-3;z<=3;z+=3)kart1(new T.Vector3(px+2.4,0,z),new T.Vector3(0,0,1),liv[(z+3)/3%5],helm[(z+3)/3%3]);
   }
   function arcade(){platform(3,2);for(let i=0;i<3;i++){box(.75,1.65,.75,M.frame,-1+i,.9,-.35);screen(.57,.54,-1+i,1.42,.04);box(.73,.16,.9,i%2?teal:red,-1+i,.89,-.18);cyl(.025,.12,M.frame,-1.16+i,1.02,.2);cyl(.04,.025,yellow,-.8+i,.99,.2);}}
   function hockey(){platform(2.5,1.6);box(2.3,.18,1.3,M.frame,0,.86,0);box(2.15,.025,1.15,M.white,0,.97,0);box(.02,.01,1.13,red,0,.991,0);for(const x of [-.9,.9])for(const z of [-.46,.46])box(.12,.73,.12,M.frame,x,.4,z);for(const x of [-.8,.8])cyl(.09,.035,red,x,1.01,0);}

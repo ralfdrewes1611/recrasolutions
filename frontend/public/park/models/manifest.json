@@ -242,37 +242,37 @@
   {
     "name": "fec-kart-s",
     "file": "fec-kart-s.glb",
-    "bytes": 1274240,
+    "bytes": 1923924,
     "size_m": [
-      30,
-      5.4196873009204865,
-      21
+      30.70318031311035,
+      5.861755135469139,
+      22.16586208343506
     ],
-    "meshes": 16,
+    "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
     "name": "fec-kart-m",
     "file": "fec-kart-m.glb",
-    "bytes": 1274188,
+    "bytes": 1923968,
     "size_m": [
       50,
-      6.1149387657642365,
-      30.600000381469727
+      5.914039853028953,
+      30.420090675354004
     ],
-    "meshes": 16,
+    "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
     "name": "fec-kart-xl",
     "file": "fec-kart-xl.glb",
-    "bytes": 1278872,
+    "bytes": 1923976,
     "size_m": [
       70,
-      6.833112373948097,
+      7.762581589631736,
       45
     ],
-    "meshes": 16,
+    "meshes": 20,
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
