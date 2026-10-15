@@ -49,6 +49,71 @@ for _p in FEC_EXPANSIONS:
     _p.update(price_purchase=0, installation_cost=0, price_lease_monthly=0, revenue_per_hour=0, capacity_per_hour=0, tier="premium", pricing_status="on_request", dimension_status="indicative")
 
 
+ERS_SRC, QIOX_SRC, IK_SRC = ["https://www.e-rs.be"], ["https://www.qiox.nl"], ["https://www.interactkiosk.com"]
+
+
+def _supplier(key, label, category, model, size, leverancier, note, src, from_price=None, price_note="", pricing="on_request", color="#3a4654"):
+    extra = dict(leverancier=leverancier, spec_note=note, source_urls=src, asset_origin="supplier_unverified",
+                 dimension_status="indicative", pricing_status=pricing, price_note=price_note, color=color)
+    if from_price is not None:
+        extra["from_price_eur"] = from_price
+    return product(key, label, category, model, size, **extra)
+
+
+EV_CHARGERS = [
+    _supplier("ers_biobased", "e-RS Biobased laadoplossing · 2×22 kW", "laadinfra", "ers-biobased", (0.4, 0.35, 1.5), "e-RS",
+              "Biobased totaaloplossing (NABASCO-cover): laadmodule met 2×22 kW, Charging Master en geïntegreerd EMS. All-in installatie incl. 20 m kabel, test & configuratie (excl. grondwerk). Made in Belgium. Vanafprijs excl. btw; meer laadpunten mogelijk.",
+              ERS_SRC, from_price=4950, price_note="vanaf, excl. btw · incl. 2 laadpunten & installatie, excl. grondwerk", pricing="from_price", color="#8a7f55"),
+    _supplier("ers_floor_double", "e-RS Floor Double · staande lader 1–2×22 kW", "laadinfra", "ers-floor-double", (0.26, 0.18, 1.01), "e-RS",
+              "Staande AC-lader, 1 of 2 laadpunten tot 22 kW, Type 2, IP54/IK10, OCPP 1.6J, MID-metering, RFID. Staal met poedercoating (RAL naar keuze). Prijs op aanvraag.", ERS_SRC),
+    _supplier("ers_parking_ac", "e-RS Parking AC · laadzuil", "laadinfra", "ers-parking-ac", (0.3, 0.3, 1.4), "e-RS",
+              "AC-parkeerlaadzuil met biobased cover, tot 2×22 kW, Type 2. White-label mogelijk. Prijs op aanvraag.", ERS_SRC),
+    _supplier("ers_parking_dc", "e-RS Parking DC · snellader", "laadinfra", "ers-parking-dc", (0.7, 0.5, 1.7), "e-RS",
+              "DC-snellader voor parkeerterreinen; vermogen en connectoren per project. Prijs op aanvraag.", ERS_SRC),
+    _supplier("ers_mobile", "e-RS Mobile · mobiele lader", "laadinfra", "ers-mobile", (1.0, 0.8, 1.5), "e-RS",
+              "Verplaatsbare laadoplossing op ballastvoet, flexibel inzetbaar tijdens events. Prijs op aanvraag.", ERS_SRC),
+    _supplier("ers_home", "e-RS Home · wallbox", "laadinfra", "ers-home", (0.35, 0.2, 0.45), "e-RS",
+              "Compacte wallbox voor verblijven/chalets, tot 22 kW, Type 2. Prijs op aanvraag.", ERS_SRC),
+    _supplier("ers_bike", "e-RS Bike · fietslaadboog", "laadinfra", "ers-bike", (1.2, 0.5, 1.4), "e-RS",
+              "Laadboog voor e-bikes met afsluitbare laadpunten. Prijs op aanvraag.", ERS_SRC),
+]
+
+QIOX_KIOSKS = [
+    _supplier("qiox_amigo", "QIOX Amigo 21,5\" · instapkiosk", "kiosken", "qiox-amigo", (0.45, 0.45, 1.4), "QIOX",
+              "Compacte self-service kiosk (21,5\"), wand/balie/vrijstaand, Windows of Android, optioneel pinplaat & printer. Platinum channelpartner-vanafprijs, EXW Helmond.", QIOX_SRC, from_price=2236, price_note="vanaf, excl. btw & opties · EXW Helmond", pricing="from_price"),
+    _supplier("qiox_friend", "QIOX Friend 21,5\" · LED-kiosk", "kiosken", "qiox-friend", (0.5, 0.5, 1.5), "QIOX",
+              "Self-service kiosk (21,5\") met LED-omranding, vrijstaand. Windows/Android, pin & printer optioneel. Platinum channelpartner-vanafprijs.", QIOX_SRC, from_price=2346, price_note="vanaf, excl. btw & opties · EXW Helmond", pricing="from_price"),
+    _supplier("qiox_buddy", "QIOX Buddy Sr 21,5\" · kiosk", "kiosken", "qiox-buddy", (0.55, 0.55, 1.55), "QIOX",
+              "Robuuste self-service kiosk (21,5\") met LED-omranding, vrijstaand. Platinum channelpartner-vanafprijs.", QIOX_SRC, from_price=3431, price_note="vanaf, excl. btw & opties · EXW Helmond", pricing="from_price"),
+    _supplier("qiox_ally", "QIOX Ally 27\" · kiosk", "kiosken", "qiox-ally", (0.6, 0.6, 1.7), "QIOX",
+              "Grote self-service kiosk (27\") met LED-omranding, vrijstaand. Platinum channelpartner-vanafprijs.", QIOX_SRC, from_price=3849, price_note="vanaf, excl. btw & opties · EXW Helmond", pricing="from_price"),
+    _supplier("qiox_mate", "QIOX Mate 32\" · premium kiosk", "kiosken", "qiox-mate", (0.7, 0.65, 1.9), "QIOX",
+              "Premium self-service kiosk (32\") incl. LED, vrijstaand; cash- en outdoorvarianten mogelijk. Platinum channelpartner-vanafprijs.", QIOX_SRC, from_price=4379, price_note="vanaf, excl. btw & opties · EXW Helmond", pricing="from_price"),
+]
+
+IK_KIOSKS = [
+    _supplier("ik_out_21p", "Interact Kiosk · Outdoor 21,5\" portret (KIO-005)", "kiosken", "ik-portrait-sm", (0.5, 0.45, 1.75), "Interact Kiosk",
+              "Outdoor self-service kiosk 21,5\", Full HD, 1500 nits, capacitive touch, IP55, -20…50 °C. Kaartlezer, QR-scanner, camera, speakers. Prijs op aanvraag.", IK_SRC),
+    _supplier("ik_out_21w", "Interact Kiosk · Outdoor 21,5\" wand (AIO-009)", "kiosken", "ik-wall", (0.6, 0.15, 0.95), "Interact Kiosk",
+              "Outdoor wand-displayunit 21,5\", 1500 nits, capacitive touch, IP55. Prijs op aanvraag.", IK_SRC),
+    _supplier("ik_out_55l", "Interact Kiosk · Outdoor 55\" landschap (KIO-015)", "kiosken", "ik-landscape-lg", (1.4, 0.5, 1.8), "Interact Kiosk",
+              "Outdoor kiosk 55\" landschap, 2500 nits, IP55. QR-scanner, speakers. Prijs op aanvraag.", IK_SRC),
+    _supplier("ik_out_55p", "Interact Kiosk · Outdoor 55\" portret (KIO-017)", "kiosken", "ik-portrait-lg", (0.95, 0.5, 2.1), "Interact Kiosk",
+              "Outdoor kiosk 55\" portret, 2500 nits, IP55, camera & speakers. Prijs op aanvraag.", IK_SRC),
+    _supplier("ik_out_55d", "Interact Kiosk · Outdoor 55\" displayzuil (AIO-008)", "kiosken", "ik-display-lg", (0.95, 0.5, 2.2), "Interact Kiosk",
+              "Outdoor displayzuil 55\" (non-touch), 2500 nits, IP65. Prijs op aanvraag.", IK_SRC),
+    _supplier("ik_in_21t", "Interact Kiosk · Indoor 21,5\" portret gekanteld (KIO-002)", "kiosken", "ik-tilt-sm", (0.5, 0.5, 1.4), "Interact Kiosk",
+              "Indoor self-service kiosk 21,5\" met gekanteld scherm, 350 nits, IP21. Camera, microfoon, speakers. Prijs op aanvraag.", IK_SRC),
+    _supplier("ik_in_43t", "Interact Kiosk · Indoor 43\" landschap gekanteld (KIO-013)", "kiosken", "ik-tilt-lg", (0.85, 0.6, 1.3), "Interact Kiosk",
+              "Indoor kiosk 43\" landschap met gekanteld scherm, 350 nits, IP21, speakers. Prijs op aanvraag.", IK_SRC),
+    _supplier("ik_in_55p", "Interact Kiosk · Indoor 55\" portret (KIO-014)", "kiosken", "ik-portrait-lg", (0.95, 0.5, 2.1), "Interact Kiosk",
+              "Indoor kiosk 55\" portret, 350 nits, IP21, speakers. Prijs op aanvraag.", IK_SRC),
+]
+
+KIOSKS = QIOX_KIOSKS + IK_KIOSKS
+
+
+
 def fec_builder_product(p):
     name = p["name"].lower()
     w, d, height = p.get("builder_size", [max(1, p["footprint_m2"] ** .5 * 1.3), max(1, p["footprint_m2"] ** .5 / 1.3), 2.2])
@@ -82,7 +147,7 @@ def scoped_palette(mode, base):
     base = deepcopy(base)
     if mode == "camping":
         facilities = [p for p in base["gebouwen"] if p["key"] in ["receptie", "horeca", "techniek_ruimte"]]
-        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "voorzieningen": TVR_POOLS + facilities + base["wellness"]}
+        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "voorzieningen": TVR_POOLS + facilities + base["wellness"]}
     if mode == "chalet":
         stays = [p for p in base["gebouwen"] if p["key"] in ["chalet", "lodge_kap", "glamping"]]
         stays += [product("lodge_premium", "Lodge Premium met terras", "gebouw", "lodge-terras", (11, 8, 3.6)), *PODS]
@@ -90,12 +155,13 @@ def scoped_palette(mode, base):
         for p in furniture:
             p.update(catalog_id=f'supplier:{p["key"]}', catalog_version=1, asset_origin="supplier_unverified" if p.get("leverancier") == "Madino" else "concept", dimension_status="indicative", spec_note="Bestaand leveranciersmodel; plaatsingsmaten en gebruiksrechten nog te bevestigen." if p.get("leverancier") == "Madino" else "Ticra assortimentreferentie; geen officieel productmodel. Maten indicatief.")
         furniture += [product("ticra_sauna", "Ticra · buitensauna concept", "wellness", "barrel-sauna", (3.7,4.2,3.8), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; conceptmodel, geen officieel Ticra-model."), product("ticra_shower", "Ticra · buitendouche concept", "wellness", "outdoor-shower", (1.5,1.5,2.4), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; model en maten indicatief.")]
-        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": TVR_POOLS + base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"]}
+        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": TVR_POOLS + base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS)}
     if mode == "fec":
         from fec_engine import get_product_catalog
         products = [fec_builder_product(p) for p in get_product_catalog()]
         return {"interactief": [p for p in products if p["categorie"] in ["interactive", "indoor_play"]],
                 "socialgaming": [p for p in products if p["categorie"] == "arcade"],
                 "karting": [p for p in products if p["categorie"] == "karting"],
+                "kiosken": deepcopy(KIOSKS),
                 "horeca": [p for p in products if p["categorie"] in ["horeca", "entree"]]}
     return base

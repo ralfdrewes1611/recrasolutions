@@ -444,6 +444,234 @@
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
+    "name": "ers-biobased",
+    "file": "ers-biobased.glb",
+    "bytes": 8884,
+    "size_m": [
+      0.5,
+      1.5,
+      0.7000000029802322
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ers-floor-double",
+    "file": "ers-floor-double.glb",
+    "bytes": 30104,
+    "size_m": [
+      0.25999999046325684,
+      1.0099999856948854,
+      0.25
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ers-parking-ac",
+    "file": "ers-parking-ac.glb",
+    "bytes": 18960,
+    "size_m": [
+      0.30000001192092896,
+      1.399999964237213,
+      0.3500000089406967
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ers-parking-dc",
+    "file": "ers-parking-dc.glb",
+    "bytes": 32068,
+    "size_m": [
+      0.7400000095367432,
+      1.7500000238418583,
+      0.6000000238418579
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ers-mobile",
+    "file": "ers-mobile.glb",
+    "bytes": 31788,
+    "size_m": [
+      1,
+      1.25,
+      0.800000011920929
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ers-home",
+    "file": "ers-home.glb",
+    "bytes": 18952,
+    "size_m": [
+      0.3499999940395355,
+      0.7199999988079071,
+      0.2199999988079071
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ers-bike",
+    "file": "ers-bike.glb",
+    "bytes": 9192,
+    "size_m": [
+      1.2599999904632568,
+      1.3999999523162838,
+      0.30000001192092896
+    ],
+    "meshes": 2,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "qiox-amigo",
+    "file": "qiox-amigo.glb",
+    "bytes": 19860,
+    "size_m": [
+      0.5,
+      1.6200000038743019,
+      0.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "qiox-friend",
+    "file": "qiox-friend.glb",
+    "bytes": 22160,
+    "size_m": [
+      0.6000000238418579,
+      1.6900000563263893,
+      0.5
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "qiox-buddy",
+    "file": "qiox-buddy.glb",
+    "bytes": 22132,
+    "size_m": [
+      0.6600000262260437,
+      1.8200000515580177,
+      0.5
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "qiox-ally",
+    "file": "qiox-ally.glb",
+    "bytes": 22156,
+    "size_m": [
+      0.7400000095367432,
+      1.9900000086426735,
+      0.5
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "qiox-mate",
+    "file": "qiox-mate.glb",
+    "bytes": 22156,
+    "size_m": [
+      0.8199999928474426,
+      2.200000046789646,
+      0.5
+    ],
+    "meshes": 4,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ik-portrait-sm",
+    "file": "ik-portrait-sm.glb",
+    "bytes": 19872,
+    "size_m": [
+      0.5199999809265137,
+      1.9999999991059303,
+      0.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ik-portrait-lg",
+    "file": "ik-portrait-lg.glb",
+    "bytes": 19888,
+    "size_m": [
+      0.800000011920929,
+      2.400000094473362,
+      0.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ik-landscape-lg",
+    "file": "ik-landscape-lg.glb",
+    "bytes": 19884,
+    "size_m": [
+      1.3600000143051147,
+      1.9400000563263893,
+      0.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ik-display-lg",
+    "file": "ik-display-lg.glb",
+    "bytes": 19872,
+    "size_m": [
+      0.800000011920929,
+      2.4999999991059303,
+      0.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ik-tilt-sm",
+    "file": "ik-tilt-sm.glb",
+    "bytes": 19884,
+    "size_m": [
+      0.5199999809265137,
+      1.6200000038743019,
+      0.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ik-tilt-lg",
+    "file": "ik-tilt-lg.glb",
+    "bytes": 19884,
+    "size_m": [
+      0.8999999761581421,
+      1.519999980032444,
+      0.5
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "ik-wall",
+    "file": "ik-wall.glb",
+    "bytes": 17592,
+    "size_m": [
+      0.6399999856948853,
+      0.9799999594688416,
+      0.17000000178813934
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "lodge-terras",
     "file": "lodge-terras.glb",
     "bytes": 498660,
