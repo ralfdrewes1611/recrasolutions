@@ -1,0 +1,42 @@
+{
+  "summary": "Verified bugfix: 6 new partner profiles (TVR, QIOX, Interact Kiosk, e-RS, Shuffly, X-Wall) are now seeded and visible. Backend pytest 11/11 passing. Frontend admin-partners route renders all 15 partner cards after fixing a flow whitelist omission; TVR detail modal loads correctly with prices 65.750/78.750/92.000.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "?flow=admin-partners deep-link",
+        "issue": "The flow query-param whitelist in App.js useEffect (~line 142) did NOT include 'admin-partners', so visiting ?flow=admin-partners rendered the landing page instead of the Partner Profielen Beheer screen. Fixed by adding 'admin-partners' to the whitelist.",
+        "affected_selectors": ["URL query param ?flow=admin-partners"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_partner_profiles.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "No functional backend action required - all 6 new profiles seed correctly and endpoints return expected data.",
+    "Confirm the small frontend fix applied: added 'admin-partners' to the activeFlow whitelist in /app/frontend/src/App.js (~line 142) so the deep-link works."
+  ],
+  "critical_code_review_comments": [
+    "App.js flow whitelist is manually maintained - any new flow key must be registered here or ?flow=... deep-link silently fails. Consider centralizing allowed flows.",
+    "partner_profiles.py _ensure_seeded() correctly adds missing profiles idempotently to existing Mongo collection - good pattern.",
+    "SupplierProfile.jsx correctly guards null prices (line ~193) - 'prijs op aanvraag' products render productnaam without a price amount."
+  ],
+  "updated_files": [
+    "/app/frontend/src/App.js (added 'admin-partners' to flow whitelist)",
+    "/app/backend/tests/test_partner_profiles.py (new regression test file)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Auth disabled (hardcoded AdminRECRA in App.js useEffect). No credentials needed.",
+  "seed_data_creation": "No new seed - verified existing idempotent seed in partner_profiles.py._ensure_seeded() correctly adds the 6 new profiles to MongoDB.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression test at /app/backend/tests/test_partner_profiles.py covers all 15 partners count + 6 new partner detail fields + specific price assertions (TVR 65750/78750/92000, QIOX 2236/2346/4379, e-RS 4950, Interact Kiosk null). Frontend route /?flow=admin-partners now works after whitelist fix.",
+  "rca of the issue": "Original bug: 6 partners missing from leveranciersportal. Primary RCA (already fixed by main agent): entries absent from PARTNER_PROFILES dict and _ensure_seeded() needed to be idempotent. Secondary RCA found during testing: ?flow=admin-partners deep-link blocked by hardcoded whitelist in App.js. Fixed by appending 'admin-partners'. Verification: GET /api/partners/profiles returns 15 profiles including the 6 new ids; browser rendering of /?flow=admin-partners displays all cards; clicking Bekijk on TVR shows modal with correct prices (65.750 / 78.750 / 92.000) without white-screen crash."
+}

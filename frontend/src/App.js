@@ -139,7 +139,7 @@ function App() {
       setTimeout(() => toast.success('Welkom vanuit de community! Veel succes met de tools 🎉'), 800);
     }
     const flow = params.get('flow');
-    if (flow && ['recreatie', 'chalet', 'fec', 'camping-builder', 'chalet-builder', 'fec-builder', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard'].includes(flow)) {
+    if (flow && ['recreatie', 'chalet', 'fec', 'camping-builder', 'chalet-builder', 'fec-builder', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard', 'admin-partners'].includes(flow)) {
       setActiveFlow(flow);
     }
   }, []);
