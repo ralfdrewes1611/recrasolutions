@@ -61,6 +61,8 @@ def _supplier(key, label, category, model, size, leverancier, note, src, from_pr
 
 
 EV_CHARGERS = [
+    _supplier("ers_master", "e-RS Charging Master · laadverdeler", "laadinfra", "ers-master", (0.5, 0.35, 1.6), "e-RS",
+              "Centrale Charging Master met geïntegreerd energiemanagement (EMS) dat het beschikbare netvermogen dynamisch over de aangesloten laadpunten verdeelt. Netaansluiting en capaciteit per project. Plaats één master per cluster laadpunten. Prijs op aanvraag.", ERS_SRC, color="#2f3a33"),
     _supplier("ers_biobased", "e-RS Biobased laadoplossing · 2×22 kW", "laadinfra", "ers-biobased", (0.4, 0.35, 1.5), "e-RS",
               "Biobased totaaloplossing (NABASCO-cover): laadmodule met 2×22 kW, Charging Master en geïntegreerd EMS. All-in installatie incl. 20 m kabel, test & configuratie (excl. grondwerk). Made in Belgium. Vanafprijs excl. btw; meer laadpunten mogelijk.",
               ERS_SRC, from_price=4950, price_note="vanaf, excl. btw · incl. 2 laadpunten & installatie, excl. grondwerk", pricing="from_price", color="#8a7f55"),

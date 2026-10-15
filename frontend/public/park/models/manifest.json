@@ -456,6 +456,18 @@
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
+    "name": "ers-master",
+    "file": "ers-master.glb",
+    "bytes": 10108,
+    "size_m": [
+      0.5400000214576721,
+      1.6399999976158144,
+      0.38999998569488525
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "ers-floor-double",
     "file": "ers-floor-double.glb",
     "bytes": 30104,
