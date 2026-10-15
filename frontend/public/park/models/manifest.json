@@ -684,6 +684,54 @@
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
+    "name": "sensor-dome",
+    "file": "sensor-dome.glb",
+    "bytes": 48588,
+    "size_m": [
+      0.2199999988079071,
+      0.13999998569488525,
+      0.2199999988079071
+    ],
+    "meshes": 2,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "sensor-box",
+    "file": "sensor-box.glb",
+    "bytes": 18972,
+    "size_m": [
+      0.09000000357627869,
+      0.2549999952316284,
+      0.06499999947845936
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "sensor-post",
+    "file": "sensor-post.glb",
+    "bytes": 30104,
+    "size_m": [
+      0.11999999731779099,
+      1.399999976158142,
+      0.0949999988079071
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "sensor-gateway",
+    "file": "sensor-gateway.glb",
+    "bytes": 42396,
+    "size_m": [
+      0.20000000298023224,
+      2.0999999046325684,
+      0.1249999962747097
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "lodge-terras",
     "file": "lodge-terras.glb",
     "bytes": 498660,

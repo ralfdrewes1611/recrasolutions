@@ -114,6 +114,28 @@ IK_KIOSKS = [
 
 KIOSKS = QIOX_KIOSKS + IK_KIOSKS
 
+SENSORS = [
+    _supplier("ms_em300_th", "Milesight EM300-TH · temperatuur & luchtvochtigheid", "sensoren", "sensor-box", (0.09, 0.05, 0.13), "Wimood", "LoRaWAN temperatuur- en luchtvochtigheidssensor (merk Milesight, via Wimood). Draadloos, lange batterijduur. Ideaal voor verblijven, technische ruimtes en opslag.", ["https://wimood.com"], from_price=48, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_em300_sld", "Milesight EM300-SLD · waterleksensor", "sensoren", "sensor-box", (0.09, 0.05, 0.13), "Wimood", "LoRaWAN waterlek-/vochtsensor (Milesight) met sonde. Detecteert lekkages bij sanitair, technische ruimtes en pompen. Via Wimood.", ["https://wimood.com"], from_price=66, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_em300_mcs", "Milesight EM300-MCS · deur-/magneetcontact", "sensoren", "sensor-box", (0.09, 0.05, 0.13), "Wimood", "LoRaWAN magneetcontact (Milesight) voor deuren/poorten/slagbomen. Open/dicht-status op afstand. Via Wimood.", ["https://wimood.com"], from_price=65, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_ws202", "Milesight WS202 · licht- & bewegingssensor (PIR)", "sensoren", "sensor-dome", (0.08, 0.08, 0.05), "Wimood", "LoRaWAN PIR-bewegings- en lichtsensor (Milesight). Aanwezigheidsdetectie voor sanitair, paden en gebouwen. Via Wimood.", ["https://wimood.com"], from_price=41, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_ws101", "Milesight WS101 · noodknop (SOS)", "sensoren", "sensor-box", (0.07, 0.03, 0.07), "Wimood", "LoRaWAN drukknop (Milesight) als noodknop of scèneknop. Voor sanitair en mindervalide-voorzieningen. Via Wimood.", ["https://wimood.com"], from_price=44, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_em500_co2", "Milesight EM500-CO2 · CO₂-sensor", "sensoren", "sensor-box", (0.11, 0.06, 0.2), "Wimood", "LoRaWAN CO₂-sensor (Milesight) voor binnenruimtes en horeca/FEC. Via Wimood.", ["https://wimood.com"], from_price=221, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_am103", "Milesight AM103 · omgevingssensor (CO₂/temp/vocht)", "sensoren", "sensor-dome", (0.09, 0.09, 0.04), "Wimood", "LoRaWAN ambience-monitor (Milesight): CO₂, temperatuur, luchtvochtigheid. Voor binnenruimtes. Via Wimood.", ["https://wimood.com"], from_price=175, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_am307", "Milesight AM307 · omgevingssensor met display", "sensoren", "sensor-dome", (0.1, 0.1, 0.04), "Wimood", "LoRaWAN ambience-monitor (Milesight) met e-ink display, 7-in-1 metingen. Via Wimood.", ["https://wimood.com"], from_price=276, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_em310_udl", "Milesight EM310-UDL · afstand-/niveausensor", "sensoren", "sensor-box", (0.09, 0.05, 0.13), "Wimood", "LoRaWAN ultrasone afstand-/niveausensor (Milesight). Voor afvalbakken, tanks en niveaumeting. Via Wimood.", ["https://wimood.com"], from_price=101, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_em500_smtc", "Milesight EM500-SMTC · bodemsensor", "sensoren", "sensor-post", (0.12, 0.12, 0.9), "Wimood", "LoRaWAN bodemvocht-, temperatuur- en EC-sensor (Milesight) voor groenbeheer en beplanting. Via Wimood.", ["https://wimood.com"], from_price=457, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_vs321", "Milesight VS321 · aanwezigheids-/people-sensor", "sensoren", "sensor-dome", (0.1, 0.1, 0.04), "Wimood", "LoRaWAN AI occupancy-sensor (Milesight), privacyvriendelijke personentelling. Via Wimood.", ["https://wimood.com"], from_price=153, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("ms_ug65", "Milesight UG65 · LoRaWAN gateway", "sensoren", "sensor-gateway", (0.18, 0.18, 1.6), "Wimood", "LoRaWAN indoor gateway (Milesight) die de parksensoren verbindt met het netwerk/cloud. Via Wimood.", ["https://wimood.com"], from_price=333, price_note="vanaf, excl. btw · merk Milesight", pricing="from_price", color="#2d3a44"),
+    _supplier("kilo_temp", "Kilo · LoRaWAN temperatuur-/vochtsensor", "sensoren", "sensor-box", (0.09, 0.05, 0.13), "Kilo Electronics", "LoRaWAN temperatuur- en luchtvochtigheidssensor van Kilo Electronics. Draadloos, voor verblijven en technische ruimtes. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
+    _supplier("kilo_leak", "Kilo · LoRaWAN waterleksensor", "sensoren", "sensor-box", (0.09, 0.05, 0.13), "Kilo Electronics", "LoRaWAN waterlek-/vochtsensor van Kilo Electronics voor sanitair en technische ruimtes. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
+    _supplier("kilo_motion", "Kilo · LoRaWAN bewegingssensor (PIR)", "sensoren", "sensor-dome", (0.08, 0.08, 0.05), "Kilo Electronics", "LoRaWAN PIR-bewegingssensor van Kilo Electronics voor aanwezigheidsdetectie. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
+    _supplier("kilo_air", "Kilo · LoRaWAN luchtkwaliteit-/CO₂-sensor", "sensoren", "sensor-dome", (0.09, 0.09, 0.04), "Kilo Electronics", "LoRaWAN luchtkwaliteit-/CO₂-sensor van Kilo Electronics voor binnenruimtes. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
+    _supplier("kilo_people", "Kilo · LoRaWAN people counter", "sensoren", "sensor-dome", (0.1, 0.1, 0.04), "Kilo Electronics", "LoRaWAN personentelling van Kilo Electronics voor bezoekersstromen. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
+    _supplier("kilo_tracker", "Kilo · LoRaWAN GPS asset-tracker", "sensoren", "sensor-box", (0.09, 0.05, 0.13), "Kilo Electronics", "LoRaWAN GPS-tracker van Kilo Electronics voor materieel, fietsen en boten. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
+    _supplier("kilo_gateway", "Kilo · LoRaWAN gateway", "sensoren", "sensor-gateway", (0.18, 0.18, 1.6), "Kilo Electronics", "LoRaWAN gateway van Kilo Electronics die de parksensoren met het netwerk verbindt. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
+]
+
 
 
 def fec_builder_product(p):
@@ -149,7 +171,7 @@ def scoped_palette(mode, base):
     base = deepcopy(base)
     if mode == "camping":
         facilities = [p for p in base["gebouwen"] if p["key"] in ["receptie", "horeca", "techniek_ruimte"]]
-        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "voorzieningen": TVR_POOLS + facilities + base["wellness"]}
+        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "sensoren": deepcopy(SENSORS), "voorzieningen": TVR_POOLS + facilities + base["wellness"]}
     if mode == "chalet":
         stays = [p for p in base["gebouwen"] if p["key"] in ["chalet", "lodge_kap", "glamping"]]
         stays += [product("lodge_premium", "Lodge Premium met terras", "gebouw", "lodge-terras", (11, 8, 3.6)), *PODS]
@@ -157,7 +179,7 @@ def scoped_palette(mode, base):
         for p in furniture:
             p.update(catalog_id=f'supplier:{p["key"]}', catalog_version=1, asset_origin="supplier_unverified" if p.get("leverancier") == "Madino" else "concept", dimension_status="indicative", spec_note="Bestaand leveranciersmodel; plaatsingsmaten en gebruiksrechten nog te bevestigen." if p.get("leverancier") == "Madino" else "Ticra assortimentreferentie; geen officieel productmodel. Maten indicatief.")
         furniture += [product("ticra_sauna", "Ticra · buitensauna concept", "wellness", "barrel-sauna", (3.7,4.2,3.8), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; conceptmodel, geen officieel Ticra-model."), product("ticra_shower", "Ticra · buitendouche concept", "wellness", "outdoor-shower", (1.5,1.5,2.4), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; model en maten indicatief.")]
-        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": TVR_POOLS + base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS)}
+        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": TVR_POOLS + base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "sensoren": deepcopy(SENSORS)}
     if mode == "fec":
         from fec_engine import get_product_catalog
         products = [fec_builder_product(p) for p in get_product_catalog()]
@@ -165,5 +187,6 @@ def scoped_palette(mode, base):
                 "socialgaming": [p for p in products if p["categorie"] == "arcade"],
                 "karting": [p for p in products if p["categorie"] == "karting"],
                 "kiosken": deepcopy(KIOSKS),
+                "sensoren": deepcopy(SENSORS),
                 "horeca": [p for p in products if p["categorie"] in ["horeca", "entree"]]}
     return base
