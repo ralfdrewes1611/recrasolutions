@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import {
   ArrowLeft, Lightbulb, Route, Home, Wifi, Footprints, Sun, Leaf, Sparkles,
-  Download, MessageCircle, Car, Gauge, Moon, Snowflake, UserCheck, Check, Info, Zap, X,
+  Download, MessageCircle, Car, Gauge, Moon, Snowflake, UserCheck, Check, Info, Zap, X, Upload, Map,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import config from './config/inlite.config.json';
@@ -39,6 +39,9 @@ export default function InliteModule({ onBack }) {
   const [env, setEnv] = useState({ bezet: true, bewegingActief: false });
   const [nightLevel, setNightLevel] = useState(0.5);
   const [lightbox, setLightbox] = useState(null);
+  const [planMode, setPlanMode] = useState('voorbeeld');
+  const [customBg, setCustomBg] = useState(null);
+  const onUpload = (e) => { const f = e.target.files?.[0]; if (f) setCustomBg(URL.createObjectURL(f)); };
   const [hub, setHub] = useState(null);
 
   const plan = useMemo(() => computePlan({ level, acc, park, beplanting }), [level, acc, park, beplanting]);
@@ -196,12 +199,33 @@ export default function InliteModule({ onBack }) {
         {/* 2 · Plattegrond + Smart */}
         <section data-testid="inlite-smart">
           <SectionTitle n="2" title="Plattegrond & slimme besturing" subtitle="Bekijk je kavel en speel met de gesimuleerde in-lite-scenario's." />
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <div className="inline-flex rounded-xl border border-[#e6e1d3] bg-white/70 p-1">
+              <button onClick={() => setPlanMode('voorbeeld')} data-testid="inlite-mode-voorbeeld"
+                className={`flex items-center gap-1.5 text-xs font-semibold rounded-lg px-3 py-1.5 transition ${planMode === 'voorbeeld' ? 'bg-[#244628] text-white' : 'text-[#244628]/70'}`}>
+                <Map size={13} /> Voorbeeldkavel
+              </button>
+              <button onClick={() => setPlanMode('eigen')} data-testid="inlite-mode-eigen"
+                className={`flex items-center gap-1.5 text-xs font-semibold rounded-lg px-3 py-1.5 transition ${planMode === 'eigen' ? 'bg-[#244628] text-white' : 'text-[#244628]/70'}`}>
+                <Upload size={13} /> Eigen plattegrond
+              </button>
+            </div>
+            {planMode === 'eigen' && (
+              <>
+                <label className="inline-flex items-center gap-2 text-xs font-semibold rounded-xl border border-[#e6e1d3] bg-white/70 px-3 py-2 cursor-pointer hover:border-[#70C26C]">
+                  <Upload size={14} /> {customBg ? 'Andere afbeelding' : 'Kies afbeelding'}
+                  <input type="file" accept="image/*" className="hidden" data-testid="inlite-upload" onChange={onUpload} />
+                </label>
+                <span className="text-[11px] text-[#244628]/55">Sleep de lampen; scènes &amp; animatie zijn alleen op de voorbeeldkavel.</span>
+              </>
+            )}
+          </div>
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-2xl bg-gradient-to-b from-[#1c2a1e] to-[#16211a] p-4 sm:p-6">
-              <InlitePlan counts={plan.kavel.counts} scenarioState={scenarioState} config={config} aantal={plan.aantal} parkeer={acc.parkeer} />
+              <InlitePlan counts={plan.kavel.counts} scenarioState={scenarioState} config={config} aantal={plan.aantal} parkeer={acc.parkeer} mode={planMode} bgImage={customBg} />
             </div>
 
-            <div className="space-y-4">
+            <div className={`space-y-4 ${planMode === 'eigen' ? 'opacity-40 pointer-events-none select-none' : ''}`}>
               <div className="rounded-2xl bg-white/70 border border-[#e6e1d3] p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-sm font-bold">Scenario's</h4>

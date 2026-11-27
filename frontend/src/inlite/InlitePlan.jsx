@@ -1,18 +1,16 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 
 const VB = 1000;
 const BG = '/inlite/kavel-topdown-nocar.jpg';
 
-// Lineaire verdeling van n punten tussen a en b.
 function along1d(a, b, n) {
   if (n <= 0) return [];
   if (n === 1) return [(a + b) / 2];
   return Array.from({ length: n }, (_, i) => a + (b - a) * (i / (n - 1)));
 }
 
-// Posities exact afgestemd op de top-down render (chalet boven-midden, voordeur ~y405,
-// looppad verticaal door het midden, linker boom ~(240,455), rechter boom ~(788,418),
-// grind-parkeerplaats rechtsonder ~(620-900, 560-850)).
+// Posities afgestemd op de voorbeeldkavel-render (chalet boven-midden, looppad midden,
+// bomen links/rechts, grind-rijpad + parkeren rechts).
 function buildPoints(counts, parkeer) {
   const pts = [];
   let id = 0;
@@ -54,46 +52,73 @@ const Person = ({ x, y, delay }) => (
   </g>
 );
 
-export default function InlitePlan({ counts, scenarioState, config, aantal, parkeer }) {
+export default function InlitePlan({ counts, scenarioState, config, aantal, parkeer, mode = 'voorbeeld', bgImage }) {
+  const eigen = mode === 'eigen';
+  const svgRef = useRef(null);
   const [hover, setHover] = useState(null);
   const [arrivalKey, setArrivalKey] = useState(0);
-  const arrival = scenarioState.gastAankomst && !scenarioState.seizoensthema;
+  const [pos, setPos] = useState({});          // eigen: id -> {x,y} overrides
+  const [dragId, setDragId] = useState(null);
+  const arrival = !eigen && scenarioState.gastAankomst && !scenarioState.seizoensthema;
 
-  useEffect(() => { if (arrival) setArrivalKey((k) => k + 1); /* herstart bij activeren */ // eslint-disable-next-line
+  const basePoints = useMemo(() => buildPoints(counts, parkeer), [counts, parkeer]);
+  const sig = basePoints.length + ':' + basePoints.map((p) => p.key).join(',');
+  useEffect(() => { setPos({}); }, [sig]);     // reset sleep-posities als de samenstelling wijzigt
+  useEffect(() => { if (arrival) setArrivalKey((k) => k + 1); // eslint-disable-next-line
   }, [scenarioState.gastAankomst, scenarioState.seizoensthema]);
 
-  const points = useMemo(() => buildPoints(counts, parkeer), [counts, parkeer]);
-  const night = Math.max(scenarioState.nightLevel ?? 0.5, arrival ? 0.78 : 0, scenarioState.seizoensthema ? 0.68 : 0);
+  const points = basePoints.map((p) => (pos[p.id] ? { ...p, x: pos[p.id].x, y: pos[p.id].y } : p));
+  const night = eigen ? 0.25 : Math.max(scenarioState.nightLevel ?? 0.5, arrival ? 0.78 : 0, scenarioState.seizoensthema ? 0.68 : 0);
   const glowF = 0.3 + night * 0.7;
+
+  const toVB = (e) => {
+    const r = svgRef.current.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(VB, ((e.clientX - r.left) / r.width) * VB)),
+      y: Math.max(0, Math.min(VB, ((e.clientY - r.top) / r.height) * VB)),
+    };
+  };
+  const onMove = (e) => { if (dragId != null) { const p = toVB(e); setPos((d) => ({ ...d, [dragId]: p })); } };
+  const endDrag = () => setDragId(null);
 
   return (
     <div className="relative w-full" data-testid="inlite-plan">
       <style>{`
         @keyframes ilRise{from{opacity:0}to{opacity:1}}
         .il-arrive{animation:ilRise .7s ease-out both var(--d)}
-        @keyframes ilCarIn{0%{transform:translate(0,560px);opacity:0}15%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+        @keyframes ilCarIn{0%{transform:translate(0,440px);opacity:0}15%{opacity:1}100%{transform:translate(0,0);opacity:1}}
         .il-car{animation:ilCarIn 3s cubic-bezier(.3,.6,.3,1) both}
-        @keyframes ilWalkIn{0%{transform:translate(0,470px);opacity:0}25%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+        @keyframes ilWalkIn{0%{transform:translate(250px,330px);opacity:0}25%{opacity:1}100%{transform:translate(0,0);opacity:1}}
         .il-walk{animation:ilWalkIn 2.6s ease-out both}
       `}</style>
-      <svg viewBox={`0 0 ${VB} ${VB}`} className="w-full h-auto" role="img"
-        aria-label="Top-down weergave van een chalet met tuin en de in-lite verlichting">
+      <svg ref={svgRef} viewBox={`0 0 ${VB} ${VB}`} className="w-full h-auto" role="img"
+        onPointerMove={eigen ? onMove : undefined} onPointerUp={eigen ? endDrag : undefined} onPointerLeave={eigen ? endDrag : undefined}
+        style={{ touchAction: eigen ? 'none' : 'auto' }}
+        aria-label="Top-down weergave van een kavel met de in-lite verlichting">
         <defs><clipPath id="il-clip"><rect x="0" y="0" width={VB} height={VB} rx="34" /></clipPath></defs>
         <g clipPath="url(#il-clip)">
-          <image href={BG} x="0" y="0" width={VB} height={VB} preserveAspectRatio="xMidYMid slice" />
+          {eigen && !bgImage ? (
+            <>
+              <rect x="0" y="0" width={VB} height={VB} fill="#14201a" />
+              <text x={VB / 2} y={VB / 2 - 14} textAnchor="middle" fill="#ffffff" opacity="0.7" fontSize="30" fontWeight="600">Upload je eigen plattegrond</text>
+              <text x={VB / 2} y={VB / 2 + 26} textAnchor="middle" fill="#ffffff" opacity="0.45" fontSize="20">en sleep daarna de lampen naar de juiste plek</text>
+            </>
+          ) : (
+            <image href={eigen ? bgImage : BG} x="0" y="0" width={VB} height={VB} preserveAspectRatio="xMidYMid slice" />
+          )}
           <rect x="0" y="0" width={VB} height={VB} fill="#0a1226" style={{ opacity: 0.12 + night * 0.56, transition: 'opacity .6s ease' }} />
 
-          {/* echte auto rijdt recht over het pad omhoog bij gast-aankomst */}
+          {/* auto rijdt recht over het rechter grind-rijpad omhoog (alleen voorbeeldkavel) */}
           {arrival && (
             <g key={`car${arrivalKey}`} className="il-car">
-              <ellipse cx="490" cy="742" rx="60" ry="22" fill="#000" opacity="0.3" />
-              <image href="/inlite/car-topdown.png" x="438" y="533" width="104" height="218" preserveAspectRatio="xMidYMid meet" />
+              <ellipse cx="765" cy="800" rx="60" ry="22" fill="#000" opacity="0.3" />
+              <image href="/inlite/car-topdown.png" x="713" y="583" width="104" height="218" preserveAspectRatio="xMidYMid meet" />
             </g>
           )}
 
           {/* lichtgloed */}
           {points.filter((p) => !p.sensor).map((pt) => {
-            const st = styleFor(pt, scenarioState, config);
+            const st = eigen ? { on: 1, color: '#ffd9a0' } : styleFor(pt, scenarioState, config);
             if (st.on < 0.06) return null;
             const d = arrival ? ((VB - pt.y) / VB) * 2.0 : 0;
             return (
@@ -106,7 +131,7 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
             );
           })}
 
-          {/* gasten lopen naar het chalet */}
+          {/* gasten lopen naar het chalet (alleen voorbeeldkavel) */}
           {arrival && (
             <g key={`ppl${arrivalKey}`}>
               <Person x={476} y={498} delay={2.2} />
@@ -114,16 +139,22 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
             </g>
           )}
 
-          {/* interactieve punten + sensoren */}
+          {/* punten: interactief (voorbeeld) of versleepbaar (eigen) */}
           {points.map((pt) => {
-            const st = styleFor(pt, scenarioState, config);
+            const st = eigen ? { color: '#ffd9a0', sensor: pt.sensor } : styleFor(pt, scenarioState, config);
             return (
-              <g key={pt.id} onMouseEnter={() => setHover(pt)} onMouseLeave={() => setHover(null)}
-                onClick={() => setHover((h) => (h && h.id === pt.id ? null : pt))} style={{ cursor: 'pointer' }}
+              <g key={pt.id}
+                onPointerDown={eigen ? (e) => { e.preventDefault(); setDragId(pt.id); setHover(pt); } : undefined}
+                onMouseEnter={() => setHover(pt)} onMouseLeave={() => !eigen && setHover(null)}
+                onClick={!eigen ? () => setHover((h) => (h && h.id === pt.id ? null : pt)) : undefined}
+                style={{ cursor: eigen ? (dragId === pt.id ? 'grabbing' : 'grab') : 'pointer' }}
                 data-testid={`inlite-point-${pt.key}`}>
+                {eigen && <circle cx={pt.x} cy={pt.y} r={pt.r + 8} fill="none" stroke="#ffffff" strokeWidth="2.5" opacity="0.85" />}
                 {st.sensor
                   ? (<><circle cx={pt.x} cy={pt.y} r={pt.r} fill="#ffffff" opacity="0.9" stroke="#64748b" strokeWidth="2" /><circle cx={pt.x} cy={pt.y} r={pt.r * 0.42} fill="#64748b" /></>)
-                  : (<circle cx={pt.x} cy={pt.y} r={pt.r * 1.3} fill="transparent" />)}
+                  : (eigen
+                    ? <circle cx={pt.x} cy={pt.y} r={pt.r} fill="#ffcf85" stroke="#b8822f" strokeWidth="1.5" />
+                    : <circle cx={pt.x} cy={pt.y} r={pt.r * 1.3} fill="transparent" />)}
                 <title>{config.products[pt.key].naam}</title>
               </g>
             );
@@ -142,7 +173,9 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
       )}
 
       <p className="mt-2 text-[11px] text-center text-white/45">
-        Top-down impressie van één kavel · beweeg over een lichtpunt voor product &amp; prijs · ×{aantal} in het park
+        {eigen
+          ? 'Sleep de lampen naar de juiste plek op je eigen plattegrond · beweeg erover voor product & prijs'
+          : <>Top-down impressie van één kavel · beweeg over een lichtpunt voor product &amp; prijs · ×{aantal} in het park</>}
       </p>
     </div>
   );
