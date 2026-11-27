@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import {
   ArrowLeft, Lightbulb, Route, Home, Wifi, Footprints, Sun, Leaf, Sparkles,
-  Download, MessageCircle, Car, Gauge, Moon, Snowflake, UserCheck, Check, Info, Zap,
+  Download, MessageCircle, Car, Gauge, Moon, Snowflake, UserCheck, Check, Info, Zap, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import config from './config/inlite.config.json';
@@ -36,7 +36,9 @@ export default function InliteModule({ onBack }) {
   const [park, setPark] = useState({ centralePadMeters: 0, parkeerterreinPlekken: 0 });
   const [beplanting, setBeplanting] = useState({ aan: config.beplanting.standaardAan, pakket: config.beplanting.order[0] });
   const [scenarios, setScenarios] = useState({ gastAankomst: false, bezettingLichtsensor: false, beweging: false, seizoensthema: false });
-  const [env, setEnv] = useState({ bezet: true, schemering: true, bewegingActief: false });
+  const [env, setEnv] = useState({ bezet: true, bewegingActief: false });
+  const [nightLevel, setNightLevel] = useState(0.5);
+  const [lightbox, setLightbox] = useState(null);
   const [hub, setHub] = useState(null);
 
   const plan = useMemo(() => computePlan({ level, acc, park, beplanting }), [level, acc, park, beplanting]);
@@ -44,7 +46,7 @@ export default function InliteModule({ onBack }) {
 
   const activeColor = scenarios.seizoensthema ? config.scenarios.seizoensthema.kleur
     : scenarios.gastAankomst ? config.scenarios.gastAankomst.kleur : '#ffd9a0';
-  const scenarioState = { ...scenarios, ...env, baseColor: activeColor };
+  const scenarioState = { ...scenarios, bezet: env.bezet, bewegingActief: env.bewegingActief, schemering: nightLevel > 0.4, nightLevel, baseColor: activeColor };
 
   const syncHub = useCallback(async (next) => {
     const active = config.scenarios.order.find((id) => next[id]) || 'none';
@@ -227,8 +229,16 @@ export default function InliteModule({ onBack }) {
                 {/* Demo-omgeving */}
                 <div className="mt-4 pt-4 border-t border-[#ece7d9]">
                   <p className="text-[11px] font-semibold text-[#244628]/60 uppercase tracking-wide mb-2">Demo-omgeving</p>
+                  <div className="mb-3">
+                    <div className="flex items-center justify-between text-[11px] text-[#244628]/60 mb-1">
+                      <span className="flex items-center gap-1"><Sun size={12} /> Dag</span>
+                      <span className="flex items-center gap-1">Nacht <Moon size={12} /></span>
+                    </div>
+                    <input type="range" min="0" max="100" value={Math.round(nightLevel * 100)}
+                      onChange={(e) => setNightLevel(Number(e.target.value) / 100)}
+                      className="w-full accent-[#244628] cursor-pointer" data-testid="inlite-daynight" aria-label="Dag naar nacht" />
+                  </div>
                   <div className="flex flex-wrap gap-2">
-                    <Chip active={env.schemering} onClick={() => setEnv((e) => ({ ...e, schemering: !e.schemering }))} icon={Moon} label="Schemering" testId="inlite-env-schemering" />
                     <Chip active={env.bezet} onClick={() => setEnv((e) => ({ ...e, bezet: !e.bezet }))} icon={UserCheck} label="Huisje bezet" testId="inlite-env-bezet" />
                     <Chip active={env.bewegingActief} onClick={() => setEnv((e) => ({ ...e, bewegingActief: !e.bewegingActief }))} icon={Footprints} label="Beweging op pad" testId="inlite-env-beweging" />
                   </div>
@@ -294,7 +304,19 @@ export default function InliteModule({ onBack }) {
                     const Icon = PRODUCT_ICON[it.icon] || Lightbulb;
                     return (
                       <tr key={it.key} className="border-b border-[#ece7d9] last:border-0" data-testid={`inlite-line-${it.key}`}>
-                        <td className="py-2 flex items-center gap-2"><Icon size={15} className="text-[#70C26C]" /> {it.naam}</td>
+                        <td className="py-2">
+                          <div className="flex items-center gap-3">
+                            {it.foto ? (
+                              <button onClick={() => setLightbox(it)} data-testid={`inlite-foto-${it.key}`}
+                                className="w-11 h-11 rounded-lg overflow-hidden border border-[#e6e1d3] bg-white shrink-0 hover:ring-2 hover:ring-[#70C26C]/50 transition">
+                                <img src={it.foto} alt={it.naam} className="w-full h-full object-cover" />
+                              </button>
+                            ) : (
+                              <span className="w-11 h-11 rounded-lg bg-[#eef6ec] flex items-center justify-center shrink-0"><Icon size={16} className="text-[#70C26C]" /></span>
+                            )}
+                            <span className="leading-snug">{it.naam}</span>
+                          </div>
+                        </td>
                         <td className="py-2 text-center text-[#244628]/60 w-16">×{it.qty}</td>
                         <td className="py-2 text-right font-medium w-24">{it.subtotaal ? euro(it.subtotaal) : 'inbegrepen'}</td>
                       </tr>
@@ -350,6 +372,25 @@ export default function InliteModule({ onBack }) {
         <footer className="pt-6 border-t border-[#e6e1d3] text-[11px] text-[#244628]/45 flex items-center gap-2">
           <Zap size={13} className="text-[#caa25a]" /> {config.meta.pricingBron} Besturing is een gesimuleerde in-lite-koppeling ({config.meta.demoBadge}).
         </footer>
+
+        {lightbox && (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6" onClick={() => setLightbox(null)} data-testid="inlite-lightbox">
+            <div className="bg-white rounded-2xl overflow-hidden max-w-md w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <img src={lightbox.foto} alt={lightbox.naam} className="w-full aspect-square object-cover bg-[#f1efe8]" />
+              <div className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="font-bold text-lg leading-snug">{lightbox.naam}</div>
+                  <button onClick={() => setLightbox(null)} aria-label="Sluiten" className="w-8 h-8 rounded-full bg-[#f1efe8] hover:bg-[#e6e1d3] flex items-center justify-center shrink-0"><X size={16} /></button>
+                </div>
+                <p className="text-sm text-[#244628]/65 mt-2 leading-relaxed">{lightbox.omschrijving}</p>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-xs text-[#244628]/45">{lightbox.leverancier || 'in-lite'}</span>
+                  <span className="font-bold text-[#8a6a2f]">{lightbox.prijs ? `vanaf € ${lightbox.prijs}` : 'inbegrepen'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

@@ -63,6 +63,7 @@
       "omschrijving": "Overrijdbare 12V grondspot voor borders, bomen, gevels en opritten.",
       "prijs": 105,
       "icon": "spot",
+      "foto": "/inlite/products/grondspot.jpg",
       "lichtpunt": true,
       "afbeelding": "https://in-lite.com/nl/buitenverlichting/grondspots-buiten"
     },
@@ -71,6 +72,7 @@
       "omschrijving": "Staande 12V tuinlamp die paden, opritten en tuinroutes markeert.",
       "prijs": 149,
       "icon": "path",
+      "foto": "/inlite/products/padlamp.jpg",
       "lichtpunt": true,
       "afbeelding": "https://in-lite.com/nl/buitenverlichting/staande-buitenlampen"
     },
@@ -79,6 +81,7 @@
       "omschrijving": "12V gevel-/wandlamp bij voordeur, terras of overkapping.",
       "prijs": 169,
       "icon": "wall",
+      "foto": "/inlite/products/wandlamp.jpg",
       "lichtpunt": true,
       "afbeelding": "https://in-lite.com/nl/buitenverlichting/wandlampen-buiten"
     },
@@ -87,6 +90,7 @@
       "omschrijving": "12V-transformator met slimme besturing (app, schema's, sc\u00e8nes, astro-schemering). \u00c9\u00e9n hub per accommodatie.",
       "prijs": 399,
       "icon": "hub",
+      "foto": "/inlite/products/hub.jpg",
       "lichtpunt": false,
       "afbeelding": "https://in-lite.com/nl/systeem/accessoires"
     },
@@ -95,6 +99,7 @@
       "omschrijving": "Draadloze bewegingsmelder: pad vol licht bij beweging, anders gedimd.",
       "prijs": 99,
       "icon": "motion",
+      "foto": "/inlite/products/move.jpg",
       "lichtpunt": false,
       "afbeelding": "https://in-lite.com/nl/systeem/accessoires"
     },
@@ -103,6 +108,7 @@
       "omschrijving": "Automatisch aan bij schemering en uit bij zonsopkomst via de in-lite app. Inbegrepen in de Smart Hub.",
       "prijs": 0,
       "icon": "light",
+      "foto": "/inlite/products/hub.jpg",
       "lichtpunt": false,
       "afbeelding": "https://in-lite.com/nl/systeem/accessoires"
     }
