@@ -296,7 +296,7 @@ export default function InliteModule({ onBack }) {
                       <tr key={it.key} className="border-b border-[#ece7d9] last:border-0" data-testid={`inlite-line-${it.key}`}>
                         <td className="py-2 flex items-center gap-2"><Icon size={15} className="text-[#70C26C]" /> {it.naam}</td>
                         <td className="py-2 text-center text-[#244628]/60 w-16">×{it.qty}</td>
-                        <td className="py-2 text-right font-medium w-24">{euro(it.subtotaal)}</td>
+                        <td className="py-2 text-right font-medium w-24">{it.subtotaal ? euro(it.subtotaal) : 'inbegrepen'}</td>
                       </tr>
                     );
                   })}
@@ -348,7 +348,7 @@ export default function InliteModule({ onBack }) {
         </section>
 
         <footer className="pt-6 border-t border-[#e6e1d3] text-[11px] text-[#244628]/45 flex items-center gap-2">
-          <Zap size={13} className="text-[#caa25a]" /> {config.meta.placeholderNote} Besturing is een gesimuleerde in-lite-koppeling ({config.meta.demoBadge}).
+          <Zap size={13} className="text-[#caa25a]" /> {config.meta.pricingBron} Besturing is een gesimuleerde in-lite-koppeling ({config.meta.demoBadge}).
         </footer>
       </main>
     </div>

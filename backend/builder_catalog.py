@@ -136,6 +136,17 @@ SENSORS = [
     _supplier("kilo_gateway", "Kilo · LoRaWAN gateway", "sensoren", "sensor-gateway", (0.18, 0.18, 1.6), "Kilo Electronics", "LoRaWAN gateway van Kilo Electronics die de parksensoren met het netwerk verbindt. Prijs op aanvraag.", ["https://kiloelectronics.com/en/all-products-en/"], color="#2d3a44"),
 ]
 
+# in-lite 12V plug-and-play buitenverlichting. Indicatieve adviesprijzen o.b.v. openbare in-lite/dealerprijzen (nov 2026), incl. btw.
+INLITE_LIGHTING = [
+    _supplier("il_hyve", "in-lite HYVE 12V · grondspot", "verlichting", "il-grondspot", (0.11, 0.11, 0.05), "in-lite", "Overrijdbare 12V grondspot voor borders, bomen, gevels en opritten. Plug-and-play, zelf te plaatsen.", ["https://in-lite.com/nl/buitenverlichting/grondspots-buiten"], from_price=105, price_note="vanaf, incl. btw · indicatieve adviesprijs", pricing="from_price", color="#2b2f36"),
+    _supplier("il_lieke", "in-lite LIEKE 40 · staande padlamp", "verlichting", "il-padlamp", (0.1, 0.1, 0.5), "in-lite", "Staande 12V tuinlamp die paden, opritten en tuinroutes sfeervol markeert. Plug-and-play.", ["https://in-lite.com/nl/buitenverlichting/staande-buitenlampen"], from_price=149, price_note="vanaf, incl. btw · indicatieve adviesprijs", pricing="from_price", color="#2b2f36"),
+    _supplier("il_ace", "in-lite ACE DOWN 12V · wandlamp", "verlichting", "il-wandlamp", (0.12, 0.07, 0.16), "in-lite", "12V gevel-/wandlamp bij voordeur, terras of overkapping. Warm, gericht licht.", ["https://in-lite.com/nl/buitenverlichting/wandlampen-buiten"], from_price=169, price_note="vanaf, incl. btw · indicatieve adviesprijs", pricing="from_price", color="#2b2f36"),
+    _supplier("il_hub", "in-lite SMART HUB-150 · trafo + app-besturing", "verlichting", "il-hub", (0.2, 0.14, 0.26), "in-lite", "12V-transformator met slimme besturing (app, schema's, scènes, astro-schemering). Eén hub per accommodatie verlicht tuin en parkeerplek.", ["https://in-lite.com/nl/systeem/accessoires"], from_price=399, price_note="vanaf, incl. btw · indicatieve adviesprijs", pricing="from_price", color="#23262b"),
+    _supplier("il_move", "in-lite MOVE · bewegingssensor", "verlichting", "il-sensor", (0.08, 0.05, 0.08), "in-lite", "Draadloze bewegingsmelder: pad gaat naar 100% bij beweging en staat anders gedimd. Koppelt aan de Smart Hub.", ["https://in-lite.com/nl/systeem/accessoires"], from_price=99, price_note="vanaf, incl. btw · indicatieve adviesprijs", pricing="from_price", color="#23262b"),
+    _supplier("il_bridge", "in-lite SMART BRIDGE · wifi-koppeling", "verlichting", "il-hub", (0.14, 0.1, 0.1), "in-lite", "Koppelt de in-lite Smart Hub aan wifi voor Google Home / Apple HomeKit en bediening op afstand.", ["https://in-lite.com/nl/systeem/accessoires"], from_price=209, price_note="vanaf, incl. btw · indicatieve adviesprijs", pricing="from_price", color="#23262b"),
+]
+
+
 
 
 def fec_builder_product(p):
@@ -171,7 +182,7 @@ def scoped_palette(mode, base):
     base = deepcopy(base)
     if mode == "camping":
         facilities = [p for p in base["gebouwen"] if p["key"] in ["receptie", "horeca", "techniek_ruimte"]]
-        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "sensoren": deepcopy(SENSORS), "voorzieningen": TVR_POOLS + facilities + base["wellness"]}
+        return {"plaatsen": CAMPING_PITCHES, "sanitair": SANITARY_PRODUCTS, "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "sensoren": deepcopy(SENSORS), "verlichting": deepcopy(INLITE_LIGHTING), "voorzieningen": TVR_POOLS + facilities + base["wellness"]}
     if mode == "chalet":
         stays = [p for p in base["gebouwen"] if p["key"] in ["chalet", "lodge_kap", "glamping"]]
         stays += [product("lodge_premium", "Lodge Premium met terras", "gebouw", "lodge-terras", (11, 8, 3.6)), *PODS]
@@ -179,7 +190,7 @@ def scoped_palette(mode, base):
         for p in furniture:
             p.update(catalog_id=f'supplier:{p["key"]}', catalog_version=1, asset_origin="supplier_unverified" if p.get("leverancier") == "Madino" else "concept", dimension_status="indicative", spec_note="Bestaand leveranciersmodel; plaatsingsmaten en gebruiksrechten nog te bevestigen." if p.get("leverancier") == "Madino" else "Ticra assortimentreferentie; geen officieel productmodel. Maten indicatief.")
         furniture += [product("ticra_sauna", "Ticra · buitensauna concept", "wellness", "barrel-sauna", (3.7,4.2,3.8), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; conceptmodel, geen officieel Ticra-model."), product("ticra_shower", "Ticra · buitendouche concept", "wellness", "outdoor-shower", (1.5,1.5,2.4), leverancier="Ticra Outdoor", source_urls=["https://www.ticraoutdoor.com"], spec_note="Assortimentreferentie; model en maten indicatief.")]
-        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": TVR_POOLS + base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "sensoren": deepcopy(SENSORS)}
+        return {"verblijven": stays, "buiteninrichting": furniture, "wellness": TVR_POOLS + base["wellness"], "landschap": base["landschap"], "techniek": base["techniek"], "laadinfra": deepcopy(EV_CHARGERS), "kiosken": deepcopy(KIOSKS), "sensoren": deepcopy(SENSORS), "verlichting": deepcopy(INLITE_LIGHTING)}
     if mode == "fec":
         from fec_engine import get_product_catalog
         products = [fec_builder_product(p) for p in get_product_catalog()]
@@ -188,5 +199,6 @@ def scoped_palette(mode, base):
                 "karting": [p for p in products if p["categorie"] == "karting"],
                 "kiosken": deepcopy(KIOSKS),
                 "sensoren": deepcopy(SENSORS),
+                "verlichting": deepcopy(INLITE_LIGHTING),
                 "horeca": [p for p in products if p["categorie"] in ["horeca", "entree"]]}
     return base

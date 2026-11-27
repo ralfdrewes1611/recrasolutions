@@ -16,3 +16,9 @@
 - Gesimuleerde in-lite-koppeling (InliteService: getHubStatus/setScene/setColor/setSchedule) + demo-paneel met 4 scenario's en live visualisatie; energiebesparing% uit config (multiplicatief, gecapt).
 - Beplantingsplan-toggle (3 pakketten per tuinmaat), PDF-export (Blob + print) en CTA WhatsApp/e-mail uit config.
 - Geverifieerd: live prijsupdate (€10.648→€26.620 bij 8→20), scenario's/plattegrond, 72% besparing-cap, beplanting.
+
+## 2026-11 — in-lite: echte prijzen + builder-integratie + gast-animatie
+- Echte in-lite adviesprijzen (openbare dealerprijzen nov 2026, incl. btw) in src/config/inlite.config.json: HYVE €105, LIEKE 40 €149, ACE DOWN €169, SMART HUB-150 €399, MOVE €99, SMART BRIDGE €209; schemerschakeling via Smart Hub = inbegrepen. Bronregel + 'inbegrepen'-weergave toegevoegd.
+- Gast-aankomst-scenario: pulserende lichtpunten (CSS keyframes, gestaggerd) in boekingskleur op de plattegrond.
+- Builder-integratie: nieuwe categorie 'verlichting' (6 in-lite producten) + 'Verlichting'-tab in camping-, chalet- en fec-builder; 5 nieuwe 3D-conceptmodellen (il-grondspot/padlamp/wandlamp/hub/sensor) gebakken. Backend builder_catalog.py INLITE_LIGHTING, builderModes.js tab, builderModels.mjs generator.
+- Geverifieerd: builder Verlichting-tab met prijzen + plaatsing/3D; module met echte prijzen (€17.344 park) + gast-glow.

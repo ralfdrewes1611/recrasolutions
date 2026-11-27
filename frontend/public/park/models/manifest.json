@@ -2,7 +2,7 @@
   {
     "name": "tvr-pool-4x2",
     "file": "tvr-pool-4x2.glb",
-    "bytes": 205888,
+    "bytes": 205892,
     "size_m": [
       6.200000047683716,
       1.3500000229477882,
@@ -38,7 +38,7 @@
   {
     "name": "tvr-basin-6x3",
     "file": "tvr-basin-6x3.glb",
-    "bytes": 80340,
+    "bytes": 80344,
     "size_m": [
       6.599999904632568,
       0.8637763848900795,
@@ -110,7 +110,7 @@
   {
     "name": "sanitary-single",
     "file": "sanitary-single.glb",
-    "bytes": 79236,
+    "bytes": 79232,
     "size_m": [
       3.059999942779541,
       2.8900000378489494,
@@ -146,7 +146,7 @@
   {
     "name": "pod-compact",
     "file": "pod-compact.glb",
-    "bytes": 415628,
+    "bytes": 415624,
     "size_m": [
       3.4342379570007324,
       3.6096190735697746,
@@ -158,7 +158,7 @@
   {
     "name": "pod-family",
     "file": "pod-family.glb",
-    "bytes": 596368,
+    "bytes": 596364,
     "size_m": [
       4.534237861633301,
       3.6096190735697746,
@@ -170,7 +170,7 @@
   {
     "name": "outdoor-shower",
     "file": "outdoor-shower.glb",
-    "bytes": 44024,
+    "bytes": 44020,
     "size_m": [
       1.5139999985694885,
       2.3799999244511127,
@@ -182,7 +182,7 @@
   {
     "name": "fec-battle-square",
     "file": "fec-battle-square.glb",
-    "bytes": 603620,
+    "bytes": 603624,
     "size_m": [
       4,
       2.7999999761581424,
@@ -218,7 +218,7 @@
   {
     "name": "fec-mission-floor",
     "file": "fec-mission-floor.glb",
-    "bytes": 89068,
+    "bytes": 89072,
     "size_m": [
       5,
       2.7999999516457317,
@@ -266,7 +266,7 @@
   {
     "name": "fec-kart-xl",
     "file": "fec-kart-xl.glb",
-    "bytes": 1971668,
+    "bytes": 1971672,
     "size_m": [
       70,
       7.314934018068016,
@@ -278,7 +278,7 @@
   {
     "name": "fec-kart-s-lagune",
     "file": "fec-kart-s-lagune.glb",
-    "bytes": 1883260,
+    "bytes": 1883264,
     "size_m": [
       30.98922348022461,
       6.616935494355857,
@@ -314,7 +314,7 @@
   {
     "name": "fec-kart-s-spiraal",
     "file": "fec-kart-s-spiraal.glb",
-    "bytes": 1885592,
+    "bytes": 1885596,
     "size_m": [
       30,
       6.612708332948387,
@@ -326,7 +326,7 @@
   {
     "name": "fec-kart-m-spiraal",
     "file": "fec-kart-m-spiraal.glb",
-    "bytes": 1909416,
+    "bytes": 1909420,
     "size_m": [
       50,
       6.614869835786521,
@@ -350,7 +350,7 @@
   {
     "name": "fec-arcade",
     "file": "fec-arcade.glb",
-    "bytes": 113316,
+    "bytes": 113320,
     "size_m": [
       3,
       1.7400000088661909,
@@ -398,7 +398,7 @@
   {
     "name": "fec-ballpit",
     "file": "fec-ballpit.glb",
-    "bytes": 764488,
+    "bytes": 764492,
     "size_m": [
       6,
       2.7999999516457317,
@@ -446,7 +446,7 @@
   {
     "name": "ers-biobased",
     "file": "ers-biobased.glb",
-    "bytes": 8884,
+    "bytes": 8888,
     "size_m": [
       0.5,
       1.5,
@@ -470,7 +470,7 @@
   {
     "name": "ers-floor-double",
     "file": "ers-floor-double.glb",
-    "bytes": 30104,
+    "bytes": 30108,
     "size_m": [
       0.25999999046325684,
       1.0099999856948854,
@@ -494,7 +494,7 @@
   {
     "name": "ers-parking-dc",
     "file": "ers-parking-dc.glb",
-    "bytes": 32068,
+    "bytes": 32072,
     "size_m": [
       0.7400000095367432,
       1.7500000238418583,
@@ -554,7 +554,7 @@
   {
     "name": "qiox-friend",
     "file": "qiox-friend.glb",
-    "bytes": 22160,
+    "bytes": 22156,
     "size_m": [
       0.6000000238418579,
       1.6900000563263893,
@@ -566,7 +566,7 @@
   {
     "name": "qiox-buddy",
     "file": "qiox-buddy.glb",
-    "bytes": 22132,
+    "bytes": 22128,
     "size_m": [
       0.6600000262260437,
       1.8200000515580177,
@@ -578,7 +578,7 @@
   {
     "name": "qiox-ally",
     "file": "qiox-ally.glb",
-    "bytes": 22156,
+    "bytes": 22152,
     "size_m": [
       0.7400000095367432,
       1.9900000086426735,
@@ -590,7 +590,7 @@
   {
     "name": "qiox-mate",
     "file": "qiox-mate.glb",
-    "bytes": 22156,
+    "bytes": 22152,
     "size_m": [
       0.8199999928474426,
       2.200000046789646,
@@ -686,7 +686,7 @@
   {
     "name": "sensor-dome",
     "file": "sensor-dome.glb",
-    "bytes": 48588,
+    "bytes": 48592,
     "size_m": [
       0.2199999988079071,
       0.13999998569488525,
@@ -698,7 +698,7 @@
   {
     "name": "sensor-box",
     "file": "sensor-box.glb",
-    "bytes": 18972,
+    "bytes": 18976,
     "size_m": [
       0.09000000357627869,
       0.2549999952316284,
@@ -710,7 +710,7 @@
   {
     "name": "sensor-post",
     "file": "sensor-post.glb",
-    "bytes": 30104,
+    "bytes": 30108,
     "size_m": [
       0.11999999731779099,
       1.399999976158142,
@@ -722,7 +722,7 @@
   {
     "name": "sensor-gateway",
     "file": "sensor-gateway.glb",
-    "bytes": 42396,
+    "bytes": 42400,
     "size_m": [
       0.20000000298023224,
       2.0999999046325684,
@@ -732,9 +732,69 @@
     "origin": "RECRA-authored architectural concept, not supplier BIM"
   },
   {
+    "name": "il-grondspot",
+    "file": "il-grondspot.glb",
+    "bytes": 26864,
+    "size_m": [
+      0.10999999940395355,
+      0.05750000092666596,
+      0.10999999940395355
+    ],
+    "meshes": 2,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "il-padlamp",
+    "file": "il-padlamp.glb",
+    "bytes": 40032,
+    "size_m": [
+      0.10000000149011612,
+      0.550000011920929,
+      0.10000000149011612
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "il-wandlamp",
+    "file": "il-wandlamp.glb",
+    "bytes": 5716,
+    "size_m": [
+      0.10000000149011612,
+      0.15999996662139893,
+      0.07249999977648258
+    ],
+    "meshes": 2,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "il-hub",
+    "file": "il-hub.glb",
+    "bytes": 17752,
+    "size_m": [
+      0.20000000298023224,
+      0.3800000250339508,
+      0.1550000011920929
+    ],
+    "meshes": 3,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
+    "name": "il-sensor",
+    "file": "il-sensor.glb",
+    "bytes": 15704,
+    "size_m": [
+      0.07999999821186066,
+      0.08000004291534424,
+      0.08300000242888927
+    ],
+    "meshes": 2,
+    "origin": "RECRA-authored architectural concept, not supplier BIM"
+  },
+  {
     "name": "lodge-terras",
     "file": "lodge-terras.glb",
-    "bytes": 498660,
+    "bytes": 498656,
     "size_m": [
       8.504000186920166,
       3.53827928006649,
@@ -746,7 +806,7 @@
   {
     "name": "chalet-kap",
     "file": "chalet-kap.glb",
-    "bytes": 523476,
+    "bytes": 523472,
     "size_m": [
       8.600000381469727,
       4.577431425452232,
@@ -770,7 +830,7 @@
   {
     "name": "receptie",
     "file": "receptie.glb",
-    "bytes": 542436,
+    "bytes": 542432,
     "size_m": [
       10.5,
       3.53827928006649,
@@ -926,7 +986,7 @@
   {
     "name": "camera",
     "file": "camera.glb",
-    "bytes": 45388,
+    "bytes": 45392,
     "size_m": [
       0.6649999767541885,
       3.7474999666213993,

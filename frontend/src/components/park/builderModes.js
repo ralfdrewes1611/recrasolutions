@@ -1,10 +1,10 @@
-import { Building2, Cpu, Sofa, Trees, Waves, Tent, ShowerHead, Gamepad2, Car, Coffee, Package, Zap, MonitorSmartphone, RadioTower } from 'lucide-react';
+import { Building2, Cpu, Sofa, Trees, Waves, Tent, ShowerHead, Gamepad2, Car, Coffee, Package, Zap, MonitorSmartphone, RadioTower, Lightbulb } from 'lucide-react';
 import { emptyPark, elementFromPalette } from './parkData';
 
 export const BUILDER_MODES = {
-  camping: { title:'Camping builder', name:'Mijn campingontwerp', example:'Camping Bosrand', tabs:[['plaatsen','Plaatsen',Tent],['sanitair','Sanitair',ShowerHead],['landschap','Terrein',Trees],['techniek','Techniek',Cpu],['laadinfra','Laadinfra',Zap],['kiosken','Kiosken',MonitorSmartphone],['sensoren','Sensoren',RadioTower],['voorzieningen','Faciliteiten',Building2]] },
-  chalet: { title:'Chalet buiteninrichter', name:'Mijn verblijfspark', example:'Lodges aan het water', tabs:[['verblijven','Verblijven',Building2],['buiteninrichting','Buiten',Sofa],['wellness','Wellness',Waves],['landschap','Terrein',Trees],['techniek','Techniek',Cpu],['laadinfra','Laadinfra',Zap],['kiosken','Kiosken',MonitorSmartphone],['sensoren','Sensoren',RadioTower]] },
-  fec: { title:'FEC builder', name:'Mijn FEC-ontwerp', example:'Future Play Club', tabs:[['interactief','Interactief',Gamepad2],['socialgaming','Social',Sofa],['karting','Karting',Car],['kiosken','Kiosken',MonitorSmartphone],['sensoren','Sensoren',RadioTower],['horeca','Horeca',Coffee]] },
+  camping: { title:'Camping builder', name:'Mijn campingontwerp', example:'Camping Bosrand', tabs:[['plaatsen','Plaatsen',Tent],['sanitair','Sanitair',ShowerHead],['landschap','Terrein',Trees],['techniek','Techniek',Cpu],['laadinfra','Laadinfra',Zap],['kiosken','Kiosken',MonitorSmartphone],['sensoren','Sensoren',RadioTower],['verlichting','Verlichting',Lightbulb],['voorzieningen','Faciliteiten',Building2]] },
+  chalet: { title:'Chalet buiteninrichter', name:'Mijn verblijfspark', example:'Lodges aan het water', tabs:[['verblijven','Verblijven',Building2],['buiteninrichting','Buiten',Sofa],['wellness','Wellness',Waves],['landschap','Terrein',Trees],['techniek','Techniek',Cpu],['laadinfra','Laadinfra',Zap],['kiosken','Kiosken',MonitorSmartphone],['sensoren','Sensoren',RadioTower],['verlichting','Verlichting',Lightbulb]] },
+  fec: { title:'FEC builder', name:'Mijn FEC-ontwerp', example:'Future Play Club', tabs:[['interactief','Interactief',Gamepad2],['socialgaming','Social',Sofa],['karting','Karting',Car],['kiosken','Kiosken',MonitorSmartphone],['sensoren','Sensoren',RadioTower],['verlichting','Verlichting',Lightbulb],['horeca','Horeca',Coffee]] },
 };
 export const CUSTOM_TAB = ['eigen','Eigen',Package];
 export const newBuilderProject = (mode,name) => ({...emptyPark(name||BUILDER_MODES[mode].name),builder_mode:mode,catalog_schema_version:2,custom_products:[],terrain_style:mode==='fec'?'indoor':'grass',canvas_w:mode==='fec'?1000:900,canvas_h:mode==='fec'?700:600,ceiling_height_m:5});

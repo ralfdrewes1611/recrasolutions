@@ -57,9 +57,11 @@ function styleFor(pt, s, cfg) {
 export default function InlitePlan({ counts, scenarioState, config, aantal, parkeer }) {
   const [hover, setHover] = useState(null);
   const points = useMemo(() => buildPoints(counts, parkeer), [counts, parkeer]);
+  const pulse = scenarioState.gastAankomst && !scenarioState.seizoensthema;
 
   return (
     <div className="relative w-full" data-testid="inlite-plan">
+      <style>{`@keyframes ilPulse{0%,100%{opacity:.25}50%{opacity:1}}@keyframes ilPulseCore{0%,100%{opacity:.5}50%{opacity:1}} .il-pulse{animation:ilPulse 1.4s ease-in-out infinite} .il-pulse-core{animation:ilPulseCore 1.4s ease-in-out infinite}`}</style>
       <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="w-full h-auto rounded-2xl" role="img"
         aria-label="Bovenaanzicht van één kavel met verlichtingspunten">
         <defs>
@@ -101,8 +103,10 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
             <g key={pt.id} onMouseEnter={() => setHover(pt)} onMouseLeave={() => setHover(null)}
               onClick={() => setHover((h) => (h && h.id === pt.id ? null : pt))} style={{ cursor: 'pointer' }}
               data-testid={`inlite-point-${pt.key}`}>
-              {!st.sensor && <circle cx={pt.x} cy={pt.y} r={haloR} fill={st.color} opacity={0.22 * st.on} />}
+              {!st.sensor && <circle cx={pt.x} cy={pt.y} r={haloR} fill={st.color} opacity={0.22 * st.on}
+                className={pulse && !st.sensor ? 'il-pulse' : undefined} style={pulse ? { animationDelay: `${(pt.id % 6) * 0.14}s` } : undefined} />}
               <circle cx={pt.x} cy={pt.y} r={pt.r} fill={st.sensor ? '#fff' : st.color} opacity={opacity}
+                className={pulse && !st.sensor ? 'il-pulse-core' : undefined} style={pulse ? { animationDelay: `${(pt.id % 6) * 0.14}s` } : undefined}
                 stroke={st.sensor ? '#6b7280' : '#00000022'} strokeWidth={st.sensor ? 1.4 : 0.6} />
               {st.sensor && <circle cx={pt.x} cy={pt.y} r={pt.r * 0.42} fill="#6b7280" />}
               <title>{config.products[pt.key].naam}</title>
@@ -117,7 +121,7 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
           data-testid="inlite-point-tooltip">
           <div className="font-semibold mb-0.5">{config.products[hover.key].naam}</div>
           <div className="text-white/70 leading-snug mb-1">{config.products[hover.key].omschrijving}</div>
-          <div className="font-semibold text-[#e7c67d]">{config.products[hover.key].prijs ? `vanaf € ${config.products[hover.key].prijs}` : 'op aanvraag'}</div>
+          <div className="font-semibold text-[#e7c67d]">{config.products[hover.key].prijs ? `vanaf € ${config.products[hover.key].prijs}` : 'inbegrepen'}</div>
         </div>
       )}
 

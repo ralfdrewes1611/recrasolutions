@@ -7,7 +7,8 @@
     "tagline": "12V plug-and-play buitenverlichting die je tuinman of technische dienst zelf plaatst en vervangt, met slimme besturing.",
     "intro": "Stel in enkele stappen een verlichtingsplan samen voor je accommodaties en terrein. Je ziet direct een indicatieprijs per kavel en voor het hele park, plus een slimme besturingsdemo.",
     "demoBadge": "Demo-koppeling in-lite",
-    "placeholderNote": "Demonstratie met placeholder-producten en indicatieve prijzen.",
+    "placeholderNote": "Indicatieve in-lite adviesprijzen (incl. btw) \u2013 besturing is een demo-koppeling.",
+    "pricingBron": "Prijzen o.b.v. openbare in-lite/dealerprijzen (nov 2026), incl. btw. Definitieve projectprijs via RECRA / in-lite.",
     "priceDisclaimer": "Indicatieprijs \u2013 definitieve offerte via RECRA / in-lite",
     "currency": "EUR",
     "locale": "nl-NL"
@@ -58,52 +59,52 @@
   "products": {
     "order": ["grondspot", "padlamp", "wandlamp", "hub", "bewegingssensor", "lichtsensor"],
     "grondspot": {
-      "naam": "Grondspot 12V (placeholder)",
-      "omschrijving": "Inbouw grondspot voor accentverlichting van borders, bomen en gevels.",
-      "prijs": 59,
+      "naam": "in-lite HYVE 12V \u2014 grondspot",
+      "omschrijving": "Overrijdbare 12V grondspot voor borders, bomen, gevels en opritten.",
+      "prijs": 105,
       "icon": "spot",
       "lichtpunt": true,
-      "afbeelding": "PLACEHOLDER:/inlite/grondspot.png"
+      "afbeelding": "https://in-lite.com/nl/buitenverlichting/grondspots-buiten"
     },
     "padlamp": {
-      "naam": "Padlamp 12V (placeholder)",
-      "omschrijving": "Lage staande lamp die paden, opritten en tuinroutes markeert.",
-      "prijs": 79,
+      "naam": "in-lite LIEKE 40 \u2014 staande padlamp",
+      "omschrijving": "Staande 12V tuinlamp die paden, opritten en tuinroutes markeert.",
+      "prijs": 149,
       "icon": "path",
       "lichtpunt": true,
-      "afbeelding": "PLACEHOLDER:/inlite/padlamp.png"
+      "afbeelding": "https://in-lite.com/nl/buitenverlichting/staande-buitenlampen"
     },
     "wandlamp": {
-      "naam": "Wandlamp 12V (placeholder)",
-      "omschrijving": "Gevel- of wandlamp bij de voordeur en terras.",
-      "prijs": 119,
+      "naam": "in-lite ACE DOWN 12V \u2014 wandlamp",
+      "omschrijving": "12V gevel-/wandlamp bij voordeur, terras of overkapping.",
+      "prijs": 169,
       "icon": "wall",
       "lichtpunt": true,
-      "afbeelding": "PLACEHOLDER:/inlite/wandlamp.png"
+      "afbeelding": "https://in-lite.com/nl/buitenverlichting/wandlampen-buiten"
     },
     "hub": {
-      "naam": "Smart Hub + trafo (placeholder)",
-      "omschrijving": "12V-transformator met slimme besturing (app, schema, sc\u00e8nes). \u00c9\u00e9n hub per accommodatie.",
-      "prijs": 189,
+      "naam": "in-lite SMART HUB-150 \u2014 trafo + app-besturing",
+      "omschrijving": "12V-transformator met slimme besturing (app, schema's, sc\u00e8nes, astro-schemering). \u00c9\u00e9n hub per accommodatie.",
+      "prijs": 399,
       "icon": "hub",
       "lichtpunt": false,
-      "afbeelding": "PLACEHOLDER:/inlite/hub.png"
+      "afbeelding": "https://in-lite.com/nl/systeem/accessoires"
     },
     "bewegingssensor": {
-      "naam": "Bewegingssensor (placeholder)",
-      "omschrijving": "Draadloze bewegingsmelder voor paden: vol licht bij beweging, anders gedimd.",
-      "prijs": 59,
+      "naam": "in-lite MOVE \u2014 bewegingssensor",
+      "omschrijving": "Draadloze bewegingsmelder: pad vol licht bij beweging, anders gedimd.",
+      "prijs": 99,
       "icon": "motion",
       "lichtpunt": false,
-      "afbeelding": "PLACEHOLDER:/inlite/bewegingssensor.png"
+      "afbeelding": "https://in-lite.com/nl/systeem/accessoires"
     },
     "lichtsensor": {
-      "naam": "Licht-/schemersensor (placeholder)",
-      "omschrijving": "Schakelt de verlichting automatisch bij schemering en zonsopkomst.",
-      "prijs": 49,
+      "naam": "Schemerschakeling via Smart Hub (app/astro)",
+      "omschrijving": "Automatisch aan bij schemering en uit bij zonsopkomst via de in-lite app. Inbegrepen in de Smart Hub.",
+      "prijs": 0,
       "icon": "light",
       "lichtpunt": false,
-      "afbeelding": "PLACEHOLDER:/inlite/lichtsensor.png"
+      "afbeelding": "https://in-lite.com/nl/systeem/accessoires"
     }
   },
   "installatie": {

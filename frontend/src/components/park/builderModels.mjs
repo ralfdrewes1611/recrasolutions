@@ -127,9 +127,18 @@ export function builderModels({T,M,box,cyl,mesh,beam,glazing,chair,deck,caravan}
     if(kind==='gateway'){cyl(.06,1.5,dark,0,.75,0);box(.2,.28,.1,casing,0,1.6,0);cyl(.012,.4,dark,-.05,1.9,0);cyl(.012,.4,dark,.05,1.9,0);box(.03,.02,.02,led,0,1.68,.055);return;}  // LoRaWAN gateway pole
     box(.09,.13,.05,casing,0,1.2,0);box(.05,.04,.02,dark,0,1.2,.03);box(.015,.015,.01,led,.025,1.26,.03);cyl(.006,.12,dark,0,1.33,0);return;  // wall/box sensor (default)
   }
+  function inliteLight(kind){
+    const metal=mat('IL_metal','#3a3f45'),dark=mat('IL_dark','#23262b'),warm=mat('IL_warm','#ffd9a0',true);warm.emissiveIntensity=1.15;
+    if(kind==='grondspot'){cyl(.055,.045,metal,0,.022,0);cyl(.04,.014,warm,0,.05,0);return;}
+    if(kind==='padlamp'){cyl(.028,.5,metal,0,.25,0);cyl(.05,.06,dark,0,.52,0);cyl(.036,.018,warm,0,.5,0);return;}
+    if(kind==='wandlamp'){box(.1,.16,.06,metal,0,1.4,0);box(.07,.02,.045,warm,0,1.33,.02);box(.07,.02,.045,warm,0,1.47,.02);return;}
+    if(kind==='hub'){box(.2,.26,.14,dark,0,.6,0);box(.14,.05,.02,warm,0,.72,.075);cyl(.01,.1,metal,.075,.8,0);return;}
+    box(.08,.08,.05,metal,0,1.28,0);cyl(.028,.02,warm,0,1.28,.03);return;
+  }
   return {'pitch-motorhome':motorhome,'pitch-camping':pitch,'sanitary-single':()=>sanitary(1),'sanitary-duo':()=>sanitary(2),'sanitary-quad':()=>sanitary(4),'pod-compact':()=>pod(),'pod-family':()=>pod(true),'outdoor-shower':shower,'fec-battle-square':battle,'fec-shuffle':shuffle,'fec-formula':formula,'fec-mission-floor':()=>mission(),'fec-mission-laser':()=>mission(true),'_kartTrack':(w,d,layout)=>kart(w,d,layout),'fec-kart-s':()=>kart(30,20,'acht'),'fec-kart-m':()=>kart(50,30,'acht'),'fec-kart-xl':()=>kart(70,45,'acht'),'fec-kart-s-lagune':()=>kart(30,20,'lagune'),'fec-kart-m-lagune':()=>kart(50,30,'lagune'),'fec-kart-xl-lagune':()=>kart(70,45,'lagune'),'fec-kart-s-spiraal':()=>kart(30,20,'spiraal'),'fec-kart-m-spiraal':()=>kart(50,30,'spiraal'),'fec-kart-xl-spiraal':()=>kart(70,45,'spiraal'),'fec-arcade':arcade,'fec-hockey':hockey,'fec-vr':vr,'fec-wall':()=>play('wall'),'fec-ballpit':()=>play('ballpit'),'fec-softplay':()=>play('softplay'),'fec-trampoline':()=>play('trampoline'),'fec-cafe':cafe,
     'ers-biobased':()=>chargerUnit('biobased'),'ers-master':()=>chargerUnit('master'),'ers-floor-double':()=>chargerUnit('floor-double'),'ers-parking-ac':()=>chargerUnit('parking-ac'),'ers-parking-dc':()=>chargerUnit('parking-dc'),'ers-mobile':()=>chargerUnit('mobile'),'ers-home':()=>chargerUnit('home'),'ers-bike':()=>chargerUnit('bike'),
     'qiox-amigo':()=>kioskUnit(.42,.6,.9,false,mat('QIOX_body','#1f242b')),'qiox-friend':()=>kioskUnit(.44,.62,.95,true,mat('QIOX_body','#1f242b')),'qiox-buddy':()=>kioskUnit(.5,.7,1.0,true,mat('QIOX_body','#1f242b')),'qiox-ally':()=>kioskUnit(.58,.82,1.05,true,mat('QIOX_body','#1f242b')),'qiox-mate':()=>kioskUnit(.66,.98,1.1,true,mat('QIOX_body','#161a1f')),
     'ik-portrait-sm':()=>kioskUnit(.44,.78,1.1,false,mat('IK_body','#2c333b')),'ik-portrait-lg':()=>kioskUnit(.72,1.28,1.0,false,mat('IK_body','#2c333b')),'ik-landscape-lg':()=>kioskUnit(1.28,.72,1.1,false,mat('IK_body','#2c333b')),'ik-display-lg':()=>kioskUnit(.72,1.28,1.1,false,mat('IK_body','#1b2026')),'ik-tilt-sm':()=>kioskUnit(.44,.6,.9,false,mat('IK_body','#2c333b')),'ik-tilt-lg':()=>kioskUnit(.82,.5,.9,false,mat('IK_body','#2c333b')),'ik-wall':()=>kioskUnit(.56,.86,0,false,mat('IK_body','#2c333b')),
-    'sensor-dome':()=>sensorUnit('dome'),'sensor-box':()=>sensorUnit('box'),'sensor-post':()=>sensorUnit('post'),'sensor-gateway':()=>sensorUnit('gateway')};
+    'sensor-dome':()=>sensorUnit('dome'),'sensor-box':()=>sensorUnit('box'),'sensor-post':()=>sensorUnit('post'),'sensor-gateway':()=>sensorUnit('gateway'),
+    'il-grondspot':()=>inliteLight('grondspot'),'il-padlamp':()=>inliteLight('padlamp'),'il-wandlamp':()=>inliteLight('wandlamp'),'il-hub':()=>inliteLight('hub'),'il-sensor':()=>inliteLight('sensor')};
 }
