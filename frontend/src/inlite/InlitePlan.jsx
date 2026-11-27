@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
-const VB_W = 420;
-const VB_H = 330;
+const VB = 1000;
+const BG = '/inlite/kavel-topdown.jpg';
 
 // Puntverdeling langs een polylijn (gelijkmatig).
 function pointAt(poly, t) {
@@ -28,29 +28,34 @@ function along(poly, n) {
   return res;
 }
 
-const GARDEN = [[55, 150], [55, 288], [120, 306], [300, 306], [365, 288], [365, 150]];
-const PAD = [[210, 134], [210, 306]];
-const WALL = [[160, 122], [260, 122]];
+// Posities afgestemd op de top-down render (chalet boven-midden, pad naar beneden, parkeren rechts).
+const GARDEN = [[150, 250], [150, 840], [320, 935], [560, 915], [775, 840], [885, 560], [885, 210]];
+const PATH = [[500, 418], [478, 560], [458, 705], [440, 850], [424, 965]];
+const WALL = [[446, 372], [558, 372]];
+const PARK = [[640, 560], [770, 560]];
 
 function buildPoints(counts, parkeer) {
   const pts = [];
   let id = 0;
-  along(GARDEN, counts.grondspot || 0).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'grondspot', r: 5.5 }));
-  along(PAD, counts.padlamp || 0).forEach(([x, y], i) => pts.push({ id: id++, x: x + (i % 2 ? 17 : -17), y, key: 'padlamp', r: 6, isPath: true }));
-  along(WALL, counts.wandlamp || 0).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'wandlamp', r: 6 }));
-  if (counts.bewegingssensor) pts.push({ id: id++, x: 243, y: 172, key: 'bewegingssensor', r: 5, sensor: true, isPath: true });
-  if (counts.lichtsensor) pts.push({ id: id++, x: 168, y: 58, key: 'lichtsensor', r: 5, sensor: true });
+  let spots = counts.grondspot || 0;
+  let parkSpots = parkeer ? Math.min(2, spots) : 0;
+  along(GARDEN, spots - parkSpots).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'grondspot', r: 9 }));
+  if (parkSpots) along(PARK, parkSpots).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'grondspot', r: 9 }));
+  along(PATH, counts.padlamp || 0).forEach(([x, y], i) => pts.push({ id: id++, x: x + (i % 2 ? 30 : -30), y, key: 'padlamp', r: 10, isPath: true }));
+  along(WALL, counts.wandlamp || 0).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'wandlamp', r: 11 }));
+  if (counts.bewegingssensor) pts.push({ id: id++, x: 512, y: 635, key: 'bewegingssensor', r: 10, sensor: true, isPath: true });
+  if (counts.lichtsensor) pts.push({ id: id++, x: 520, y: 250, key: 'lichtsensor', r: 10, sensor: true });
   return pts;
 }
 
 // Lichtsterkte (0..1) en kleur per punt op basis van actieve scenario's.
 function styleFor(pt, s, cfg) {
-  if (pt.sensor) return { on: 0, color: '#9ca3af', sensor: true };
+  if (pt.sensor) return { on: 0, color: '#d1d5db', sensor: true };
   if (s.seizoensthema) return { on: 1, color: cfg.scenarios.seizoensthema.kleur };
   if (s.gastAankomst) return { on: 1, color: cfg.scenarios.gastAankomst.kleur };
   let on = 1;
-  if (s.bezettingLichtsensor) on = s.bezet && s.schemering ? 1 : 0.05;
-  if (s.beweging && pt.isPath) on = s.bewegingActief ? 1 : Math.max(on, 0.3);
+  if (s.bezettingLichtsensor) on = s.bezet && s.schemering ? 1 : 0.04;
+  if (s.beweging && pt.isPath) on = s.bewegingActief ? 1 : Math.max(on, 0.32);
   return { on, color: s.baseColor };
 }
 
@@ -58,66 +63,56 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
   const [hover, setHover] = useState(null);
   const points = useMemo(() => buildPoints(counts, parkeer), [counts, parkeer]);
   const pulse = scenarioState.gastAankomst && !scenarioState.seizoensthema;
+  const night = scenarioState.schemering || scenarioState.gastAankomst || scenarioState.seizoensthema;
 
   return (
     <div className="relative w-full" data-testid="inlite-plan">
-      <style>{`@keyframes ilPulse{0%,100%{opacity:.25}50%{opacity:1}}@keyframes ilPulseCore{0%,100%{opacity:.5}50%{opacity:1}} .il-pulse{animation:ilPulse 1.4s ease-in-out infinite} .il-pulse-core{animation:ilPulseCore 1.4s ease-in-out infinite}`}</style>
-      <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="w-full h-auto rounded-2xl" role="img"
-        aria-label="Bovenaanzicht van één kavel met verlichtingspunten">
+      <style>{`@keyframes ilPulse{0%,100%{opacity:.2}50%{opacity:1}} .il-pulse{animation:ilPulse 1.5s ease-in-out infinite}`}</style>
+      <svg viewBox={`0 0 ${VB} ${VB}`} className="w-full h-auto" role="img"
+        aria-label="Top-down weergave van een chalet met tuin en de verlichting">
         <defs>
-          <radialGradient id="il-tuin" cx="50%" cy="38%" r="75%">
-            <stop offset="0%" stopColor="#eef4ea" />
-            <stop offset="100%" stopColor="#dde7d6" />
-          </radialGradient>
-          <linearGradient id="il-chalet" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8a6a46" />
-            <stop offset="100%" stopColor="#6f5538" />
-          </linearGradient>
+          <clipPath id="il-clip"><rect x="0" y="0" width={VB} height={VB} rx="34" /></clipPath>
         </defs>
+        <g clipPath="url(#il-clip)">
+          <image href={BG} x="0" y="0" width={VB} height={VB} preserveAspectRatio="xMidYMid slice" />
+          {/* avond-/schemertint */}
+          <rect x="0" y="0" width={VB} height={VB} fill="#0a1226"
+            style={{ opacity: night ? 0.52 : 0.2, transition: 'opacity .6s ease' }} />
 
-        <rect x="8" y="8" width={VB_W - 16} height={VB_H - 16} rx="22" fill="url(#il-tuin)" stroke="#c7d3bd" />
+          {/* lichtgloed */}
+          {points.filter((p) => !p.sensor).map((pt) => {
+            const st = styleFor(pt, scenarioState, config);
+            if (st.on < 0.06) return null;
+            const common = pulse ? { className: 'il-pulse', style: { mixBlendMode: 'screen', animationDelay: `${(pt.id % 6) * 0.15}s` } } : { style: { mixBlendMode: 'screen' } };
+            return (
+              <g key={`g${pt.id}`} {...common}>
+                <circle cx={pt.x} cy={pt.y} r={pt.r * 5.5} fill={st.color} opacity={0.26 * st.on} />
+                <circle cx={pt.x} cy={pt.y} r={pt.r * 2.6} fill={st.color} opacity={0.4 * st.on} />
+                <circle cx={pt.x} cy={pt.y} r={pt.r} fill="#fff6e2" opacity={0.85 * st.on} />
+              </g>
+            );
+          })}
 
-        {/* parkeerplek */}
-        {parkeer && (
-          <g>
-            <rect x="300" y="150" width="86" height="104" rx="8" fill="#d7dbcf" stroke="#b9c2a7" strokeDasharray="5 5" />
-            <text x="343" y="206" textAnchor="middle" fontSize="11" fill="#6b7563">Parkeren</text>
-          </g>
-        )}
-
-        {/* pad */}
-        <path d="M194 134 L194 312 L226 312 L226 134 Z" fill="#e7e1d2" stroke="#cfc6b0" />
-
-        {/* chalet */}
-        <rect x="150" y="46" width="120" height="78" rx="6" fill="url(#il-chalet)" />
-        <polygon points="144,46 276,46 260,30 160,30" fill="#5a4530" />
-        <rect x="200" y="96" width="20" height="28" rx="2" fill="#2f2417" />
-        <text x="210" y="76" textAnchor="middle" fontSize="12" fill="#f4ead9" fontWeight="600">Chalet</text>
-
-        {/* lichtpunten */}
-        {points.map((pt) => {
-          const st = styleFor(pt, scenarioState, config);
-          const opacity = st.sensor ? 0.9 : 0.14 + 0.86 * st.on;
-          const haloR = pt.r * (st.sensor ? 1.6 : 2.2 + 1.6 * st.on);
-          return (
-            <g key={pt.id} onMouseEnter={() => setHover(pt)} onMouseLeave={() => setHover(null)}
-              onClick={() => setHover((h) => (h && h.id === pt.id ? null : pt))} style={{ cursor: 'pointer' }}
-              data-testid={`inlite-point-${pt.key}`}>
-              {!st.sensor && <circle cx={pt.x} cy={pt.y} r={haloR} fill={st.color} opacity={0.22 * st.on}
-                className={pulse && !st.sensor ? 'il-pulse' : undefined} style={pulse ? { animationDelay: `${(pt.id % 6) * 0.14}s` } : undefined} />}
-              <circle cx={pt.x} cy={pt.y} r={pt.r} fill={st.sensor ? '#fff' : st.color} opacity={opacity}
-                className={pulse && !st.sensor ? 'il-pulse-core' : undefined} style={pulse ? { animationDelay: `${(pt.id % 6) * 0.14}s` } : undefined}
-                stroke={st.sensor ? '#6b7280' : '#00000022'} strokeWidth={st.sensor ? 1.4 : 0.6} />
-              {st.sensor && <circle cx={pt.x} cy={pt.y} r={pt.r * 0.42} fill="#6b7280" />}
-              <title>{config.products[pt.key].naam}</title>
-            </g>
-          );
-        })}
+          {/* interactieve/zichtbare punten + sensoren */}
+          {points.map((pt) => {
+            const st = styleFor(pt, scenarioState, config);
+            return (
+              <g key={pt.id} onMouseEnter={() => setHover(pt)} onMouseLeave={() => setHover(null)}
+                onClick={() => setHover((h) => (h && h.id === pt.id ? null : pt))} style={{ cursor: 'pointer' }}
+                data-testid={`inlite-point-${pt.key}`}>
+                {st.sensor
+                  ? (<><circle cx={pt.x} cy={pt.y} r={pt.r} fill="#ffffff" opacity="0.9" stroke="#64748b" strokeWidth="2" /><circle cx={pt.x} cy={pt.y} r={pt.r * 0.42} fill="#64748b" /></>)
+                  : (<circle cx={pt.x} cy={pt.y} r={pt.r * 1.3} fill="transparent" />)}
+                <title>{config.products[pt.key].naam}</title>
+              </g>
+            );
+          })}
+        </g>
       </svg>
 
       {hover && (
-        <div className="absolute z-20 pointer-events-none px-3 py-2 rounded-xl bg-[#1c2a1e] text-white shadow-xl text-xs max-w-[220px]"
-          style={{ left: `${(hover.x / VB_W) * 100}%`, top: `${(hover.y / VB_H) * 100}%`, transform: 'translate(-50%, calc(-100% - 10px))' }}
+        <div className="absolute z-20 pointer-events-none px-3 py-2 rounded-xl bg-[#1c2a1e] text-white shadow-xl text-xs max-w-[230px]"
+          style={{ left: `${(hover.x / VB) * 100}%`, top: `${(hover.y / VB) * 100}%`, transform: 'translate(-50%, calc(-100% - 12px))' }}
           data-testid="inlite-point-tooltip">
           <div className="font-semibold mb-0.5">{config.products[hover.key].naam}</div>
           <div className="text-white/70 leading-snug mb-1">{config.products[hover.key].omschrijving}</div>
@@ -125,8 +120,8 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
         </div>
       )}
 
-      <p className="mt-2 text-[11px] text-center text-[#244628]/50">
-        Schematisch bovenaanzicht van één kavel · beweeg over een lichtpunt voor product &amp; prijs · ×{aantal} in het park
+      <p className="mt-2 text-[11px] text-center text-white/45">
+        Top-down impressie van één kavel · beweeg over een lichtpunt voor product &amp; prijs · ×{aantal} in het park
       </p>
     </div>
   );

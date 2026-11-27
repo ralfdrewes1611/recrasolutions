@@ -22,3 +22,4 @@
 - Gast-aankomst-scenario: pulserende lichtpunten (CSS keyframes, gestaggerd) in boekingskleur op de plattegrond.
 - Builder-integratie: nieuwe categorie 'verlichting' (6 in-lite producten) + 'Verlichting'-tab in camping-, chalet- en fec-builder; 5 nieuwe 3D-conceptmodellen (il-grondspot/padlamp/wandlamp/hub/sensor) gebakken. Backend builder_catalog.py INLITE_LIGHTING, builderModes.js tab, builderModels.mjs generator.
 - Geverifieerd: builder Verlichting-tab met prijzen + plaatsing/3D; module met echte prijzen (€17.344 park) + gast-glow.
+- Plattegrond vervangen: schematische SVG → realistische AI top-down render (public/inlite/kavel-topdown.jpg) met lichtgloed-overlay (screen-blend), avond-/schemertint die met 'Schemering' donkerder wordt, pulserende amber gloed bij Gast-aankomst. InlitePlan.jsx herschreven.
