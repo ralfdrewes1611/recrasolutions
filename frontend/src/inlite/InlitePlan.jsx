@@ -3,48 +3,40 @@ import React, { useMemo, useState } from 'react';
 const VB = 1000;
 const BG = '/inlite/kavel-topdown.jpg';
 
-// Puntverdeling langs een polylijn (gelijkmatig).
-function pointAt(poly, t) {
-  const segs = [];
-  let total = 0;
-  for (let i = 1; i < poly.length; i++) {
-    const d = Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
-    segs.push(d);
-    total += d;
-  }
-  let target = t * total;
-  for (let i = 0; i < segs.length; i++) {
-    if (target <= segs[i] || i === segs.length - 1) {
-      const f = segs[i] ? target / segs[i] : 0;
-      return [poly[i][0] + (poly[i + 1][0] - poly[i][0]) * f, poly[i][1] + (poly[i + 1][1] - poly[i][1]) * f];
-    }
-    target -= segs[i];
-  }
-  return poly[0];
-}
-function along(poly, n) {
-  const res = [];
-  for (let i = 0; i < n; i++) res.push(pointAt(poly, n === 1 ? 0.5 : i / (n - 1)));
-  return res;
+// Lineaire verdeling van n punten tussen a en b.
+function along1d(a, b, n) {
+  if (n <= 0) return [];
+  if (n === 1) return [(a + b) / 2];
+  return Array.from({ length: n }, (_, i) => a + (b - a) * (i / (n - 1)));
 }
 
-// Posities afgestemd op de top-down render (chalet boven-midden, pad naar beneden, parkeren rechts).
-const GARDEN = [[150, 250], [150, 840], [320, 935], [560, 915], [775, 840], [885, 560], [885, 210]];
-const PATH = [[500, 418], [478, 560], [458, 705], [440, 850], [424, 965]];
-const WALL = [[446, 372], [558, 372]];
-const PARK = [[640, 560], [770, 560]];
-
+// Posities exact afgestemd op de top-down render kavel-topdown.jpg (1000×1000-ruimte):
+// chalet boven-midden (voordeur ~y405), looppad verticaal door het midden, linker boom ~(240,455),
+// rechter boom ~(788,418), grind-parkeerplaats rechtsonder ~(620-900, 560-850).
 function buildPoints(counts, parkeer) {
   const pts = [];
   let id = 0;
-  let spots = counts.grondspot || 0;
-  let parkSpots = parkeer ? Math.min(2, spots) : 0;
-  along(GARDEN, spots - parkSpots).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'grondspot', r: 9 }));
-  if (parkSpots) along(PARK, parkSpots).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'grondspot', r: 9 }));
-  along(PATH, counts.padlamp || 0).forEach(([x, y], i) => pts.push({ id: id++, x: x + (i % 2 ? 30 : -30), y, key: 'padlamp', r: 10, isPath: true }));
-  along(WALL, counts.wandlamp || 0).forEach(([x, y]) => pts.push({ id: id++, x, y, key: 'wandlamp', r: 11 }));
-  if (counts.bewegingssensor) pts.push({ id: id++, x: 512, y: 635, key: 'bewegingssensor', r: 10, sensor: true, isPath: true });
-  if (counts.lichtsensor) pts.push({ id: id++, x: 520, y: 250, key: 'lichtsensor', r: 10, sensor: true });
+  const push = (x, y, key, extra = {}) => pts.push({ id: id++, x, y, key, r: extra.r || 10, ...extra });
+
+  // Buitenverlichting chalet: wandlampen naast de voordeur + porch-hoeken
+  const wallAnchors = [[468, 405], [552, 405], [410, 462], [612, 462]];
+  for (let i = 0; i < (counts.wandlamp || 0); i++) { const a = wallAnchors[i % wallAnchors.length]; push(a[0], a[1], 'wandlamp', { r: 11 }); }
+
+  // Padlampen langs het looppad (afwisselend links/rechts van het pad)
+  along1d(540, 980, counts.padlamp || 0).forEach((y, i) => push(i % 2 ? 527 : 452, y, 'padlamp', { r: 10, isPath: true }));
+
+  // Grondspots: eerst boomaanlichting, dan parkeerplaats, dan border-beplanting
+  const trees = [[240, 455], [788, 418]];
+  const parkAcc = parkeer ? [[626, 580], [880, 586], [880, 842]] : [];
+  const borders = [[235, 742], [150, 200], [150, 420], [150, 620], [330, 935], [875, 300]];
+  const ordered = [...trees, ...parkAcc, ...borders];
+  for (let i = 0; i < (counts.grondspot || 0); i++) {
+    const a = ordered[i % ordered.length];
+    push(a[0], a[1], 'grondspot', { r: i < trees.length ? 13 : 9, tree: i < trees.length });
+  }
+
+  if (counts.bewegingssensor) push(500, 700, 'bewegingssensor', { r: 10, sensor: true, isPath: true });
+  if (counts.lichtsensor) push(512, 240, 'lichtsensor', { r: 10, sensor: true });
   return pts;
 }
 
