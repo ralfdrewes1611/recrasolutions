@@ -71,8 +71,8 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
       <style>{`
         @keyframes ilRise{from{opacity:0}to{opacity:1}}
         .il-arrive{animation:ilRise .7s ease-out both var(--d)}
-        @keyframes ilCarIn{0%{transform:translate(90px,500px);opacity:0}18%{opacity:1}100%{transform:translate(0,0);opacity:1}}
-        .il-car{animation:ilCarIn 2.8s cubic-bezier(.22,.61,.36,1) both}
+        @keyframes ilCarIn{0%{transform:translate(0,560px);opacity:0}15%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+        .il-car{animation:ilCarIn 3s cubic-bezier(.3,.6,.3,1) both}
         @keyframes ilWalkIn{0%{transform:translate(0,470px);opacity:0}25%{opacity:1}100%{transform:translate(0,0);opacity:1}}
         .il-walk{animation:ilWalkIn 2.6s ease-out both}
       `}</style>
@@ -83,14 +83,13 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
           <image href={BG} x="0" y="0" width={VB} height={VB} preserveAspectRatio="xMidYMid slice" />
           <rect x="0" y="0" width={VB} height={VB} fill="#0a1226" style={{ opacity: 0.12 + night * 0.56, transition: 'opacity .6s ease' }} />
 
-          {/* auto op de parkeerplaats (rijdt binnen bij gast-aankomst) */}
-          <g key={`car${arrivalKey}`} className={arrival ? 'il-car' : undefined}>
-            <rect x="672" y="598" width="150" height="74" rx="20" fill="#1b2330" />
-            <rect x="700" y="610" width="96" height="50" rx="14" fill="#38506e" opacity="0.85" />
-            {[[686, 606], [808, 606], [686, 664], [808, 664]].map(([wx, wy], i) => <rect key={i} x={wx - 9} y={wy - 6} width="18" height="12" rx="4" fill="#0c0f14" />)}
-            <circle cx="676" cy="614" r="5" fill="#fff3cf" />
-            <circle cx="676" cy="656" r="5" fill="#fff3cf" />
-          </g>
+          {/* echte auto rijdt recht over het pad omhoog bij gast-aankomst */}
+          {arrival && (
+            <g key={`car${arrivalKey}`} className="il-car">
+              <ellipse cx="490" cy="742" rx="60" ry="22" fill="#000" opacity="0.3" />
+              <image href="/inlite/car-topdown.png" x="438" y="533" width="104" height="218" preserveAspectRatio="xMidYMid meet" />
+            </g>
+          )}
 
           {/* lichtgloed */}
           {points.filter((p) => !p.sensor).map((pt) => {
