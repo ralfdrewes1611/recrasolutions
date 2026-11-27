@@ -23,6 +23,7 @@ import SanitairWizard from './SanitairWizard';
 import PleisureworldWizard from './PleisureworldWizard';
 import ParkBuilder from './ParkBuilder';
 import CommunityHub from './CommunityHub';
+import InliteModule from './InliteModule';
 import { Step1ProjectDetails } from './components/Step1ProjectDetails';
 import { Step2Terrain } from './components/Step2Terrain';
 import { Step3Products, categoryIcons, categoryColors } from './components/Step3Products';
@@ -139,7 +140,7 @@ function App() {
       setTimeout(() => toast.success('Welkom vanuit de community! Veel succes met de tools 🎉'), 800);
     }
     const flow = params.get('flow');
-    if (flow && ['recreatie', 'chalet', 'fec', 'camping-builder', 'chalet-builder', 'fec-builder', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard', 'admin-partners'].includes(flow)) {
+    if (flow && ['recreatie', 'chalet', 'fec', 'camping-builder', 'chalet-builder', 'fec-builder', 'horeca', 'acquisition', 'ai-scan', 'marketing', 'rekreation', 'community', 'sanitair', 'pleisureworld', 'campings-for-sale', 'dashboard', 'admin-partners', 'inlite'].includes(flow)) {
       setActiveFlow(flow);
     }
   }, []);
@@ -702,6 +703,16 @@ function App() {
             toast.success(`M&A-analyse gestart voor ${camping.name}`);
           }}
         />
+        <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
+      </>
+    );
+  }
+
+  // Buitenverlichting & tuin i.s.m. in-lite (demo-module)
+  if (activeFlow === 'inlite') {
+    return (
+      <>
+        <InliteModule onBack={() => setActiveFlow(null)} />
         <Toaster theme="light" position="bottom-right" toastOptions={{ style: { background: '#fff', border: '1px solid #e5e2d9', color: '#333333' } }} />
       </>
     );

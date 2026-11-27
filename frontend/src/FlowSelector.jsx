@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Tent, Home, Gamepad2, BarChart3, Map, Settings,
-  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead, CalendarHeart,
+  Beer, UserSquare2, Building2, Sparkles, Sun, Moon, ScanSearch, Megaphone, Compass, Users, ShowerHead, CalendarHeart, Lightbulb,
 } from 'lucide-react';
 
 const FLOWS = [
@@ -122,6 +122,14 @@ const FLOWS = [
     icon: Map,
     color: '#8b5cf6',
     image: 'https://images.unsplash.com/photo-1503387837-b154d5074bd2?w=1600&h=900&fit=crop',
+  },
+  {
+    id: 'inlite',
+    label: 'Buitenverlichting & tuin',
+    description: '12V plug-and-play verlichting met slimme besturing, i.s.m. in-lite, incl. verlichtingsplan en indicatieprijs',
+    icon: Lightbulb,
+    color: '#caa25a',
+    image: 'https://images.unsplash.com/photo-1777830801639-30d7b7cadc20?w=1600&h=900&fit=crop',
   },
   {
     id: 'admin-suppliers',

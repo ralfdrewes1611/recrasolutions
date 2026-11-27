@@ -1,0 +1,179 @@
+{
+  "_comment": "PLACEHOLDER-configuratie voor de demo-module 'Buitenverlichting & tuin i.s.m. in-lite'. Alle producten, prijzen, aantallen, rekenregels en teksten staan hier. Pas waarden hier aan; de module rekent direct door. Prijzen zijn INDICATIEF en gemarkeerd als placeholder.",
+  "meta": {
+    "brand": "in-lite",
+    "moduleTitle": "Buitenverlichting & tuin",
+    "moduleSubtitle": "i.s.m. in-lite · 12V plug-and-play",
+    "tagline": "12V plug-and-play buitenverlichting die je tuinman of technische dienst zelf plaatst en vervangt, met slimme besturing.",
+    "intro": "Stel in enkele stappen een verlichtingsplan samen voor je accommodaties en terrein. Je ziet direct een indicatieprijs per kavel en voor het hele park, plus een slimme besturingsdemo.",
+    "demoBadge": "Demo-koppeling in-lite",
+    "placeholderNote": "Demonstratie met placeholder-producten en indicatieve prijzen.",
+    "priceDisclaimer": "Indicatieprijs \u2013 definitieve offerte via RECRA / in-lite",
+    "currency": "EUR",
+    "locale": "nl-NL"
+  },
+  "contact": {
+    "ctaLabel": "Bespreek met RECRA & in-lite",
+    "whatsapp": "https://wa.me/31600000000?text=Ik%20wil%20graag%20het%20in-lite%20verlichtingsplan%20bespreken%20via%20RECRA%20Connect",
+    "email": "mailto:partners@recra-connect.example?subject=in-lite%20verlichtingsplan%20(via%20RECRA%20Connect)",
+    "note": "WhatsApp-nummer en e-mail zijn placeholders \u2013 vervang door de echte RECRA/in-lite contactgegevens."
+  },
+  "levels": {
+    "order": ["basis", "comfort", "smart"],
+    "basis": {
+      "label": "Basis",
+      "beschrijving": "Sfeervolle 12V-verlichting met handmatige of tijdschakeling.",
+      "smart": false,
+      "densiteit": 1.0,
+      "sensoren": []
+    },
+    "comfort": {
+      "label": "Comfort",
+      "beschrijving": "Ruimere lichtopbouw met lichtsensor (automatisch aan bij schemering).",
+      "smart": false,
+      "densiteit": 1.2,
+      "sensoren": ["lichtsensor"]
+    },
+    "smart": {
+      "label": "Smart",
+      "beschrijving": "Volledig app-bestuurd met licht- en bewegingssensor en scenario's.",
+      "smart": true,
+      "densiteit": 1.35,
+      "sensoren": ["lichtsensor", "bewegingssensor"]
+    }
+  },
+  "tuinmaten": {
+    "order": ["S", "M", "L"],
+    "S": { "label": "Klein", "omschrijving": "Compacte tuin / terras", "grondspot": 2, "padlamp": 1, "wandlamp": 1 },
+    "M": { "label": "Middel", "omschrijving": "Gemiddelde kaveltuin", "grondspot": 4, "padlamp": 2, "wandlamp": 1 },
+    "L": { "label": "Groot", "omschrijving": "Ruime tuin met borders", "grondspot": 6, "padlamp": 3, "wandlamp": 2 }
+  },
+  "extras": {
+    "parkeerplek": { "grondspot": 1, "padlamp": 1 },
+    "padlampPerMeter": 0.4,
+    "centralePadlampPerMeter": 0.33,
+    "parkeerterreinWandlampPerPlek": 0.5,
+    "puntenPerParkHub": 10
+  },
+  "products": {
+    "order": ["grondspot", "padlamp", "wandlamp", "hub", "bewegingssensor", "lichtsensor"],
+    "grondspot": {
+      "naam": "Grondspot 12V (placeholder)",
+      "omschrijving": "Inbouw grondspot voor accentverlichting van borders, bomen en gevels.",
+      "prijs": 59,
+      "icon": "spot",
+      "lichtpunt": true,
+      "afbeelding": "PLACEHOLDER:/inlite/grondspot.png"
+    },
+    "padlamp": {
+      "naam": "Padlamp 12V (placeholder)",
+      "omschrijving": "Lage staande lamp die paden, opritten en tuinroutes markeert.",
+      "prijs": 79,
+      "icon": "path",
+      "lichtpunt": true,
+      "afbeelding": "PLACEHOLDER:/inlite/padlamp.png"
+    },
+    "wandlamp": {
+      "naam": "Wandlamp 12V (placeholder)",
+      "omschrijving": "Gevel- of wandlamp bij de voordeur en terras.",
+      "prijs": 119,
+      "icon": "wall",
+      "lichtpunt": true,
+      "afbeelding": "PLACEHOLDER:/inlite/wandlamp.png"
+    },
+    "hub": {
+      "naam": "Smart Hub + trafo (placeholder)",
+      "omschrijving": "12V-transformator met slimme besturing (app, schema, sc\u00e8nes). \u00c9\u00e9n hub per accommodatie.",
+      "prijs": 189,
+      "icon": "hub",
+      "lichtpunt": false,
+      "afbeelding": "PLACEHOLDER:/inlite/hub.png"
+    },
+    "bewegingssensor": {
+      "naam": "Bewegingssensor (placeholder)",
+      "omschrijving": "Draadloze bewegingsmelder voor paden: vol licht bij beweging, anders gedimd.",
+      "prijs": 59,
+      "icon": "motion",
+      "lichtpunt": false,
+      "afbeelding": "PLACEHOLDER:/inlite/bewegingssensor.png"
+    },
+    "lichtsensor": {
+      "naam": "Licht-/schemersensor (placeholder)",
+      "omschrijving": "Schakelt de verlichting automatisch bij schemering en zonsopkomst.",
+      "prijs": 49,
+      "icon": "light",
+      "lichtpunt": false,
+      "afbeelding": "PLACEHOLDER:/inlite/lichtsensor.png"
+    }
+  },
+  "installatie": {
+    "label": "Installatie-indicatie",
+    "omschrijving": "12V plug-and-play \u2013 door eigen tuinman of technische dienst te plaatsen.",
+    "perLichtpunt": 15,
+    "perHub": 45
+  },
+  "beplanting": {
+    "standaardAan": false,
+    "label": "Beplantingsplan toevoegen",
+    "omschrijving": "Een passend beplantingspakket per tuinmaat, opgeteld bij het totaal.",
+    "order": ["natuurlijk", "strak", "onderhoudsarm"],
+    "pakketten": {
+      "natuurlijk": {
+        "label": "Natuurlijk",
+        "omschrijving": "Siergrassen, vaste planten en inheemse heesters voor een landelijke sfeer.",
+        "prijs": { "S": 450, "M": 780, "L": 1250 }
+      },
+      "strak": {
+        "label": "Strak",
+        "omschrijving": "Strakke hagen, buxusvormen en grind voor een moderne uitstraling.",
+        "prijs": { "S": 540, "M": 920, "L": 1480 }
+      },
+      "onderhoudsarm": {
+        "label": "Onderhoudsarm",
+        "omschrijving": "Bodembedekkers en groenblijvers die weinig onderhoud vragen.",
+        "prijs": { "S": 390, "M": 660, "L": 1050 }
+      }
+    }
+  },
+  "scenarios": {
+    "order": ["gastAankomst", "bezettingLichtsensor", "beweging", "seizoensthema"],
+    "gastAankomst": {
+      "label": "Gast-aankomst",
+      "beschrijving": "De verlichting van het geboekte huisje licht op in een herkenbare kleur, zodat de gast zijn accommodatie meteen vindt.",
+      "kleur": "#f59e0b",
+      "besparingPct": 0,
+      "icon": "welcome",
+      "scope": "kavel"
+    },
+    "bezettingLichtsensor": {
+      "label": "Bezetting + lichtsensor",
+      "beschrijving": "Alleen aan bij schemering \u00e9n als het huisje bezet is. Leegstaand = uit.",
+      "kleur": "#ffd9a0",
+      "besparingPct": 55,
+      "icon": "occupancy",
+      "scope": "kavel"
+    },
+    "beweging": {
+      "label": "Beweging",
+      "beschrijving": "Het pad gaat naar 100% bij beweging en staat anders gedimd.",
+      "kleur": "#ffe4b5",
+      "besparingPct": 40,
+      "icon": "motion",
+      "scope": "pad"
+    },
+    "seizoensthema": {
+      "label": "Seizoensthema",
+      "beschrijving": "Een centraal parkbreed thema, bijvoorbeeld een warme kerstsfeer.",
+      "kleur": "#22c55e",
+      "besparingPct": 0,
+      "icon": "season",
+      "scope": "park"
+    }
+  },
+  "energie": {
+    "baselineLabel": "altijd aan (hele nacht 100%)",
+    "maxBesparingPct": 72,
+    "formule": "multiplicatief",
+    "note": "Geschatte besparing t.o.v. verlichting die de hele nacht op 100% brandt. Scenario's worden gecombineerd (1 \u2212 product van de resterende verbruiken) en gemaximeerd op maxBesparingPct."
+  }
+}
