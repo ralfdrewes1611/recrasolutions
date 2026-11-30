@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import {
   ArrowLeft, Lightbulb, Route, Home, Wifi, Footprints, Sun, Leaf, Sparkles,
   Download, MessageCircle, Car, Gauge, Moon, Snowflake, UserCheck, Check, Info, Zap, X, Upload, Map,
@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import config from './config/inlite.config.json';
 import { computePlan, savingsPct, euro } from './inlite/inliteCalc';
 import InliteService from './inlite/InliteService';
-import InlitePlan from './inlite/InlitePlan';
+import InlitePlan, { buildPoints, VB } from './inlite/InlitePlan';
 
 const PRODUCT_ICON = { spot: Lightbulb, path: Route, wall: Home, hub: Wifi, motion: Footprints, light: Sun };
 const SCENARIO_ICON = { welcome: UserCheck, occupancy: Moon, motion: Footprints, season: Snowflake };
@@ -41,7 +41,9 @@ export default function InliteModule({ onBack }) {
   const [lightbox, setLightbox] = useState(null);
   const [planMode, setPlanMode] = useState('voorbeeld');
   const [customBg, setCustomBg] = useState(null);
-  const onUpload = (e) => { const f = e.target.files?.[0]; if (f) setCustomBg(URL.createObjectURL(f)); };
+  const [customPos, setCustomPos] = useState(() => { try { return JSON.parse(localStorage.getItem('inlite_custom_pos') || '{}'); } catch { return {}; } });
+  useEffect(() => { try { localStorage.setItem('inlite_custom_pos', JSON.stringify(customPos)); } catch { /* quota */ } }, [customPos]);
+  const onUpload = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => setCustomBg(r.result); r.readAsDataURL(f); };
   const [hub, setHub] = useState(null);
 
   const plan = useMemo(() => computePlan({ level, acc, park, beplanting }), [level, acc, park, beplanting]);
@@ -72,6 +74,10 @@ export default function InliteModule({ onBack }) {
     const rows = plan.kavel.items.map((it) => `<tr><td>${it.naam}</td><td style="text-align:center">${it.qty}</td><td style="text-align:right">${euro(it.subtotaal)}</td></tr>`).join('');
     const infraRows = plan.infra.heeft ? plan.infra.items.map((it) => `<tr><td>${it.naam}</td><td style="text-align:center">${it.qty}</td><td style="text-align:right">${euro(it.subtotaal)}</td></tr>`).join('') : '';
     const chosen = config.scenarios.order.filter((id) => scenarios[id]).map((id) => config.scenarios[id].label).join(', ') || 'geen';
+    const planImg = planMode === 'eigen' ? customBg : `${window.location.origin}/inlite/kavel-topdown-nocar.jpg`;
+    const planPts = buildPoints(plan.kavel.counts, acc.parkeer).map((p) => (planMode === 'eigen' && customPos[p.id] ? { ...p, x: customPos[p.id].x, y: customPos[p.id].y } : p));
+    const dots = planImg ? planPts.filter((p) => !p.sensor).map((p) => `<span style="position:absolute;left:${(p.x / VB * 100).toFixed(1)}%;top:${(p.y / VB * 100).toFixed(1)}%;width:12px;height:12px;transform:translate(-50%,-50%);border-radius:50%;background:#ffcf85;box-shadow:0 0 9px 3px rgba(255,200,120,.75);"></span>`).join('') : '';
+    const planBlock = planImg ? `<h3>Verlichtingsplan (${planMode === 'eigen' ? 'eigen plattegrond' : 'voorbeeldkavel'})</h3><div style="position:relative;width:340px;height:340px;margin:6px 0 18px;border-radius:12px;overflow:hidden;background:#14201a;"><img src="${planImg}" style="width:340px;height:340px;object-fit:cover;display:block;"/>${dots}</div>` : '';
     const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>in-lite verlichtingsplan</title>
       <style>body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2d20;margin:40px;}
       h1{font-size:22px;margin:0 0 2px} .sub{color:#6b7563;font-size:13px;margin-bottom:24px}
@@ -82,6 +88,7 @@ export default function InliteModule({ onBack }) {
       <h1>Buitenverlichting & tuin \u2014 in-lite (demo)</h1>
       <div class="sub">RECRA Connect \u00b7 indicatief verlichtingsplan</div>
       <div class="box"><b>Niveau:</b> ${config.levels[level].label} &nbsp;|&nbsp; <b>Accommodaties:</b> ${plan.aantal} &nbsp;|&nbsp; <b>Tuin:</b> ${config.tuinmaten[acc.tuin].label}${acc.parkeer ? ' + parkeerplek' : ''}</div>
+      ${planBlock}
       <h3>Per accommodatie</h3>
       <table><thead><tr><th>Onderdeel</th><th style="text-align:center">Aantal</th><th style="text-align:right">Subtotaal</th></tr></thead><tbody>${rows}</tbody></table>
       <p>Producten: ${euro(plan.kavel.prijs.producten)} \u00b7 Installatie-indicatie: ${euro(plan.kavel.prijs.installatie)}${plan.kavel.beplanting ? ` \u00b7 Beplanting: ${euro(plan.kavel.beplanting)}` : ''}</p>
@@ -222,7 +229,7 @@ export default function InliteModule({ onBack }) {
           </div>
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-2xl bg-gradient-to-b from-[#1c2a1e] to-[#16211a] p-4 sm:p-6">
-              <InlitePlan counts={plan.kavel.counts} scenarioState={scenarioState} config={config} aantal={plan.aantal} parkeer={acc.parkeer} mode={planMode} bgImage={customBg} />
+              <InlitePlan counts={plan.kavel.counts} scenarioState={scenarioState} config={config} aantal={plan.aantal} parkeer={acc.parkeer} mode={planMode} bgImage={customBg} positions={customPos} onPositionsChange={setCustomPos} />
             </div>
 
             <div className={`space-y-4 ${planMode === 'eigen' ? 'opacity-40 pointer-events-none select-none' : ''}`}>

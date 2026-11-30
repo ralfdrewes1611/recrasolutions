@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { Play } from 'lucide-react';
 
-const VB = 1000;
+export const VB = 1000;
 const BG = '/inlite/kavel-topdown-nocar.jpg';
 
 function along1d(a, b, n) {
@@ -11,7 +12,7 @@ function along1d(a, b, n) {
 
 // Posities afgestemd op de voorbeeldkavel-render (chalet boven-midden, looppad midden,
 // bomen links/rechts, grind-rijpad + parkeren rechts).
-function buildPoints(counts, parkeer) {
+export function buildPoints(counts, parkeer) {
   const pts = [];
   let id = 0;
   const push = (x, y, key, extra = {}) => pts.push({ id: id++, x, y, key, r: extra.r || 10, ...extra });
@@ -52,22 +53,19 @@ const Person = ({ x, y, delay }) => (
   </g>
 );
 
-export default function InlitePlan({ counts, scenarioState, config, aantal, parkeer, mode = 'voorbeeld', bgImage }) {
+export default function InlitePlan({ counts, scenarioState, config, aantal, parkeer, mode = 'voorbeeld', bgImage, positions = {}, onPositionsChange }) {
   const eigen = mode === 'eigen';
   const svgRef = useRef(null);
   const [hover, setHover] = useState(null);
   const [arrivalKey, setArrivalKey] = useState(0);
-  const [pos, setPos] = useState({});          // eigen: id -> {x,y} overrides
   const [dragId, setDragId] = useState(null);
   const arrival = !eigen && scenarioState.gastAankomst && !scenarioState.seizoensthema;
 
   const basePoints = useMemo(() => buildPoints(counts, parkeer), [counts, parkeer]);
-  const sig = basePoints.length + ':' + basePoints.map((p) => p.key).join(',');
-  useEffect(() => { setPos({}); }, [sig]);     // reset sleep-posities als de samenstelling wijzigt
   useEffect(() => { if (arrival) setArrivalKey((k) => k + 1); // eslint-disable-next-line
   }, [scenarioState.gastAankomst, scenarioState.seizoensthema]);
 
-  const points = basePoints.map((p) => (pos[p.id] ? { ...p, x: pos[p.id].x, y: pos[p.id].y } : p));
+  const points = basePoints.map((p) => (positions[p.id] ? { ...p, x: positions[p.id].x, y: positions[p.id].y } : p));
   const night = eigen ? 0.25 : Math.max(scenarioState.nightLevel ?? 0.5, arrival ? 0.78 : 0, scenarioState.seizoensthema ? 0.68 : 0);
   const glowF = 0.3 + night * 0.7;
 
@@ -78,7 +76,7 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
       y: Math.max(0, Math.min(VB, ((e.clientY - r.top) / r.height) * VB)),
     };
   };
-  const onMove = (e) => { if (dragId != null) { const p = toVB(e); setPos((d) => ({ ...d, [dragId]: p })); } };
+  const onMove = (e) => { if (dragId != null && onPositionsChange) { const p = toVB(e); onPositionsChange((d) => ({ ...d, [dragId]: p })); } };
   const endDrag = () => setDragId(null);
 
   return (
@@ -111,6 +109,10 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
           {/* auto rijdt recht over het rechter grind-rijpad omhoog (alleen voorbeeldkavel) */}
           {arrival && (
             <g key={`car${arrivalKey}`} className="il-car">
+              <g style={{ mixBlendMode: 'screen' }}>
+                <polygon points="738,588 758,588 800,430 700,448" fill="#fff0c8" opacity="0.2" />
+                <polygon points="772,588 792,588 840,448 740,430" fill="#fff0c8" opacity="0.2" />
+              </g>
               <ellipse cx="765" cy="800" rx="60" ry="22" fill="#000" opacity="0.3" />
               <image href="/inlite/car-topdown.png" x="713" y="583" width="104" height="218" preserveAspectRatio="xMidYMid meet" />
             </g>
@@ -161,6 +163,13 @@ export default function InlitePlan({ counts, scenarioState, config, aantal, park
           })}
         </g>
       </svg>
+
+      {!eigen && scenarioState.gastAankomst && !scenarioState.seizoensthema && (
+        <button onClick={() => setArrivalKey((k) => k + 1)} data-testid="inlite-replay"
+          className="absolute bottom-9 right-3 z-20 inline-flex items-center gap-1.5 text-[11px] font-semibold rounded-full bg-white/90 text-[#244628] px-3 py-1.5 shadow hover:bg-white transition">
+          <Play size={12} /> Opnieuw afspelen
+        </button>
+      )}
 
       {hover && (
         <div className="absolute z-20 pointer-events-none px-3 py-2 rounded-xl bg-[#1c2a1e] text-white shadow-xl text-xs max-w-[230px]"
